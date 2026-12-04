@@ -2,11 +2,23 @@
 
   <h2><b>Kronos-WebUI 本地增强版</b></h2>
 
-  <img src="https://img.shields.io/badge/version-1.12.0-blue" alt="v1.12.0">
+  <img src="https://img.shields.io/badge/version-1.13.0-blue" alt="v1.13.0">
   <img src="https://img.shields.io/badge/platform-macOS%20CPU-lightgrey" alt="platform">
   <img src="https://img.shields.io/badge/stocks-A%E8%82%A1%20%2B%20%E6%B8%AF%E8%82%A1-red" alt="A+HK">
 
 </div>
+
+## 🚀 v1.13.0 版本说明（2026-12-04）
+
+**全站主题系统 + 通用导航条 SPA + ETF 资金动向 + 数学站点挂载**
+
+1. 新增 `webui/templates/_theme.html`：深色/浅色/深夜蓝/护眼绿 4 套主题，localStorage 持久化，涨红跌绿始终固定。
+2. 新增 `webui/templates/_navbar.html`：全站横向通用导航条 + SPA 无刷新切换，10 页统一，切页顶部固定不动。
+3. 新增 ETF 资金动向页 `/etf-flow`（`get_etf_flow()` + `/api/etf/flow`）：65 只主流 ETF 净流向估算、分类资金分布、活跃度排行。
+4. 只读挂载 `cn-math-taxonomy` 静态站点到 `/math/`（异常隔离，保留线上数据）。
+5. 更新 `CONTEXT.md` 状态快照；本版本仅推送通用功能，本机专用补丁不入库。
+
+---
 
 ## 🚀 v1.12.0 版本说明（2026-11-21）
 

@@ -4,7 +4,7 @@
 > 本文件固化了项目的全貌、路径、登录与部署方式、功能清单、踩坑与修复记录。
 > **不含任何明文密码 / token** —— 所有凭据加密存放在项目之外，通过 `tools/get_secret.py` 读取。
 >
-> 最后更新：2026-12-04 · 当前版本：**v1.12.0**
+> 最后更新：2026-12-04 · 当前版本：**v1.13.0**
 
 ---
 
@@ -34,7 +34,7 @@
 | GitHub 仓库 | `jikhotel/kronos`（public，main 分支） |
 | 本地 WebUI | `http://localhost:7070`（管理员账号沿用历史 admin） |
 | 云端 WebUI | `http://123.207.186.241`（80 端口，Windows Server 2022） |
-| 当前版本 | v1.12.0（已推送 GitHub；云端仍停在 v1.11.0，未部署） |
+| 当前版本 | v1.13.0（已推送 GitHub main + tag；云端已部署到 v1.13.0） |
 
 **版本演进**：v1.7(9月) → v1.8(量化挖掘产物) → v1.9(当日看板+龙虎榜) → v1.10(分时弹窗/智能选股修复) → **v1.11(每日推荐)**
 
@@ -144,7 +144,7 @@ env -u HTTP_PROXY -u HTTPS_PROXY -u http_proxy -u https_proxy -u ALL_PROXY -u al
 python3 /Users/ccb/WorkBuddy/kronos-1.10/deploy_cloud.py
 
 # 指定版本 / 只看云端状态
-python3 /Users/ccb/WorkBuddy/kronos-1.10/deploy_cloud.py v1.12.0
+python3 /Users/ccb/WorkBuddy/kronos-1.10/deploy_cloud.py v1.13.0
 python3 /Users/ccb/WorkBuddy/kronos-1.10/deploy_cloud.py --status
 ```
 `deploy_cloud.py` 通过 WinRM 后台触发云端 `deploy_cloud.ps1 -Tag <tag>`，轮询到完成（见 §5.4）。
@@ -246,8 +246,8 @@ python3 /Users/ccb/WorkBuddy/kronos-1.10/deploy_cloud.py --status
 
 ## 8. 当前状态快照（2026-12-04）
 
-- GitHub：远程 main 与本地原 HEAD 同为 `4276c32`（v1.12.0），提交历史本无差异；本次把工作区积压的新功能（导航条/SPA/主题/ETF/数学站点）提交并推送，两边同步到同一提交。版本号仍为 **v1.12.0**，未发新 tag。
-- 云端：仍 `VERSION=1.11.0`，**未部署**（如需上线执行 `python3 deploy_cloud.py`）；线上数据完好。
+- GitHub：本地与远程 main 已同步到 `be1fa90`（导航条/SPA/主题/ETF/数学站点）；随后发版 **v1.13.0**，推送 main + tag。
+- 云端：已部署 **v1.13.0**（`python3 deploy_cloud.py`，WinRM 后台触发 + 轮询校验）；线上数据（users.db 等）保留。
 - 上游内核：已核验与 `shiyu-coder/Kronos` master `67b630e` 逐字节一致，无需更新（§6.6）。
 - 本地服务：正常（kronos-1.10 目录，7070）；已根治登录后 `_BrokerProtocolError`（§6.5），`run_local.py` 启动前清理沙盒注入。
 - 前端：全站通用横向导航条 + SPA 无刷新切换（§6.7）+ 全站 4 套主题系统（§6.8）+ ETF 资金动向页（§2.5）+ 数学站点只读挂载 `/math/` 均已全链路验证。
