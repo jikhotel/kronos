@@ -141,6 +141,12 @@ env -u HTTP_PROXY -u HTTPS_PROXY -u http_proxy -u https_proxy -u ALL_PROXY -u al
 ```
 
 要点：`extraheader bearer` 方式**无效**；必须 URL 内嵌 + 无代理 + `credential.helper=`。
+⚠️ 代理环境会变（2026-12-04）：本次沙盒代理是 `127.0.0.1:50952` 本地代理——**带代理 curl 通（200）、清代理直连不通**；但 `git push` 带代理反而 502、清代理又不稳。经验：先 `curl -o /dev/null -w '%{http_code}' https://github.com`（带代理）和 `--noproxy '*'` 分别测，哪条通走哪条。tag 推送反复超时（CONNECT 502 / 443 timeout）时，改用 GitHub REST API 建 tag 最稳：
+```bash
+curl -X POST -H "Authorization: Bearer ${TOKEN}" -H "Accept: application/vnd.github+json" \
+  https://api.github.com/repos/jikhotel/kronos/git/refs \
+  -d '{"ref":"refs/tags/v<版本>","sha":"<commit SHA>"}'   # 201 即成功
+```
 
 ---
 
@@ -176,7 +182,9 @@ python3 /Users/ccb/WorkBuddy/kronos-1.10/deploy_cloud.py --status
 - 部署通道实测可用：本机 `python3 deploy_cloud.py --status` 能真实连上并返回云端状态。
 
 ### 5.4 ⚠️ 部署关键坑
-- **不要同步执行** deploy_cloud.ps1：WinRM 长连接会被工具超时杀掉（exit 137），但云端进程还在跑 → 用后台 `Start-Process` 触发（deploy_cloud.py 已封装）。
+- **两种触发通道实测（2026-12-04 v1.14.0 更新）**：
+  - `deploy_cloud.py` 的 `Start-Process` 后台触发**本次失效**：PID 启动但 `deploy_auto.log/.err` 全 0 字节、VERSION 不更新、`deploy_running=0`（进程秒退）。
+  - **有效方案**：用 pypsrp 在 WinRM 会话里**同步执行** `deploy_cloud.ps1 -ProjectRoot C:\kronos -Tag <vX> -ExposePort80 -InstallAutostart`，并用**后台 Bash**（`run_in_background`）跑该 Python 脚本避免本机工具超时；实测 3 分钟内完成、EXITCODE=0、VERSION 更新、80/7070 均 200。同步执行本身约 1~3 分钟，WinRM `operation_timeout/read_timeout` 设 300 即可。
 - 线上数据**绝不覆盖**：`users.db` / `.secret_key` / `quant.db` / `screener_data.json` / `prediction_results` / `cache` 全保留。
 - 若 clone 时提示 "untracked working tree files would be overwritten"：把已落在工作区的同名文件**移动备份**再 merge，逐字节比对，勿直接删。
 
@@ -265,8 +273,8 @@ python3 /Users/ccb/WorkBuddy/kronos-1.10/deploy_cloud.py --status
 
 ## 8. 当前状态快照（2026-12-04）
 
-- GitHub：本地与远程 main 已同步到 `be1fa90`（导航条/SPA/主题/ETF/数学站点）；随后发版 **v1.13.0**，推送 main + tag。
-- 云端：已部署 **v1.13.0**（`python3 deploy_cloud.py`，WinRM 后台触发 + 轮询校验）；线上数据（users.db 等）保留。
+- GitHub：本地与远程 main 已同步到 `53db094`（手机找回密码功能）；发版 **v1.14.0**，main 已推送、tag 经 API 创建（git push tag 因网络抖动失败）。
+- 云端：已部署 **v1.14.0**（WinRM 同步执行 `deploy_cloud.ps1`，VERSION=1.14.0，80/7070 均 200；`/forgot` 200）；线上数据（users.db 等）保留。
 - 上游内核：已核验与 `shiyu-coder/Kronos` master `67b630e` 逐字节一致，无需更新（§6.6）。
 - 本地服务：正常（kronos-1.10 目录，7070）；已根治登录后 `_BrokerProtocolError`（§6.5），`run_local.py` 启动前清理沙盒注入。
 - 前端：全站通用横向导航条 + SPA 无刷新切换（§6.7）+ 全站 4 套主题系统（§6.8）+ ETF 资金动向页（§2.5）+ 数学站点只读挂载 `/math/` 均已全链路验证。
