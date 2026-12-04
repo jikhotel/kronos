@@ -37,7 +37,8 @@ $v = Get-Content C:\kronos\VERSION
 $dp = Test-Path C:\kronos\webui\daily_pick.py
 $deploy = (Get-CimInstance Win32_Process -Filter "name='powershell.exe'" | Where-Object {$_.CommandLine -like '*deploy_cloud*'} | Measure-Object).Count
 $app = (Get-CimInstance Win32_Process -Filter "name='python.exe'" | Where-Object {$_.CommandLine -like '*app.py*'} | Measure-Object).Count
-"VERSION=$v|daily_pick=$dp|deploy_running=$deploy|app_running=$app"
+$port8091 = [bool](Get-NetTCPConnection -State Listen -LocalPort 8091 -ErrorAction SilentlyContinue)
+"VERSION=$v|daily_pick=$dp|deploy_running=$deploy|app_running=$app|port8091=$port8091"
 '''
 
 
@@ -84,10 +85,11 @@ def main():
     print("部署 %s -> %s (WinRM)" % (tag, HOST), flush=True)
 
     # 后台触发部署，避免 WinRM 长连接被工具超时杀掉：Start-Process 独立跑，日志落云端文件
+    # 注意：云端端口已固化为 8091（app.py port=8091），不再传 -ExposePort80（那是旧的 80->7070 portproxy）。
     cmd = (
         '$log="C:\\kronos\\deploy_auto.log"; '
         '$arg="-ExecutionPolicy Bypass -File C:\\kronos\\deploy_cloud.ps1 -ProjectRoot C:\\kronos '
-        '-Tag %s -ExposePort80 -InstallAutostart"; '
+        '-Tag %s -InstallAutostart"; '
         '$p=Start-Process powershell -ArgumentList $arg -RedirectStandardOutput $log '
         '-RedirectStandardError "C:\\kronos\\deploy_auto.err" -PassThru -WindowStyle Hidden; '
         '"STARTED PID=$($p.Id)"' % tag
@@ -106,7 +108,8 @@ def main():
             print("[%s] %s" % (time.strftime("%H:%M:%S"), line), flush=True)
             last = line
         want = "VERSION=%s" % tag.lstrip("v")
-        if want in line and "daily_pick=True" in line and "deploy_running=0" in line:
+        if (want in line and "daily_pick=True" in line and "deploy_running=0" in line
+                and "port8091=True" in line):
             print("DEPLOY_DONE", flush=True)
             break
     else:

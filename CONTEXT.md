@@ -33,7 +33,7 @@
 | 更旧项目 | `/Users/ccb/WorkBuddy/2026-09-05-08-51-27/Kronos`（1.0.3 时代，含原始模型权重） |
 | GitHub 仓库 | `jikhotel/kronos`（public，main 分支） |
 | 本地 WebUI | `http://localhost:7070`（管理员账号沿用历史 admin） |
-| 云端 WebUI | `http://123.207.186.241`（80 端口，Windows Server 2022） |
+| 云端 WebUI | `http://123.207.186.241:8091`（**8091 端口**，Windows Server 2022；以后部署统一用 8091） |
 | 当前版本 | v1.14.0（找回密码功能；推送 main + tag 后云端部署） |
 
 **版本演进**：v1.7(9月) → v1.8(量化挖掘产物) → v1.9(当日看板+龙虎榜) → v1.10(分时弹窗/智能选股修复) → **v1.11(每日推荐)**
@@ -152,8 +152,11 @@ curl -X POST -H "Authorization: Bearer ${TOKEN}" -H "Accept: application/vnd.git
 
 ## 5. 云端部署方式（凭据加密）
 
-**服务器**：Windows Server 2022，`123.207.186.241`，项目在 `C:\kronos`，WebUI 走 80 端口。
+**服务器**：Windows Server 2022，`123.207.186.241`，项目在 `C:\kronos`，WebUI 走 **8091 端口**（2026-12-04 起；此前是 80→7070 portproxy，已废弃）。
 **通道**：WinRM over HTTP，端口 5985，auth=negotiate，用户 `administrator`。
+
+> **⚠️ 端口架构（2026-12-04 实测）**：云端 80 端口让给了 Beibei Homepage（`python -m http.server 80`，PID 独立），Kronos WebUI 改在 **8091**（计划任务 `Kronos WebUI` 跑 `python app.py`，`app.py` 末尾 `app.run(host='0.0.0.0', port=8091)`），另有 Beibei Gateway（8099）。`netsh portproxy` 已清空，不要再建 80→7070 转发。
+> **云端有专用切换脚本 `C:\kronos\_swap.ps1`**：停 3 个计划任务 → 清 portproxy → 把 `webui/app.py` 的 `port=7070` patch 成 `port=8091` → 改 `C:\beibei-homepage\gateway.py` 的 `KRONOS` 后端 7070→8091 → Beibei Homepage 任务 8091→80 → 加防火墙规则 → 重启任务。**每次从仓库部署后 app.py 会被覆盖回 7070，必须重跑 `_swap.ps1`（或让部署流程自动 patch）才能回到 8091。**
 **凭据**：`winrm_password` 在加密凭据库里（`~/.config/dy-workbench/winrm_password` 也有同源明文副本，权限 600）。
 
 ### 5.1 一键部署（推荐）
@@ -173,18 +176,18 @@ python3 /Users/ccb/WorkBuddy/kronos-1.10/deploy_cloud.py --status
 - WinRM 请求前必须清所有代理 env + `NO_PROXY=*`，否则 403。
 - 云端 `deploy_cloud.ps1` 从 GitHub tag 拉 zip（codeload 优先），校验完整性后替换，保留线上数据。
 
-### 5.3 云端侧现状与前提（2026-11-21 实测）
-- 云端 `C:\kronos\deploy_cloud.ps1` 存在、`webui\app.py` 在，`VERSION=1.11.0`。
-- **自启动靠计划任务 `Kronos WebUI`**（非注册表开机启动）——重启后服务由它拉起。
-  若云端重启后 7070/80 无服务，先查该计划任务是否被禁用；
-  部署时 `deploy_cloud.ps1 -InstallAutostart` 会确保它注册好。
-- 实测服务状态：app.py 进程 2 个、80 端口监听中、`/healthz` 200。
+### 5.3 云端侧现状与前提（2026-12-04 更新）
+- 云端 `C:\kronos\deploy_cloud.ps1` 存在、`webui\app.py` 在，`VERSION=1.14.0`。
+- **自启动靠计划任务 `Kronos WebUI`**（非注册表开机启动）——重启后服务由它拉起，工作目录 `C:\kronos\webui`，执行 `python app.py`。
+  若云端重启后 8091 无服务，先查该计划任务是否被禁用；部署时 `deploy_cloud.ps1 -InstallAutostart` 会确保它注册好。
+- 实测服务状态（2026-12-04）：`8091 LISTEN` 且 `/healthz` 200（Kronos）、`80 LISTEN`（Beibei Homepage，`/healthz` 404）、`7070` 不监听、`netsh portproxy` 空。
 - 部署通道实测可用：本机 `python3 deploy_cloud.py --status` 能真实连上并返回云端状态。
 
 ### 5.4 ⚠️ 部署关键坑
 - **两种触发通道实测（2026-12-04 v1.14.0 更新）**：
   - `deploy_cloud.py` 的 `Start-Process` 后台触发**本次失效**：PID 启动但 `deploy_auto.log/.err` 全 0 字节、VERSION 不更新、`deploy_running=0`（进程秒退）。
-  - **有效方案**：用 pypsrp 在 WinRM 会话里**同步执行** `deploy_cloud.ps1 -ProjectRoot C:\kronos -Tag <vX> -ExposePort80 -InstallAutostart`，并用**后台 Bash**（`run_in_background`）跑该 Python 脚本避免本机工具超时；实测 3 分钟内完成、EXITCODE=0、VERSION 更新、80/7070 均 200。同步执行本身约 1~3 分钟，WinRM `operation_timeout/read_timeout` 设 300 即可。
+  - **有效方案**：用 pypsrp 在 WinRM 会话里**同步执行** `deploy_cloud.ps1 -ProjectRoot C:\kronos -Tag <vX> -InstallAutostart`（**不再带 `-ExposePort80`**，8091 端口已固化在 app.py），并用**后台 Bash**（`run_in_background`）跑该 Python 脚本避免本机工具超时；实测 3 分钟内完成、EXITCODE=0、VERSION 更新、**8091 `/healthz` 200**。同步执行本身约 1~3 分钟，WinRM `operation_timeout/read_timeout` 设 300 即可。
+  - **部署后必须恢复 8091**：仓库 `webui/app.py` 仍写死 `port=7070`（本地开发用），云端部署覆盖后会被打回 7070。两种恢复方式：① 云端执行 `powershell -File C:\kronos\_swap.ps1`（完整切换，含 gateway/Beibei 任务/防火墙，幂等）；② 仅 patch 端口：把云端 `C:\kronos\webui\app.py` 的 `port=7070` 替换为 `port=8091` 再重启 `Kronos WebUI` 任务。以后若把仓库 app.py 端口也改为 8091，则部署天然保持 8091，无需此步。
 - 线上数据**绝不覆盖**：`users.db` / `.secret_key` / `quant.db` / `screener_data.json` / `prediction_results` / `cache` 全保留。
 - 若 clone 时提示 "untracked working tree files would be overwritten"：把已落在工作区的同名文件**移动备份**再 merge，逐字节比对，勿直接删。
 
@@ -274,7 +277,8 @@ python3 /Users/ccb/WorkBuddy/kronos-1.10/deploy_cloud.py --status
 ## 8. 当前状态快照（2026-12-04）
 
 - GitHub：本地与远程 main 已同步到 `53db094`（手机找回密码功能）；发版 **v1.14.0**，main 已推送、tag 经 API 创建（git push tag 因网络抖动失败）。
-- 云端：已部署 **v1.14.0**（WinRM 同步执行 `deploy_cloud.ps1`，VERSION=1.14.0，80/7070 均 200；`/forgot` 200）；线上数据（users.db 等）保留。
+- 云端：已部署 **v1.14.0**（WinRM 同步执行 `deploy_cloud.ps1`，VERSION=1.14.0，**8091 `/healthz` 200**；`/forgot` 200）；线上数据（users.db 等）保留。
+- **云端端口（2026-12-04 用户调整）**：Kronos WebUI 从 80/7070 迁到 **8091**；80 让给 Beibei Homepage；portproxy 清空；以后部署统一 8091，`_swap.ps1` 负责切换（见 §5.3/§5.4）。
 - 上游内核：已核验与 `shiyu-coder/Kronos` master `67b630e` 逐字节一致，无需更新（§6.6）。
 - 本地服务：正常（kronos-1.10 目录，7070）；已根治登录后 `_BrokerProtocolError`（§6.5），`run_local.py` 启动前清理沙盒注入。
 - 前端：全站通用横向导航条 + SPA 无刷新切换（§6.7）+ 全站 4 套主题系统（§6.8）+ ETF 资金动向页（§2.5）+ 数学站点只读挂载 `/math/` 均已全链路验证。

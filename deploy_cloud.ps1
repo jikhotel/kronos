@@ -12,7 +12,9 @@
 #
 # 一键完整部署（推荐，已在 123.207.186.241 / Windows Server 2022 实测）：
 #   powershell -ExecutionPolicy Bypass -File .\deploy_cloud.ps1 `
-#       -ProjectRoot C:\kronos -ExposePort80 -InstallAutostart
+#       -ProjectRoot C:\kronos -InstallAutostart
+# 端口：Kronos WebUI 直连 8091（2026-12-04 起），80 归 Beibei Homepage。
+#       -ExposePort80 保留仅为兼容旧调用，不再建 80->7070 portproxy。
 #
 # 注意：云端优先 codeload.github.com，回退 GitHub archive 与 ghproxy.net 镜像；
 #       每个候选都校验 zip 中央目录，截断包不会被部署；也可用 -ZipPath 传入本地包。
@@ -177,7 +179,7 @@ if ($InstallAutostart -or $task) {
     } else {
         Write-Host "Autostart   : existing scheduled task '$taskName' kept"
     }
-    # 先停任务，再停所有残留 app.py 进程，避免双实例抢 7070
+    # 先停任务，再停所有残留 app.py 进程，避免双实例抢 8091
     Stop-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue
     Start-Sleep -Seconds 1
     $procs | ForEach-Object {
@@ -200,17 +202,14 @@ if ($InstallAutostart -or $task) {
 Start-Sleep -Seconds 10
 
 if ($ExposePort80) {
-    # 公网安全组通常只放行 80，用端口转发把 80 映射到本机 7070
-    Set-Service iphlpsvc -StartupType Automatic -ErrorAction SilentlyContinue
-    Start-Service iphlpsvc -ErrorAction SilentlyContinue
-    & netsh interface portproxy delete v4tov4 listenport=80 listenaddress=0.0.0.0 | Out-Null
-    & netsh interface portproxy add v4tov4 listenport=80 listenaddress=0.0.0.0 connectport=7070 connectaddress=127.0.0.1
-    New-NetFirewallRule -DisplayName "Kronos Web 80" -Direction Inbound -Protocol TCP -LocalPort 80 -Action Allow -ErrorAction SilentlyContinue | Out-Null
-    New-NetFirewallRule -DisplayName "Kronos Web 7070" -Direction Inbound -Protocol TCP -LocalPort 7070 -Action Allow -ErrorAction SilentlyContinue | Out-Null
-    Write-Host "Port proxy  : 0.0.0.0:80 -> 127.0.0.1:7070"
+    # 兼容旧调用参数：云端端口架构已于 2026-12-04 改为 Kronos 直连 8091，
+    # 80 端口让给 Beibei Homepage，不再建立 80->7070 portproxy。
+    # 仅确保 8091 防火墙放行（幂等）。
+    New-NetFirewallRule -DisplayName "Kronos Web 8091" -Direction Inbound -Protocol TCP -LocalPort 8091 -Action Allow -ErrorAction SilentlyContinue | Out-Null
+    Write-Host "Port        : Kronos WebUI direct on 8091 (no portproxy; port 80 belongs to Beibei Homepage)"
 }
 
-foreach ($port in @(7070, 80)) {
+foreach ($port in @(8091)) {
     try {
         $r = Invoke-WebRequest -Uri "http://127.0.0.1:$port/login" -UseBasicParsing -TimeoutSec 8
         Write-Host "CHECK OK    : port $port -> HTTP $($r.StatusCode)"
