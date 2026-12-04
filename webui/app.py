@@ -50,6 +50,13 @@ try:
     app.before_request(kronos_auth.before_request_hook)
     app.after_request(kronos_auth.after_request_hook)
 
+    # 手机验证码找回密码（独立蓝图，见 webui/password_reset.py）
+    try:
+        import password_reset as _password_reset
+        app.register_blueprint(_password_reset.bp)
+    except Exception as _pr_err:
+        print("Warning: password_reset 模块加载失败: %s" % _pr_err)
+
     @app.context_processor
     def _inject_user():
         return {'u': kronos_auth.current_user()}

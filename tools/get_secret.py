@@ -24,7 +24,7 @@ import sys
 import json
 import subprocess
 
-SEC_DIR = os.path.expanduser("~/.config/kronos")
+SEC_DIR = os.environ.get("KRONOS_SECRETS_DIR") or os.path.expanduser("~/.config/kronos")
 ENC_FILE = os.path.join(SEC_DIR, "secrets.enc")
 KEY_FILE = os.path.join(SEC_DIR, ".key")
 

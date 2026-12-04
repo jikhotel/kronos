@@ -2,11 +2,24 @@
 
   <h2><b>Kronos-WebUI 本地增强版</b></h2>
 
-  <img src="https://img.shields.io/badge/version-1.13.0-blue" alt="v1.13.0">
+  <img src="https://img.shields.io/badge/version-1.14.0-blue" alt="v1.14.0">
   <img src="https://img.shields.io/badge/platform-macOS%20CPU-lightgrey" alt="platform">
   <img src="https://img.shields.io/badge/stocks-A%E8%82%A1%20%2B%20%E6%B8%AF%E8%82%A1-red" alt="A+HK">
 
 </div>
+
+## 🚀 v1.14.0 版本说明（2026-12-04）
+
+**手机验证码找回密码（白名单手机号 + WorkBuddy 云服务 OTP）**
+
+1. 新增 `/forgot` 找回密码页及 `/api/forgot/send-code`、`/api/forgot/reset`：仅可重置内置 admin，手机号白名单校验，60 秒重发间隔、5 次校验上限、全程审计。
+2. 新增 `webui/sms_otp.py`：复用 WorkBuddy 云服务 OTP（sendOtp/verifyOtp）下发验证码；未配置凭据时降级为服务端日志调试模式（禁止公网使用）。
+3. 新增 `webui/templates/forgot.html`：复用全站主题，语义表单 + 无障碍状态区（modern-web-guidance，`legacy-scan` 0 问题）。
+4. 新增 `tools/set_secret.py`：凭据加密写入（getpass 隐藏输入）；`tools/get_secret.py` 支持 `KRONOS_SECRETS_DIR`。
+5. `auth.py` 公开路径放行 `/forgot`、`/api/forgot`（通用改动单独提交，PBKDF2 本机补丁不入库）。
+6. 手机号与 OTP 凭据均由使用者自行写入加密库，代码只读取、不硬编码、不回显；明文不进 git。
+
+---
 
 ## 🚀 v1.13.0 版本说明（2026-12-04）
 

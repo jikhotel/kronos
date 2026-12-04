@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>找回密码 · Kronos-Lab</title>
+{% include '_theme.html' %}
+<style>
+  body {
+    background: var(--bg); color: var(--ink); min-height: 100vh;
+    font-family: var(--font-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif);
+    margin: 0; padding: 40px 20px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background-image: radial-gradient(ellipse 900px 500px at 50% -10%, rgba(31,111,235,.12), transparent),
+                      radial-gradient(ellipse 700px 400px at 85% 110%, rgba(88,213,240,.06), transparent);
+  }
+  main { width: min(400px, 100%); }
+  .hero { text-align: center; margin-bottom: 28px; }
+  .hero h1 { font-size: 26px; margin: 0; background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .hero p { color: var(--sub); margin: 8px 0 0; font-size: 13px; }
+  .panel { background: var(--panel); border: 1px solid var(--line-soft); border-radius: 14px; padding: 30px 28px; }
+  .panel h2 { font-size: 18px; margin: 0 0 20px; }
+  .field { margin-bottom: 16px; }
+  .field label { display: block; font-size: 13px; color: var(--sub); margin-bottom: 7px; }
+  .field input {
+    width: 100%; background: var(--bg); border: 1px solid var(--line); color: var(--ink);
+    border-radius: 8px; padding: 10px 14px; font-size: 15px; box-sizing: border-box;
+  }
+  .field input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-color: var(--accent); }
+  .row { display: flex; gap: 10px; align-items: stretch; }
+  .row input { flex: 1 1 auto; min-width: 0; }
+  .btn {
+    background: linear-gradient(90deg, var(--accent-2), var(--btn-hover)); color: #fff;
+    border: none; border-radius: 8px; padding: 11px 16px; font-size: 15px; cursor: pointer;
+    font-weight: 500; white-space: nowrap;
+  }
+  .btn:hover:not(:disabled) { filter: brightness(1.12); }
+  .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .btn:disabled { opacity: .55; cursor: not-allowed; }
+  .btn-block { width: 100%; margin-top: 6px; }
+  .btn-ghost { background: var(--panel-alt); color: var(--ink); }
+  .status { border-radius: 8px; padding: 10px 12px; font-size: 13px; margin-bottom: 16px; min-height: 1em; }
+  .status:empty { display: none; }
+  .status.error { background: rgba(248,81,73,.1); border: 1px solid rgba(248,81,73,.35); color: var(--up); }
+  .status.ok { background: rgba(38,166,91,.1); border: 1px solid rgba(38,166,91,.35); color: var(--down); }
+  .notice { font-size: 12px; color: var(--muted); margin-top: 18px; line-height: 1.6; }
+  .back { display: inline-block; margin-top: 16px; font-size: 13px; color: var(--accent); text-decoration: none; }
+  .back:hover { text-decoration: underline; }
+  .back:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <div class="hero">
+    <h1>Kronos-Lab</h1>
+    <p>不踢飞-不T飞</p>
+  </div>
+  <div class="panel">
+    <h2>📱 手机找回密码</h2>
+
+    {% if not configured %}
+    <div class="status error" role="alert">找回服务尚未启用：请先在加密凭据库配置允许找回的手机号。</div>
+    {% endif %}
+
+    <div id="status" class="status" role="status" aria-live="polite"></div>
+
+    <form id="form-phone" {% if not configured %}hidden{% endif %}>
+      <div class="field">
+        <label for="phone">手机号</label>
+        <input id="phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel"
+               maxlength="11" placeholder="请输入绑定的手机号" required>
+      </div>
+      <button class="btn btn-block" type="submit" id="btn-send">获取验证码</button>
+    </form>
+
+    <form id="form-reset" hidden>
+      <div class="field">
+        <label for="code">短信验证码</label>
+        <div class="row">
+          <input id="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code"
+                 maxlength="6" placeholder="6 位验证码" required>
+          <button class="btn btn-ghost" type="button" id="btn-resend" disabled>重新发送</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="new-password">新密码</label>
+        <input id="new-password" name="new_password" type="password" autocomplete="new-password"
+               minlength="6" placeholder="至少 6 位" required>
+      </div>
+      <div class="field">
+        <label for="confirm-password">确认新密码</label>
+        <input id="confirm-password" name="confirm_password" type="password" autocomplete="new-password"
+               minlength="6" placeholder="再输入一次" required>
+      </div>
+      <button class="btn btn-block" type="submit" id="btn-reset">重置密码</button>
+      <button class="btn btn-ghost btn-block" type="button" id="btn-change-phone">更换手机号</button>
+    </form>
+
+    {% if debug_mode %}
+    <p class="notice">⚠️ 当前为调试模式（未配置短信通道），验证码不会真实发送到手机，而是显示在本页面并写入服务端日志。公网部署前请配置短信凭据。</p>
+    {% endif %}
+    <p class="notice">仅绑定的手机号可找回；验证码有时效，重置成功后原密码立即失效。所有操作均有审计记录。</p>
+    <a class="back" href="/login">← 返回登录</a>
+  </div>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  const statusEl = document.getElementById("status");
+  const formPhone = document.getElementById("form-phone");
+  const formReset = document.getElementById("form-reset");
+  const phoneInput = document.getElementById("phone");
+  const codeInput = document.getElementById("code");
+  const btnSend = document.getElementById("btn-send");
+  const btnResend = document.getElementById("btn-resend");
+  const btnReset = document.getElementById("btn-reset");
+
+  let resendLeft = 0;
+  let resendTimer = null;
+
+  function setStatus(msg, kind) {
+    statusEl.textContent = msg || "";
+    statusEl.className = "status" + (kind ? " " + kind : "");
+  }
+
+  async function postJSON(url, payload) {
+    const resp = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    let body = {};
+    try { body = await resp.json(); } catch (_) {}
+    return { ok: resp.ok, body: body };
+  }
+
+  function startResend(seconds) {
+    resendLeft = seconds;
+    btnResend.disabled = true;
+    clearInterval(resendTimer);
+    resendTimer = setInterval(function () {
+      resendLeft -= 1;
+      if (resendLeft <= 0) {
+        clearInterval(resendTimer);
+        btnResend.disabled = false;
+        btnResend.textContent = "重新发送";
+      } else {
+        btnResend.textContent = "重发(" + resendLeft + "s)";
+      }
+    }, 1000);
+  }
+
+  async function sendCode() {
+    const phone = phoneInput.value.trim();
+    if (!/^1\d{10}$/.test(phone)) {
+      setStatus("请输入正确的 11 位手机号", "error");
+      phoneInput.focus();
+      return;
+    }
+    btnSend.disabled = true;
+    setStatus("正在发送验证码…", "");
+    const res = await postJSON("/api/forgot/send-code", { phone: phone });
+    btnSend.disabled = false;
+    if (!res.ok) {
+      setStatus(res.body.error || "验证码发送失败，请重试", "error");
+      return;
+    }
+    formPhone.hidden = true;
+    formReset.hidden = false;
+    codeInput.focus();
+    startResend(res.body.resend_seconds || 60);
+    if (res.body.debug_code) {
+      setStatus("调试模式验证码：" + res.body.debug_code, "ok");
+    } else {
+      setStatus("验证码已发送，请查收短信", "ok");
+    }
+  }
+
+  async function doReset() {
+    const pw = document.getElementById("new-password").value;
+    const pw2 = document.getElementById("confirm-password").value;
+    if (pw.length < 6) {
+      setStatus("新密码至少 6 位", "error");
+      return;
+    }
+    if (pw !== pw2) {
+      setStatus("两次输入的密码不一致", "error");
+      return;
+    }
+    btnReset.disabled = true;
+    const res = await postJSON("/api/forgot/reset", {
+      phone: phoneInput.value.trim(),
+      code: codeInput.value.trim(),
+      new_password: pw,
+    });
+    btnReset.disabled = false;
+    if (!res.ok) {
+      setStatus(res.body.error || "重置失败，请重试", "error");
+      return;
+    }
+    setStatus(res.body.message || "密码已重置", "ok");
+    formReset.hidden = true;
+    setTimeout(function () { window.location.href = "/login"; }, 1200);
+  }
+
+  formPhone.addEventListener("submit", function (e) { e.preventDefault(); sendCode(); });
+  formReset.addEventListener("submit", function (e) { e.preventDefault(); doReset(); });
+  btnResend.addEventListener("click", function () { if (!btnResend.disabled) sendCode(); });
+  document.getElementById("btn-change-phone").addEventListener("click", function () {
+    clearInterval(resendTimer);
+    formReset.hidden = true;
+    formPhone.hidden = false;
+    setStatus("", "");
+    phoneInput.focus();
+  });
+})();
+</script>
+</body>
+</html>
