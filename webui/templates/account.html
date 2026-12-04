@@ -4,38 +4,40 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>修改密码 · Kronos</title>
-<style>
+
+{% include '_theme.html' %}<style>
 * { margin: 0; padding: 0; box-sizing: border-box; }
 body {
-  background: #0d1117; color: #e6edf3; min-height: 100vh;
+  background: var(--bg); color: var(--ink); min-height: 100vh;
   font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   padding: 40px 20px;
 }
 .panel {
-  width: min(380px, 100%); max-width: 420px; background: #161b22; border: 1px solid #21262d; border-radius: 14px;
+  width: min(380px, 100%); max-width: 420px; background: var(--panel); border: 1px solid var(--line-soft); border-radius: 14px;
   padding: 34px 32px;
 }
 h2 { font-size: 19px; margin-bottom: 22px; }
 .item { margin-bottom: 16px; }
-.item label { display: block; font-size: 13px; color: #8b949e; margin-bottom: 7px; }
+.item label { display: block; font-size: 13px; color: var(--sub); margin-bottom: 7px; }
 .item input {
-  width: 100%; background: #0d1117; border: 1px solid #30363d; color: #e6edf3;
+  width: 100%; background: var(--bg); border: 1px solid var(--line); color: var(--ink);
   border-radius: 8px; padding: 10px 14px; font-size: 15px; outline: none;
 }
-.item input:focus { border-color: #58d5f0; }
+.item input:focus { border-color: var(--accent); }
 .btn {
-  width: 100%; background: #1f6feb; color: #fff; border: none; border-radius: 8px;
+  width: 100%; background: var(--accent-2); color: #fff; border: none; border-radius: 8px;
   padding: 11px; font-size: 15.5px; cursor: pointer; margin-top: 6px; font-weight: 500;
 }
 .btn:hover { filter: brightness(1.12); }
 .msg { font-size: 13.5px; margin-top: 12px; min-height: 20px; }
-.ok { color: #3fb950; } .err { color: #f85149; }
+.ok { color: var(--down); } .err { color: var(--up); }
 .nav { margin-top: 26px; font-size: 13.5px; }
-.nav a { color: #58d5f0; text-decoration: none; margin: 0 10px; }
+.nav a { color: var(--accent); text-decoration: none; margin: 0 10px; }
 </style>
 </head>
 <body>
+{% include '_navbar.html' %}
 <div class="panel">
   <h2>🔑 修改密码 · {{ u.username }}</h2>
   <div class="item"><label>原密码</label><input id="old" type="password"></div>

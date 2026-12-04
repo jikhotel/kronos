@@ -620,6 +620,183 @@ def get_minute_kline(symbol, period="m5", count=320):
     return {"source": "none", "period": p, "bars": []}
 
 
+# --------------------------------------------------------------------------
+# ETF 资金动向（腾讯实时行情 + 价量资金流估算）
+# --------------------------------------------------------------------------
+# 主流 ETF 清单：代码 / 名称 / 分类。覆盖宽基、行业、跨境、债券、商品、策略。
+ETF_UNIVERSE = [
+    ("510300", "沪深300ETF", "宽基"), ("510050", "上证50ETF", "宽基"),
+    ("510500", "中证500ETF", "宽基"), ("512100", "中证1000ETF", "宽基"),
+    ("588000", "科创50ETF", "宽基"), ("588080", "科创50ETF易方达", "宽基"),
+    ("159919", "沪深300ETF嘉实", "宽基"), ("159922", "中证500ETF嘉实", "宽基"),
+    ("159845", "中证1000ETF", "宽基"), ("510180", "上证180ETF", "宽基"),
+    ("159901", "深证100ETF", "宽基"), ("159915", "创业板ETF", "宽基"),
+    ("159948", "创业板ETF南方", "宽基"), ("159949", "创业板50ETF", "宽基"),
+    ("510880", "红利ETF", "策略"), ("515180", "红利ETF易方达", "策略"),
+    ("512890", "红利低波ETF", "策略"), ("515100", "红利低波100ETF", "策略"),
+    ("512480", "半导体ETF", "行业"), ("512760", "芯片ETF", "行业"),
+    ("159995", "芯片ETF", "行业"), ("515000", "科技ETF", "行业"),
+    ("512000", "券商ETF", "行业"), ("512880", "证券ETF", "行业"),
+    ("512800", "银行ETF", "行业"), ("512170", "医疗ETF", "行业"),
+    ("512010", "医药ETF", "行业"), ("159929", "医药ETF", "行业"),
+    ("515030", "新能源车ETF", "行业"), ("516160", "新能源ETF", "行业"),
+    ("512400", "有色金属ETF", "行业"), ("515220", "煤炭ETF", "行业"),
+    ("512980", "传媒ETF", "行业"), ("159996", "家电ETF", "行业"),
+    ("512690", "酒ETF", "行业"), ("159928", "消费ETF", "行业"),
+    ("510630", "消费ETF", "行业"), ("515790", "光伏ETF", "行业"),
+    ("516010", "游戏ETF", "行业"), ("159869", "游戏ETF", "行业"),
+    ("512720", "计算机ETF", "行业"), ("515880", "通信ETF", "行业"),
+    ("512660", "军工ETF", "行业"), ("512710", "军工龙头ETF", "行业"),
+    ("513050", "中概互联网ETF", "跨境"), ("513330", "恒生互联网ETF", "跨境"),
+    ("513180", "恒生科技指数ETF", "跨境"), ("513130", "恒生科技ETF", "跨境"),
+    ("513100", "纳指ETF", "跨境"), ("513500", "标普500ETF", "跨境"),
+    ("159941", "纳指ETF", "跨境"), ("513520", "日经ETF", "跨境"),
+    ("513030", "德国ETF", "跨境"), ("513080", "法国ETF", "跨境"),
+    ("159920", "恒生ETF", "跨境"), ("510900", "H股ETF", "跨境"),
+    ("511010", "国债ETF", "债券"), ("511260", "十年国债ETF", "债券"),
+    ("511380", "可转债ETF", "债券"), ("511220", "城投债ETF", "债券"),
+    ("518880", "黄金ETF", "商品"), ("159934", "黄金ETF", "商品"),
+    ("159937", "黄金ETF基金", "商品"), ("518800", "黄金ETF", "商品"),
+    ("159980", "有色ETF", "商品"),
+]
+
+# ETF 资金动向缓存（60 秒）
+_ETF_CACHE_FILE = os.path.join(CACHE_DIR, "etf_flow.json")
+_ETF_TTL = 60
+
+
+def _tencent_code(code):
+    """ETF 代码转腾讯前缀：5/6/9 开头沪市，其余深市。"""
+    code = (code or "").strip()
+    if code[:2].lower() in ("sh", "sz", "bj"):
+        return code.lower()
+    return ("sh" if code[:1] in "569" else "sz") + code
+
+
+def get_etf_flow(refresh=False):
+    """ETF 资金动向（腾讯实时行情 + 价量资金流估算）。
+
+    返回 {source, updated_at, note, rows:[...], categories:{分类:统计}}。
+    rows 字段：code/name/category/price/pct_change/change/amount(亿元)/volume_ratio/
+              turnover(估算换手%)/net_flow(亿元,价量估算)/activity(活跃度0-100)/float_mv(亿元)。
+    说明：腾讯无主力资金字段，net_flow 为「成交额 × 涨跌幅方向」的价量估算，
+          仅表征资金动向强弱，非交易所真实净流入；页面须明确标注。
+    """
+    # 读缓存
+    try:
+        if not refresh and os.path.exists(_ETF_CACHE_FILE):
+            c = json.load(open(_ETF_CACHE_FILE, encoding="utf-8"))
+            if time.time() - c.get("saved_ts", 0) < _ETF_TTL and c.get("rows"):
+                return c
+    except Exception:
+        pass
+
+    codes = ",".join(_tencent_code(c) for c, _, _ in ETF_UNIVERSE)
+    url = "https://qt.gtimg.cn/q=" + codes
+    raw = ""
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": UA, "Referer": "https://gu.qq.com/"})
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            raw = resp.read().decode("gbk", errors="ignore")
+    except Exception:
+        return {"source": "none", "updated_at": _now(), "rows": [], "categories": {},
+                "note": "腾讯 ETF 行情暂不可用，请稍后刷新"}
+
+    meta = {c: (n, cat) for c, n, cat in ETF_UNIVERSE}
+    rows = []
+    for line in raw.split(";"):
+        line = line.strip()
+        if '="' not in line:
+            continue
+        try:
+            body = line.split("=", 1)[1].strip().strip('"')
+            f = body.split("~")
+            if len(f) < 32:
+                continue
+            code = f[2].strip()
+            if code not in meta:
+                continue
+            name, category = meta[code]
+            price = _num(f[3])
+            pct = _num(f[32])
+            change = _num(f[31])
+            if price is None or pct is None:
+                continue
+            # 成交额：优先 f[35] 的 "价/量/额(元)"，回退 f[37](万元)
+            amount_yuan = None
+            if len(f) > 35 and "/" in f[35]:
+                parts = f[35].split("/")
+                if len(parts) >= 3:
+                    amount_yuan = _num(parts[2])
+            if amount_yuan is None and len(f) > 37:
+                amt_wan = _num(f[37])
+                amount_yuan = amt_wan * 1e4 if amt_wan is not None else None
+            amount_yi = amount_yuan / 1e8 if amount_yuan else None
+            # 量比 / 市值
+            vr = _num(f[43]) if len(f) > 43 else None
+            float_mv = _num(f[44]) if len(f) > 44 else None       # 亿元
+            # 估算换手率 = 成交额 / 流通市值
+            turnover = (amount_yi / float_mv * 100.0) if (amount_yi and float_mv and float_mv > 0) else None
+            # 价量资金流估算（亿元）：成交额 × 涨跌幅方向 × 缩放系数
+            net_flow = amount_yi * (pct / 100.0) if amount_yi is not None else None
+            # 活跃度评分 0-100：量比(>1放大) + 换手 综合
+            score = 0.0
+            if vr is not None:
+                score += min(vr, 5) / 5 * 50
+            if turnover is not None:
+                score += min(turnover, 20) / 20 * 50
+            rows.append({
+                "code": code, "name": name, "category": category,
+                "price": price, "pct_change": pct, "change": change,
+                "amount": round(amount_yi, 4) if amount_yi is not None else None,
+                "volume_ratio": vr,
+                "turnover": round(turnover, 2) if turnover is not None else None,
+                "net_flow": round(net_flow, 4) if net_flow is not None else None,
+                "activity": round(score, 1),
+                "float_mv": round(float_mv, 2) if float_mv is not None else None,
+            })
+        except Exception:
+            continue
+
+    if not rows:
+        return {"source": "none", "updated_at": _now(), "rows": [], "categories": {},
+                "note": "ETF 行情解析失败，请稍后刷新"}
+
+    rows.sort(key=lambda x: (x["net_flow"] if x["net_flow"] is not None else -999), reverse=True)
+
+    # 按分类聚合（只统计有有效 net_flow 的）
+    cats = {}
+    for r in rows:
+        c = r["category"]
+        d = cats.setdefault(c, {"category": c, "count": 0, "net_flow": 0.0, "amount": 0.0, "up": 0, "down": 0})
+        d["count"] += 1
+        if r["net_flow"] is not None:
+            d["net_flow"] += r["net_flow"]
+        if r["amount"] is not None:
+            d["amount"] += r["amount"]
+        if r["pct_change"] > 0:
+            d["up"] += 1
+        elif r["pct_change"] < 0:
+            d["down"] += 1
+    cat_list = []
+    for d in cats.values():
+        d["net_flow"] = round(d["net_flow"], 3)
+        d["amount"] = round(d["amount"], 3)
+        cat_list.append(d)
+    cat_list.sort(key=lambda x: x["net_flow"], reverse=True)
+
+    out = {
+        "source": "tencent", "updated_at": _now(), "rows": rows,
+        "categories": cat_list,
+        "note": "资金净流向为「成交额×涨跌方向」的价量估算，非交易所真实净流入数据",
+    }
+    try:
+        json.dump({**out, "saved_ts": time.time()}, open(_ETF_CACHE_FILE, "w", encoding="utf-8"), ensure_ascii=False)
+    except Exception:
+        pass
+    return out
+
+
 if __name__ == "__main__":
     import pprint
     pprint.pprint(get_indices())

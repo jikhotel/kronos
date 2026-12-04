@@ -1,0 +1,239 @@
+{#
+  全局主题系统 —— 全站唯一配色真相源。
+  用法：在 <head> 内、页面自身 <style> 之前 include 本模板。
+  提供：语义化 CSS 变量（4 套主题）、统一字体、涨红跌绿固定色、主题切换器。
+  主题持久化到 localStorage['kronos_theme']；<html data-theme> 同步；无闪屏。
+  遵循 Modern Web Guidance：原生表单控件、aria 语义、:focus-visible、prefers-reduced-motion、forced-colors。
+  注意：SPA 导航（_navbar.html）的 pageStyles/applyStyles 必须跳过 #kronos-theme-style。
+#}
+<style id="kronos-theme-style">
+  :root {
+    color-scheme: dark;
+    --font-ui: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    /* 涨跌固定色：中国习惯 红涨绿跌，不随主题改变 */
+    --up: #ef4136;
+    --down: #00a152;
+    --up-soft: rgba(239, 65, 54, .16);
+    --down-soft: rgba(0, 161, 82, .16);
+    /* 状态语义色（成功/警告/信息/错误）——深浅主题各自适配 */
+    --success: #2ea043;
+    --warning: #d29922;
+    --info: #58d5f0;
+    --danger: #f85149;
+  }
+
+  /* ---------- 主题：深色（GitHub 暗色，默认） ---------- */
+  :root,
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0d1117;
+    --bg-2: #010409;
+    --panel: #161b22;
+    --panel-alt: #1c2128;
+    --line: #30363d;
+    --line-soft: #21262d;
+    --ink: #e6edf3;
+    --sub: #8b949e;
+    --muted: #6e7681;
+    --accent: #58d5f0;
+    --accent-2: #1f6feb;
+    --accent-ink: #0d1117;
+    --btn: #1f6feb;
+    --btn-hover: #388bfd;
+    --input-bg: #0d1117;
+    --shadow: 0 10px 30px rgba(0, 0, 0, .45);
+    --nav-bg: #0d1117;
+    /* 兼容旧模板里的 --accent2 命名 */
+    --accent2: var(--accent-2);
+  }
+
+  /* ---------- 主题：浅色 ---------- */
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --bg: #f6f8fa;
+    --bg-2: #ffffff;
+    --panel: #ffffff;
+    --panel-alt: #f0f3f6;
+    --line: #d0d7de;
+    --line-soft: #e1e4e8;
+    --ink: #1f2328;
+    --sub: #59636e;
+    --muted: #818b98;
+    --accent: #0969da;
+    --accent-2: #0550ae;
+    --accent-ink: #ffffff;
+    --btn: #0969da;
+    --btn-hover: #0550ae;
+    --input-bg: #ffffff;
+    --shadow: 0 10px 30px rgba(31, 35, 40, .12);
+    --nav-bg: #f6f8fa;
+  }
+
+  /* ---------- 主题：深夜蓝 ---------- */
+  :root[data-theme="midnight"] {
+    color-scheme: dark;
+    --bg: #0b1021;
+    --bg-2: #070b17;
+    --panel: #121a33;
+    --panel-alt: #182245;
+    --line: #2a3a6a;
+    --line-soft: #1c2a52;
+    --ink: #e8eeff;
+    --sub: #94a3c4;
+    --muted: #6c7ca6;
+    --accent: #4fc3f7;
+    --accent-2: #7c9cff;
+    --accent-ink: #07121f;
+    --btn: #3457d5;
+    --btn-hover: #4668e8;
+    --input-bg: #0b1021;
+    --shadow: 0 10px 30px rgba(0, 0, 0, .6);
+    --nav-bg: #0b1021;
+  }
+
+  /* ---------- 主题：护眼绿 ---------- */
+  :root[data-theme="forest"] {
+    color-scheme: dark;
+    --bg: #0f1a14;
+    --bg-2: #0a130e;
+    --panel: #16261c;
+    --panel-alt: #1b3026;
+    --line: #2d4a3a;
+    --line-soft: #1f382b;
+    --ink: #e6f2ea;
+    --sub: #8fae98;
+    --muted: #648a72;
+    --accent: #56d6a0;
+    --accent-2: #3fbf88;
+    --accent-ink: #0a130e;
+    --btn: #23875c;
+    --btn-hover: #2ea873;
+    --input-bg: #0f1a14;
+    --shadow: 0 10px 30px rgba(0, 0, 0, .5);
+    --nav-bg: #0f1a14;
+  }
+
+  /* 基础：所有页面统一字体、背景、文字色、平滑过渡 */
+  html { background: var(--bg); }
+  body {
+    font-family: var(--font-ui);
+    background: var(--bg);
+    color: var(--ink);
+    transition: background-color .2s ease, color .2s ease;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    body { transition: none; }
+  }
+
+  /* ---------- 主题切换器（由脚本注入到导航条；无导航条时固定右上） ---------- */
+  .kronos-theme-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 2px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--panel);
+  }
+  .kronos-theme-switch.is-floating {
+    position: fixed;
+    inset-block-start: 12px;
+    inset-inline-end: 12px;
+    z-index: 2000;
+    box-shadow: var(--shadow);
+  }
+  .kronos-theme-dot {
+    inline-size: 20px;
+    block-size: 20px;
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: transform .15s ease, border-color .15s ease;
+  }
+  .kronos-theme-dot:hover { transform: scale(1.15); }
+  .kronos-theme-dot[aria-checked="true"] { border-color: var(--ink); }
+  .kronos-theme-dot:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .kronos-theme-dot[data-theme-value="dark"] { background: #0d1117; }
+  .kronos-theme-dot[data-theme-value="light"] { background: #f6f8fa; box-shadow: inset 0 0 0 1px #d0d7de; }
+  .kronos-theme-dot[data-theme-value="midnight"] { background: #1c2a52; }
+  .kronos-theme-dot[data-theme-value="forest"] { background: #1b3026; }
+  @media (forced-colors: active) {
+    .kronos-theme-dot[aria-checked="true"] { outline: 2px solid CanvasText; }
+  }
+</style>
+<script id="kronos-theme-script">
+  (() => {
+    'use strict';
+    const KEY = 'kronos_theme';
+    const THEMES = [
+      { id: 'dark', label: '深色' },
+      { id: 'light', label: '浅色' },
+      { id: 'midnight', label: '深夜蓝' },
+      { id: 'forest', label: '护眼绿' }
+    ];
+
+    const apply = name => {
+      const theme = THEMES.some(t => t.id === name) ? name : 'dark';
+      document.documentElement.setAttribute('data-theme', theme);
+      try { localStorage.setItem(KEY, theme); } catch (_) { /* 隐私模式下忽略 */ }
+      document.querySelectorAll('.kronos-theme-dot').forEach(btn => {
+        btn.setAttribute('aria-checked', String(btn.dataset.themeValue === theme));
+      });
+      document.dispatchEvent(new CustomEvent('kronos-themechange', { detail: { theme } }));
+    };
+
+    // 尽早应用，避免闪屏（本脚本在 head 同步执行）
+    let saved = 'dark';
+    try { saved = localStorage.getItem(KEY) || 'dark'; } catch (_) {}
+    document.documentElement.setAttribute('data-theme', THEMES.some(t => t.id === saved) ? saved : 'dark');
+
+    window.KronosTheme = {
+      get: () => document.documentElement.getAttribute('data-theme') || 'dark',
+      set: apply,
+      themes: THEMES.map(t => ({ ...t }))
+    };
+
+    const mount = () => {
+      if (document.getElementById('kronos-theme-switch')) return;
+      const existing = document.getElementById('kronos-theme-switch');
+      if (existing) return;
+      const group = document.createElement('div');
+      group.className = 'kronos-theme-switch';
+      group.id = 'kronos-theme-switch';
+      group.setAttribute('role', 'radiogroup');
+      group.setAttribute('aria-label', '页面主题');
+      THEMES.forEach(t => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'kronos-theme-dot';
+        btn.dataset.themeValue = t.id;
+        btn.setAttribute('role', 'radio');
+        btn.setAttribute('aria-label', t.label);
+        btn.title = '主题：' + t.label;
+        btn.addEventListener('click', () => apply(t.id));
+        group.appendChild(btn);
+      });
+
+      const nav = document.querySelector('.gnav-user') || document.querySelector('.gnav-nav');
+      if (nav) {
+        const li = document.createElement('li');
+        li.className = 'gnav-user';
+        li.setAttribute('role', 'presentation');
+        li.style.marginInlineStart = '.4rem';
+        li.appendChild(group);
+        nav.appendChild(li);
+      } else {
+        group.classList.add('is-floating');
+        document.body.appendChild(group);
+      }
+      apply(window.KronosTheme.get());
+    };
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', mount, { once: true });
+    } else {
+      mount();
+    }
+  })();
+</script>

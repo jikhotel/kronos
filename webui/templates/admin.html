@@ -4,49 +4,50 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>用户管理 · Kronos</title>
-<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+
+{% include '_theme.html' %}<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; }
 body {
-  background: #0d1117; color: #e6edf3;
+  background: var(--bg); color: var(--ink);
   font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
   padding: 30px 20px; min-height: 100vh;
 }
 .wrap { max-width: 1100px; margin: 0 auto; }
 h1 { font-size: 24px; margin-bottom: 6px; }
-.sub { color: #8b949e; font-size: 13px; margin-bottom: 26px; }
+.sub { color: var(--sub); font-size: 13px; margin-bottom: 26px; }
 .nav { margin-bottom: 22px; font-size: 13.5px; }
-.nav a { color: #58d5f0; text-decoration: none; margin-right: 16px; }
+.nav a { color: var(--accent); text-decoration: none; margin-right: 16px; }
 .nav a:hover { text-decoration: underline; }
-.nav .who { color: #8b949e; margin-right: 12px; }
+.nav .who { color: var(--sub); margin-right: 12px; }
 .card {
-  background: #161b22; border: 1px solid #21262d; border-radius: 12px;
+  background: var(--panel); border: 1px solid var(--line-soft); border-radius: 12px;
   padding: 22px 24px; margin-bottom: 26px;
 }
 .card h2 { font-size: 17px; margin-bottom: 16px; }
 table { width: 100%; border-collapse: collapse; font-size: 13px; }
-th { text-align: left; color: #8b949e; font-weight: 500; padding: 8px 10px; border-bottom: 1px solid #21262d; }
-td { padding: 8px 10px; border-bottom: 1px solid #1c2129; }
+th { text-align: left; color: var(--sub); font-weight: 500; padding: 8px 10px; border-bottom: 1px solid var(--line-soft); }
+td { padding: 8px 10px; border-bottom: 1px solid var(--panel-alt); }
 tr:hover td { background: rgba(31,111,235,.05); }
 .role-admin { color: #d29922; }
-.role-user { color: #8b949e; }
+.role-user { color: var(--sub); }
 .btn {
-  background: #21262d; border: 1px solid #30363d; color: #e6edf3;
+  background: var(--line-soft); border: 1px solid var(--line); color: var(--ink);
   border-radius: 6px; padding: 5px 12px; font-size: 12.5px; cursor: pointer; margin-right: 6px;
 }
-.btn:hover { border-color: #58d5f0; color: #58d5f0; }
-.btn.danger:hover { border-color: #f85149; color: #f85149; }
-.btn.primary { background: #1f6feb; border-color: #1f6feb; color: #fff; }
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn.danger:hover { border-color: var(--up); color: var(--up); }
+.btn.primary { background: var(--accent-2); border-color: var(--accent-2); color: #fff; }
 .form-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
 .form-row input, .form-row select {
-  background: #0d1117; border: 1px solid #30363d; color: #e6edf3;
+  background: var(--bg); border: 1px solid var(--line); color: var(--ink);
   border-radius: 6px; padding: 8px 12px; font-size: 13.5px; outline: none;
 }
 .msg { font-size: 13px; margin-top: 8px; min-height: 18px; }
-.ok { color: #3fb950; } .err { color: #f85149; }
-.log-at { color: #8b949e; white-space: nowrap; }
-.log-user { color: #58d5f0; }
-.muted { color: #8b949e; }
+.ok { color: var(--down); } .err { color: var(--up); }
+.log-at { color: var(--sub); white-space: nowrap; }
+.log-user { color: var(--accent); }
+.muted { color: var(--sub); }
 
 /* ---- 手机 H5 适配 ---- */
 .wrap { padding: 0 12px 40px; }
@@ -65,6 +66,7 @@ tr:hover td { background: rgba(31,111,235,.05); }
 </style>
 </head>
 <body>
+{% include '_navbar.html' %}
 <div class="wrap">
   <h1>⚙️ 用户管理</h1>
   <div class="sub">账户、角色与操作审计 · Kronos 授权访问控制</div>

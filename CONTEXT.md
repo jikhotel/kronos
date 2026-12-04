@@ -4,7 +4,7 @@
 > 本文件固化了项目的全貌、路径、登录与部署方式、功能清单、踩坑与修复记录。
 > **不含任何明文密码 / token** —— 所有凭据加密存放在项目之外，通过 `tools/get_secret.py` 读取。
 >
-> 最后更新：2026-11-21 · 当前版本：**v1.12.0**
+> 最后更新：2026-12-04 · 当前版本：**v1.12.0**
 
 ---
 
@@ -52,7 +52,9 @@
 | 当日看板 | `/dashboard` | 大盘指数·盘面宽度·板块排名·资金动向·个股 Top10（v1.9 新增） |
 | 当日龙虎榜 | `/lhb` | 上榜个股买卖净额、成交结构、上榜后 1/2/5/10 日表现（v1.9 新增） |
 | **每日推荐** | `/daily-pick` | 双时段策略选股 + 自动验证 + 滚动成功率（v1.11 新增，见 §2.2） |
+| **ETF 资金动向** | `/etf-flow` | 65 只主流 ETF 净流入排行 / 分类资金分布 / 活跃度；净流向为价量估算（见 §2.5） |
 | 登录/账户/管理 | `/login` `/account` `/admin` | 登录鉴权、改密、用户管理（带审计） |
+| 全站主题 | 导航条右侧切换器 | 深色/浅色/深夜蓝/护眼绿 4 套主题，localStorage 持久化（见 §6.8） |
 
 ### 2.2 每日推荐策略（v1.11 核心，`webui/daily_pick.py`）
 - **上午场**：10:00 依据开盘 30 分钟表现选 10 只，给出买入参考价 → **当日收盘价**验证成功率。
@@ -64,6 +66,13 @@
 ### 2.3 数据层（`webui/stock_data.py`）
 - 腾讯行情为主、东财兜底；数据源字段索引见 §6.1。
 - 实时分时/分钟 K 线（`/api/intraday_days`、`/api/minute_kline`，参数是 `symbol` **不是** `code`）。
+- `get_etf_flow()`：腾讯批量拉 65 只 ETF，输出净流向估算/分类聚合；缓存 `webui/cache/etf_flow.json` 60 秒（见 §2.5）。
+
+### 2.5 ETF 资金动向（2026-11-21）
+- 页面 `/etf-flow`，API `/api/etf/flow?refresh=1`（强制刷新）；数据函数 `stock_data.get_etf_flow()`。
+- ETF 清单硬编码在 `stock_data.ETF_UNIVERSE`（65 只，6 分类：宽基/策略/行业/跨境/债券/商品）；腾讯代码 5/6/9 开头=`sh`、其余=`sz`。
+- **重要口径**：免费行情源无主力资金字段，`net_flow`（净流向估算）= 成交额(亿) × 涨跌幅/100，仅表征资金动向强弱，**非真实净流入**；页面已明确标注。`turnover`（换手估）= 成交额/流通市值。
+- 东财 push2 接口在本机/沙盒当前不通（RemoteDisconnected），故 ETF 走腾讯；东财 datacenter 可用（龙虎榜用）。若将来 push2 恢复可增强真实资金流字段。
 
 ### 2.4 量化系统（`quant/`）
 `api.py`/`engine.py`/`strategies.py`/`db.py`/`live.py`/`brokers.py`/`chat.py`；固化产物 441 次回测，运行库 `quant/quant.db`（19 策略/29 回测）。
@@ -196,6 +205,25 @@ python3 /Users/ccb/WorkBuddy/kronos-1.10/deploy_cloud.py --status
 - 本地 fork 基线 `3f2db5d`（2026-09-11）晚于上游最后提交，时间上无遗漏。
 - "内核"界定：model/、finetune/、finetune_csv/、examples/、tests/、requirements.txt；**不含**用户自改的 webui/、quant/、bridge/、data/。切勿用上游这些目录覆盖用户的 UI/改动。
 
+### 6.7 全站通用导航条 + SPA 无刷新切换（2026-11-21）
+- 用户明确要求：不要下拉菜单，要页面上方**横向铺开的通用导航栏**；点击导航切换时顶部固定不动。
+- 唯一真相源：`webui/templates/_navbar.html`（全站 9 个页面 `<body>` 后 include；login 页刻意不接入）。旧导航块/样式已从 dashboard/lhb/screener/daily_pick/quant 清理干净。
+- 关键坑点（重写时务必保留，否则会回退）：
+  1. **导航脚本在 body 顶部**，必须用 DOMContentLoaded（或 readyState 判断）后再 `wrapView`，否则首页内容尚未解析完会被漏在 view 外，切页后首页内容残留。
+  2. **页面视图按 path 缓存（Map）**：每个页面的 DOM 与事件绑定只创建一次，再次进入仅显示/隐藏。这既保留页面状态，又避免 classic script 顶层 `const` 重复执行报 "Identifier already declared"。
+  3. **SPA 注入的页面脚本必须包 IIFE**：不同页面脚本存在同名顶层 `const fmt` 等，不隔离会在跨页切换时互相冲突；同时把顶层 `function xxx` 挂到 `window`（内联 onclick 依赖），否则量化 tab、股票弹窗等失效。
+  4. 导航条 DOM 永不重建（验证用 `data-marker`）；`aria-current`/标题/URL 手动同步；popstate 支持前进后退；`/logout`、new-tab、download 走默认行为。
+  5. 字体统一：`index.html` 已改为 `-apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif`；`quant.html` 裸 `header` 选择器已改为 `.container > header`，避免污染共享导航条。
+- 验证标准：9 页逐一点击 URL/高亮/标题正确、导航条 marker 恒定、脚本错误 0；反复切入同页 3 次无报错；直接以 `/quant` 为入口再切换正常；内联事件（tab/ksOpen 弹窗）可用；`legacy-scan` 对 `_navbar.html` 0 findings（既有 5 处在 `_stock_modal`/`index`/`quant`，非本次引入）。
+
+### 6.8 全站统一主题系统（2026-11-21）
+- 新增 `webui/templates/_theme.html`：全站唯一配色真相源，含 4 套主题（dark 默认 / light / midnight 深夜蓝 / forest 护眼绿）、语义变量（`--bg --panel --panel-alt --line --line-soft --ink --sub --muted --accent --accent-2 --btn --btn-hover --input-bg --nav-bg --up --down` 等）、统一字体 `--font-ui`、主题切换器。
+- 接入方式：**所有 10 个页面 `<head>` 里 `{% include '_theme.html' %}`（放在 `<title>` 后、页面 `<style>` 前）**；`<body>` 后导航条 include 照旧。login 页无导航条，切换器以 fixed 形式挂右上。
+- 主题切换器：导航条用户区一组 4 个圆点（role=radiogroup/radio、aria-label、:focus-visible），点击写 `localStorage['kronos_theme']` 并设 `<html data-theme>`；脚本在 head 同步执行防闪屏；对外 `window.KronosTheme.get/set/themes`，派发 `kronos-themechange` 事件（图表据此用当前主题色重绘）。
+- **SPA 兼容关键**：`_navbar.html` 的 `pageStyles()` 与初始化打标处已排除 `#kronos-theme-style` 和 `#gnav-style`，保证切页时主题样式常驻不被 `applyStyles` 移除；导航条颜色变量改为引用主题 `--nav-bg/--ink/--sub/--accent/--line`（带暗色 fallback）。
+- 各页面颜色改造：4 个变量页（daily_pick/dashboard/lhb/screener）删除自身硬编码 `:root`（约 178 处结构色批量映射到 `var()`；6 个页面（quant/home/account/admin/login/_stock_modal）结构色 hex → 主题变量；index.html 紫色渐变浅色系整体改主题变量，并修复浅色下 `.header`/按钮白字问题（标题用 `--ink`、主按钮 `--btn`+白字、次要按钮 `--panel-alt`+`--ink`、badge 固定白字）。涨跌色始终红涨绿跌，不随主题变。
+- 验证：4 套主题逐一切换，body 背景色/导航条/图表正确；localStorage 持久化（刷新保持）；SPA 切换 9 页主题不丢；ETF 页 `legacy-scan` 0 findings；新主题脚本无 JS 错误。备份在 `/tmp/kronos-theme-backup/`。
+
 ---
 
 ## 7. 凭据库结构与安全约定
@@ -216,12 +244,15 @@ python3 /Users/ccb/WorkBuddy/kronos-1.10/deploy_cloud.py --status
 
 ---
 
-## 8. 当前状态快照（2026-11-21）
+## 8. 当前状态快照（2026-12-04）
 
-- GitHub：v1.12.0 已推送 main + tag（含 154 只行情 CSV 刷新 + 版本标识 + 导引体系）；本机 5 补丁未推（正常）。
-- 云端：仍 `VERSION=1.11.0`，**本次未部署 v1.12.0**（如需上线执行 `python3 deploy_cloud.py`）；线上数据完好。
+- GitHub：远程 main 与本地原 HEAD 同为 `4276c32`（v1.12.0），提交历史本无差异；本次把工作区积压的新功能（导航条/SPA/主题/ETF/数学站点）提交并推送，两边同步到同一提交。版本号仍为 **v1.12.0**，未发新 tag。
+- 云端：仍 `VERSION=1.11.0`，**未部署**（如需上线执行 `python3 deploy_cloud.py`）；线上数据完好。
 - 上游内核：已核验与 `shiyu-coder/Kronos` master `67b630e` 逐字节一致，无需更新（§6.6）。
 - 本地服务：正常（kronos-1.10 目录，7070）；已根治登录后 `_BrokerProtocolError`（§6.5），`run_local.py` 启动前清理沙盒注入。
+- 前端：全站通用横向导航条 + SPA 无刷新切换（§6.7）+ 全站 4 套主题系统（§6.8）+ ETF 资金动向页（§2.5）+ 数学站点只读挂载 `/math/` 均已全链路验证。
+- **本机补丁（仅本地，不推远端）**：`fetch_stock_kline.py`（3.9 注解）、`start_webui.sh`（本机 venv/路径）、`webui/auth.py` 的 PBKDF2 段、`run_local.py`（沙盒清理）。注意 `auth.py` 的 `/math` PUBLIC_PATHS 放行是通用功能，**已单独推远端**，与 PBKDF2 补丁分离。
+- 数据源现状：东财 push2 系列从本机不通（RemoteDisconnected），腾讯接口正常；ETF 页因此走腾讯价量估算口径。若将来 push2 恢复可补真实主力资金字段。
 - 今日推荐：上午场 10 只（10:17 生成）、尾盘场 10 只（14:43 生成），落 `webui/cache/daily_picks.json`。
 
 ---

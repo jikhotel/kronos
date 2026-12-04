@@ -2,30 +2,30 @@
    自包含样式，不依赖宿主页面 CSS 变量；所有页面 include 一次即可。 #}
 <style>
 .ks-link{color:inherit;text-decoration:none;cursor:pointer;border-bottom:1px dotted currentColor}
-.ks-link:hover{color:#58d5f0;border-bottom-color:#58d5f0}
+.ks-link:hover{color:var(--accent);border-bottom-color:var(--accent)}
 #ksModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:9999;align-items:center;justify-content:center;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
-#ksModal .ks-box{background:#161b22;border:1px solid #30363d;border-radius:12px;width:min(860px,96vw);max-height:94vh;overflow:auto;padding:16px 18px;color:#e6edf3;box-shadow:0 20px 70px rgba(0,0,0,.6)}
+#ksModal .ks-box{background:var(--panel);border:1px solid var(--line);border-radius:12px;width:min(860px,96vw);max-height:94vh;overflow:auto;padding:16px 18px;color:var(--ink);box-shadow:0 20px 70px rgba(0,0,0,.6)}
 #ksModal .ks-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px}
 #ksModal .ks-title{margin:0;font-size:17px;font-weight:700}
-#ksModal .ks-close{background:none;border:none;color:#8b949e;font-size:24px;cursor:pointer;line-height:1;padding:0 4px}
-#ksModal .ks-quote{font-size:12.5px;color:#8b949e;min-height:20px;margin-bottom:10px}
+#ksModal .ks-close{background:none;border:none;color:var(--sub);font-size:24px;cursor:pointer;line-height:1;padding:0 4px}
+#ksModal .ks-quote{font-size:12.5px;color:var(--sub);min-height:20px;margin-bottom:10px}
 #ksModal .ks-px{font-size:25px;font-weight:700}
-#ksModal .ks-up{color:#EF4136}#ksModal .ks-down{color:#00A152}#ksModal .ks-flat{color:#e6edf3}
-#ksModal .ks-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px 14px;font-size:12px;color:#c9d1d9;margin-top:7px}
-#ksModal .ks-tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid #30363d;padding-bottom:8px;margin-bottom:8px}
-#ksModal .ks-tab{background:#0d1117;border:1px solid #30363d;color:#8b949e;font-size:12px;padding:5px 12px;border-radius:6px;cursor:pointer}
-#ksModal .ks-tab:hover{border-color:#58d5f0;color:#e6edf3}
-#ksModal .ks-tab.on{background:#1f6feb;border-color:#1f6feb;color:#fff;font-weight:600}
-#ksModal .ks-chart{background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:4px}
-#ksModal .ks-legend{display:flex;gap:14px;font-size:11px;color:#8b949e;margin:6px 2px 10px;flex-wrap:wrap}
+#ksModal .ks-up{color:var(--up)}#ksModal .ks-down{color:var(--down)}#ksModal .ks-flat{color:var(--ink)}
+#ksModal .ks-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px 14px;font-size:12px;color:var(--ink);margin-top:7px}
+#ksModal .ks-tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:8px}
+#ksModal .ks-tab{background:var(--bg);border:1px solid var(--line);color:var(--sub);font-size:12px;padding:5px 12px;border-radius:6px;cursor:pointer}
+#ksModal .ks-tab:hover{border-color:var(--accent);color:var(--ink)}
+#ksModal .ks-tab.on{background:var(--accent-2);border-color:var(--accent-2);color:#fff;font-weight:600}
+#ksModal .ks-chart{background:var(--bg);border:1px solid var(--line-soft);border-radius:8px;padding:4px}
+#ksModal .ks-legend{display:flex;gap:14px;font-size:11px;color:var(--sub);margin:6px 2px 10px;flex-wrap:wrap}
 #ksModal .ks-dates{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
-#ksModal .ks-dates .lb{font-size:11.5px;color:#8b949e;margin-right:2px}
-#ksModal .ks-date{background:#0d1117;border:1px solid #30363d;color:#8b949e;font-size:11.5px;padding:5px 11px;border-radius:6px;cursor:pointer}
-#ksModal .ks-date:hover{border-color:#58d5f0;color:#e6edf3}
-#ksModal .ks-date.on{background:#238636;border-color:#238636;color:#fff;font-weight:600}
+#ksModal .ks-dates .lb{font-size:11.5px;color:var(--sub);margin-right:2px}
+#ksModal .ks-date{background:var(--bg);border:1px solid var(--line);color:var(--sub);font-size:11.5px;padding:5px 11px;border-radius:6px;cursor:pointer}
+#ksModal .ks-date:hover{border-color:var(--accent);color:var(--ink)}
+#ksModal .ks-date.on{background:var(--down);border-color:var(--down);color:#fff;font-weight:600}
 #ksModal .ks-foot{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:4px}
-#ksModal .ks-btn{background:#1f6feb;color:#fff;padding:6px 13px;border-radius:6px;text-decoration:none;font-size:12.5px}
-#ksModal .ks-note{font-size:11px;color:#6e7681}
+#ksModal .ks-btn{background:var(--accent-2);color:#fff;padding:6px 13px;border-radius:6px;text-decoration:none;font-size:12.5px}
+#ksModal .ks-note{font-size:11px;color:var(--muted)}
 </style>
 
 <div id="ksModal">
@@ -41,7 +41,7 @@
     <div class="ks-dates" id="ks-dates"></div>
     <div class="ks-foot">
       <a id="ks-predict" class="ks-btn" target="_blank" rel="noopener">📈 在 Kronos 预测</a>
-      <a id="ks-pick" class="ks-btn" style="display:none;background:#238636;cursor:pointer">✅ 选用该股</a>
+      <a id="ks-pick" class="ks-btn" style="display:none;background:var(--down);cursor:pointer">✅ 选用该股</a>
       <span class="ks-note">数据来源：腾讯财经（前复权）。分时/分钟K线仅供参考，不构成投资建议。</span>
     </div>
   </div>
@@ -67,7 +67,7 @@
   };
   const TABS=[{k:'line',n:'分时',m:0},{k:'m1',n:'1分',m:1},{k:'m5',n:'5分',m:5},
               {k:'m15',n:'15分',m:15},{k:'m30',n:'30分',m:30},{k:'m60',n:'60分',m:60}];
-  const UP='#EF4136', DOWN='#00A152', AVG='#e3a008', GRID='#21262d', INK='#8b949e';
+  const UP='var(--up)', DOWN='var(--down)', AVG='#e3a008', GRID='var(--line-soft)', INK='var(--sub)';
   const S={code:'',name:'',days:[],date:'',mode:'line',mk:{},gen:0};
 
   function el(id){return document.getElementById(id);}
@@ -121,7 +121,7 @@
       }
       S.days=(d&&d.days)||[];
       if(!S.days.length){
-        el('ks-svg').innerHTML='<text x="380" y="160" fill="#8b949e" font-size="14" text-anchor="middle">暂无分时数据（腾讯接口不可用或该代码无行情）</text>';
+        el('ks-svg').innerHTML='<text x="380" y="160" fill="var(--sub)" font-size="14" text-anchor="middle">暂无分时数据（腾讯接口不可用或该代码无行情）</text>';
         return;
       }
       S.date=S.days[0].date;
@@ -198,7 +198,7 @@
   }
 
   function svgHead(){
-    return '<rect x="0" y="0" width="760" height="320" fill="#0d1117"/>';
+    return '<rect x="0" y="0" width="760" height="320" fill="var(--bg)"/>';
   }
   function timeTicks(n){
     const idx=[0,Math.floor(n*0.25),Math.floor(n*0.5),Math.floor(n*0.75),n-1];
@@ -224,7 +224,7 @@
     // 昨收基准线
     if(pc!=null){
       const y=Y(pc).toFixed(1);
-      s+='<line x1="'+L+'" y1="'+y+'" x2="'+(W-R+4)+'" y2="'+y+'" stroke="#6e7681" stroke-width="1" stroke-dasharray="4 4"/>';
+      s+='<line x1="'+L+'" y1="'+y+'" x2="'+(W-R+4)+'" y2="'+y+'" stroke="var(--muted)" stroke-width="1" stroke-dasharray="4 4"/>';
     }
     // 成交量
     const maxv=Math.max.apply(null,pts.map(p=>p.volume||0))||1;
@@ -256,7 +256,7 @@
 
   function drawCandle(day,bars,c){
     const W=760,H=320,L=8,R=62,T=12,PB=222,VB=306;
-    if(!bars||!bars.length){ el('ks-svg').innerHTML=svgHead()+'<text x="380" y="160" fill="#8b949e" font-size="14" text-anchor="middle">该周期暂无数据</text>'; return; }
+    if(!bars||!bars.length){ el('ks-svg').innerHTML=svgHead()+'<text x="380" y="160" fill="var(--sub)" font-size="14" text-anchor="middle">该周期暂无数据</text>'; return; }
     const hi=Math.max.apply(null,bars.map(b=>b.h||0)), lo=Math.min.apply(null,bars.map(b=>b.l||0));
     const pad=(hi-lo)*0.08||1, H2=hi+pad, L2=lo-pad;
     const X=i=>L+(i+0.5)/bars.length*(W-L-R);

@@ -1,0 +1,325 @@
+{#
+  通用顶部横向导航条 —— 全站唯一真相源。
+  遵循 Modern Web Guidance：单一语义 nav 地标、aria-current 标识当前页、
+  :focus-visible 焦点环、逻辑属性、forced-colors / reduced-motion 适配。
+  横向铺开，窄屏自动换行（不折叠为下拉菜单）。
+  用法：在页面 <body> 后第一行放 {% include '_navbar.html' %}
+  依赖：Flask 默认注入的 request（当前页高亮）与 context_processor 注入的 u（当前用户）。
+  导航行为：SPA 无刷新切换，顶部导航条 DOM 始终不重建；页面视图按 path 缓存，
+  脚本只执行一次，避免 classic script 顶层 const 重复声明。
+#}
+<style id="gnav-style">
+  .gnav-header {
+    --gnav-bg: var(--nav-bg, #0d1117);
+    --gnav-line: var(--line, #21262d);
+    --gnav-ink: var(--ink, #e6edf3);
+    --gnav-sub: var(--sub, #8b949e);
+    --gnav-accent: var(--accent, #58d5f0);
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline: 0;
+    z-index: 1000;
+    background: color-mix(in srgb, var(--gnav-bg) 94%, transparent);
+    backdrop-filter: blur(10px);
+    border-block-end: 1px solid var(--gnav-line);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  .gnav-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.5rem;
+    padding: 0.55rem clamp(0.75rem, 2vw, 1.4rem);
+    max-inline-size: 1500px;
+    margin-inline: auto;
+  }
+  .gnav-brand {
+    font-weight: 700;
+    font-size: 1rem;
+    text-decoration: none;
+    color: var(--gnav-ink);
+    margin-inline-end: 0.5rem;
+    white-space: nowrap;
+  }
+  .gnav-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; }
+  .gnav-menu {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .gnav-menu li { margin: 0; }
+  .gnav-link {
+    display: inline-block;
+    padding: 0.42rem 0.7rem;
+    border-radius: 8px;
+    color: var(--gnav-sub);
+    text-decoration: none;
+    font-size: 0.85rem;
+    white-space: nowrap;
+    border: 1px solid transparent;
+    transition: color .15s ease, background .15s ease, border-color .15s ease;
+  }
+  .gnav-link:hover { color: var(--gnav-accent); background: rgba(88, 213, 240, 0.08); }
+  .gnav-link[aria-current="page"] {
+    color: var(--gnav-ink);
+    font-weight: 700;
+    border-color: var(--gnav-accent);
+    background: rgba(88, 213, 240, 0.12);
+  }
+  .gnav-user {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem;
+    margin-inline-start: auto;
+  }
+  .gnav-sep { inline-size: 1px; block-size: 1.3rem; background: var(--gnav-line); margin-inline: 0.3rem; }
+  .gnav-who { color: var(--gnav-sub); font-size: 0.8rem; padding-inline: 0.35rem; white-space: nowrap; }
+  .gnav-logout { color: #f85149 !important; }
+
+  .gnav-link:focus-visible,
+  .gnav-brand:focus-visible {
+    outline: 2px solid var(--gnav-accent);
+    outline-offset: 2px;
+  }
+  @media (forced-colors: active) {
+    .gnav-link[aria-current="page"] { border: 2px solid CanvasText; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gnav-link { transition: none; }
+  }
+</style>
+
+<header class="gnav-header" id="gnav-header">
+  <div class="gnav-inner">
+    <a class="gnav-brand" href="/">🜂 Kronos-Lab</a>
+    <nav class="gnav-nav" aria-label="主导航">
+      <ul class="gnav-menu">
+        <li><a class="gnav-link" href="/"{% if request.path == '/' %} aria-current="page"{% endif %}>🏠 首页</a></li>
+        <li><a class="gnav-link" href="/predict"{% if request.path == '/predict' %} aria-current="page"{% endif %}>📈 K 线预测</a></li>
+        <li><a class="gnav-link" href="/quant"{% if request.path == '/quant' %} aria-current="page"{% endif %}>🤖 量化交易</a></li>
+        <li><a class="gnav-link" href="/screener"{% if request.path == '/screener' %} aria-current="page"{% endif %}>🔥 智能选股</a></li>
+        <li><a class="gnav-link" href="/dashboard"{% if request.path == '/dashboard' %} aria-current="page"{% endif %}>📊 当日看板</a></li>
+        <li><a class="gnav-link" href="/lhb"{% if request.path == '/lhb' %} aria-current="page"{% endif %}>🐯 龙虎榜</a></li>
+        <li><a class="gnav-link" href="/etf-flow"{% if request.path == '/etf-flow' %} aria-current="page"{% endif %}>💰 ETF 资金动向</a></li>
+        <li><a class="gnav-link" href="/daily-pick"{% if request.path == '/daily-pick' %} aria-current="page"{% endif %}>🎯 每日推荐</a></li>
+        {% if u %}
+        <li class="gnav-user" role="presentation">
+          <span class="gnav-sep" role="separator"></span>
+          <span class="gnav-who">👤 {{ u.username }}{% if u.role == 'admin' %} · 管理员{% endif %}</span>
+          {% if u.role == 'admin' %}
+          <a class="gnav-link" href="/admin"{% if request.path == '/admin' %} aria-current="page"{% endif %}>⚙️ 用户管理</a>
+          {% endif %}
+          <a class="gnav-link" href="/account"{% if request.path == '/account' %} aria-current="page"{% endif %}>🔑 修改密码</a>
+          <a class="gnav-link gnav-logout" href="/logout">退出登录</a>
+        </li>
+        {% endif %}
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<script id="gnav-script">
+(() => {
+  'use strict';
+
+  // 本脚本位于 body 顶部，必须等 DOM 解析完才能正确包裹首页内容
+  const init = () => {
+  const header = document.getElementById('gnav-header');
+  if (!header) return;
+
+  // 固定头部高度会因窄屏换行而变，动态预留 body 顶部空间，避免遮挡内容
+  const reserve = () => { document.body.style.paddingTop = (header.offsetHeight + 10) + 'px'; };
+
+  // 导航条自身的三个元素（style/header/script），内容包装时必须排除
+  const isNavEl = el => el && (
+    el.id === 'gnav-header' || el.id === 'gnav-style' || el.id === 'gnav-script');
+
+  // 在给定 document 中，把「除导航条外」的 body 元素收进内容包装节点。
+  const wrapView = doc => {
+    const existing = doc.getElementById('spa-view');
+    if (existing) return existing;
+    const view = doc.createElement('div');
+    view.id = 'spa-view';
+    const nodes = Array.from(doc.body.childNodes).filter(
+      n => !(n.nodeType === 1 && isNavEl(n)) && !(n.nodeType === 3 && !n.textContent.trim())
+    );
+    nodes.forEach(n => view.appendChild(n));
+    doc.body.appendChild(view);
+    return view;
+  };
+
+  // 页面级样式统一打标记，切换时只替换当前页样式，避免跨页污染
+  const STYLE_TAG = 'data-spa-style';
+  const pageStyles = doc => Array.from(doc.querySelectorAll('head style'))
+    .filter(s => s.id !== 'gnav-style' && s.id !== 'kronos-theme-style')
+    .map(s => s.textContent);
+  const applyStyles = styles => {
+    document.querySelectorAll('head style[' + STYLE_TAG + ']').forEach(s => s.remove());
+    styles.forEach(text => {
+      const s = document.createElement('style');
+      s.setAttribute(STYLE_TAG, '1');
+      s.textContent = text;
+      document.head.appendChild(s);
+    });
+  };
+
+  // 页面脚本包进 IIFE，避免不同页面的顶层 const/function 在全局作用域互相冲突。
+  // 内联事件（onclick="fn()"）依赖全局函数，因此把顶层 function 声明挂到 window。
+  const isolateScript = code => {
+    const exposed = code.replace(
+      /^(async\s+)?function\s+([A-Za-z_$][\w$]*)/gm,
+      (m, asyncKw, name) => 'window.' + name + ' = ' + (asyncKw || '') + 'function ' + name
+    );
+    return '(function(){\n' + exposed + '\n})();';
+  };
+
+  // innerHTML 插入的 script 不会执行，需重建节点；用标记避免重复执行
+  const runScripts = (scope, doc) => {
+    scope.querySelectorAll('script').forEach(old => {
+      if (old.dataset.spaRan === '1') return;
+      const src = old.getAttribute('src');
+      if (src) {
+        // 外部脚本由 ensureHeadScripts 统一补齐，内容区节点直接移除
+        old.remove();
+        return;
+      }
+      const s = doc.createElement('script');
+      s.dataset.spaRan = '1';
+      Array.from(old.attributes).forEach(a => {
+        if (a.name !== 'data-spa-ran') s.setAttribute(a.name, a.value);
+      });
+      s.textContent = isolateScript(old.textContent);
+      old.replaceWith(s);
+    });
+  };
+
+  // 补齐目标页 head 里的外部脚本（Plotly/axios 等），按 src 去重，常驻 head
+  const ensureHeadScripts = doc => {
+    doc.querySelectorAll('head script[src]').forEach(s => {
+      const src = s.getAttribute('src');
+      if (!src || document.querySelector('head script[src="' + CSS.escape(src) + '"]')) return;
+      const ns = document.createElement('script');
+      ns.src = src;
+      document.head.appendChild(ns);
+    });
+  };
+
+  // 每个 path 的视图只创建、执行一次脚本；再次进入直接复用，保留事件绑定与页面状态。
+  // 这也是避免 classic script 顶层 const/function 重复声明的关键。
+  const views = new Map();
+  const initialPath = location.pathname;
+  // 只给页面级样式打标记；主题样式与导航样式常驻，切页时不得移除
+  document.querySelectorAll('head style').forEach(s => {
+    if (s.id !== 'gnav-style' && s.id !== 'kronos-theme-style') s.setAttribute(STYLE_TAG, '1');
+  });
+  views.set(initialPath, {
+    el: wrapView(document),
+    title: document.title,
+    styles: Array.from(document.querySelectorAll('head style[' + STYLE_TAG + ']'))
+      .map(s => s.textContent)
+  });
+
+  const syncHighlight = path => {
+    document.querySelectorAll('.gnav-link').forEach(a => {
+      const ap = new URL(a.getAttribute('href'), location.href).pathname;
+      if (ap === path) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
+    });
+  };
+
+  const show = (path, entry) => {
+    views.forEach((v, key) => {
+      if (key === path) {
+        v.el.id = 'spa-view';
+        v.el.style.display = '';
+      } else {
+        v.el.removeAttribute('id');
+        v.el.style.display = 'none';
+      }
+    });
+    applyStyles(entry.styles);
+    document.title = entry.title;
+    syncHighlight(path);
+  };
+
+  // ---- SPA 导航 ----
+  let busy = false;
+  const navigate = async (url, { push = true } = {}) => {
+    if (busy) return;
+    busy = true;
+    try {
+      const target = new URL(url, location.href);
+      const path = target.pathname;
+
+      // 已缓存：仅显示/隐藏，不重新解析、不重跑脚本
+      if (views.has(path)) {
+        if (push) history.pushState({}, '', url);
+        show(path, views.get(path));
+        scrollTo(0, 0);
+        reserve();
+        return;
+      }
+
+      const res = await fetch(url, { headers: { 'X-SPA-Nav': '1' }, credentials: 'same-origin' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+      const newView = wrapView(doc);
+
+      const el = document.createElement('div');
+      el.style.display = 'none';
+      el.innerHTML = newView.innerHTML;
+      document.body.appendChild(el);
+
+      const styles = pageStyles(doc);
+      ensureHeadScripts(doc);
+      runScripts(el, doc);           // 脚本在隐藏状态下绑定，显示时事件已就绪
+      views.set(path, { el, title: doc.title || '', styles });
+
+      if (push) history.pushState({}, '', url);
+      show(path, views.get(path));
+      scrollTo(0, 0);
+      reserve();
+    } catch (err) {
+      console.warn('SPA 导航失败，回退整页跳转:', err);
+      location.href = url;           // 兜底：保证任何异常都能正常跳转
+    } finally {
+      busy = false;
+    }
+  };
+
+  // 拦截站内导航链接；退出登录/new tab/下载等走默认行为
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a');
+    if (!a) return;
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const href = a.getAttribute('href');
+    if (!href || !href.startsWith('/') || href.startsWith('//')) return;
+    if (href === '/logout' || a.hasAttribute('download') || a.target === '_blank') return;
+    e.preventDefault();
+    navigate(href);
+  });
+
+  addEventListener('popstate', () => navigate(location.href, { push: false }));
+
+  // 初始化：已包装当前页内容区，仅预留头部高度，不重跑页面脚本
+  show(initialPath, views.get(initialPath));
+  reserve();
+  if (typeof ResizeObserver === 'function') {
+    new ResizeObserver(reserve).observe(header);
+  } else {
+    addEventListener('resize', reserve);
+  }
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init, { once: true });
+  } else {
+    init();
+  }
+})();
+</script>

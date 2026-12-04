@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ETF 资金动向 · Kronos-Lab</title>
+<script src="/static/plotly-2.27.0.min.js"></script>
+{% include '_theme.html' %}
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  .wrap { max-width: 1440px; margin: 0 auto; padding: 22px 18px 60px; }
+
+  /* 页头 */
+  .head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 6px 0 18px; }
+  .title h1 { font-size: 23px; line-height: 1.25; }
+  .title h1 .grad { background: linear-gradient(90deg, var(--accent), var(--up)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .title p { margin: 6px 0 0; color: var(--sub); font-size: 13px; }
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .metabar { font-size: 12.5px; color: var(--sub); }
+  .btn { background: var(--btn); color: #fff; border: 1px solid transparent; border-radius: 8px; padding: 8px 15px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .btn:hover { background: var(--btn-hover); }
+  .btn:disabled { opacity: .55; cursor: not-allowed; }
+  .btn.ghost { background: transparent; color: var(--accent); border-color: var(--accent); }
+  select { padding: 7px 10px; background: var(--input-bg); border: 1px solid var(--line); border-radius: 8px; color: var(--ink); font-size: 13px; }
+
+  /* 统计卡 */
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(168px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; position: relative; overflow: hidden; }
+  .stat .lbl { color: var(--sub); font-size: 12.5px; }
+  .stat .v { font-size: 25px; font-weight: 700; margin-top: 6px; letter-spacing: .3px; }
+  .stat .sub { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+  .stat.up { border-top: 3px solid var(--up); }
+  .stat.down { border-top: 3px solid var(--down); }
+  .stat.acc { border-top: 3px solid var(--accent); }
+  .c-up { color: var(--up); } .c-down { color: var(--down); }
+
+  /* 面板 */
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; margin-bottom: 18px; }
+  .panel h3 { font-size: 15px; margin-bottom: 4px; }
+  .panel .hint { font-size: 12px; color: var(--sub); margin-bottom: 12px; }
+  .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .chart { width: 100%; height: 340px; }
+
+  /* 表格 */
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 840px; }
+  thead th { position: sticky; top: 0; background: var(--panel-alt); color: var(--sub); font-weight: 600; text-align: right; padding: 10px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; cursor: pointer; user-select: none; }
+  thead th:first-child, thead th:nth-child(2) { text-align: left; }
+  thead th[aria-sort] { color: var(--accent); }
+  thead th:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  tbody td { padding: 9px 12px; border-bottom: 1px solid var(--line-soft, var(--line)); text-align: right; white-space: nowrap; }
+  tbody td:first-child, tbody td:nth-child(2) { text-align: left; }
+  tbody tr:hover { background: var(--panel-alt); }
+  .code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--accent); cursor: pointer; }
+  .code:hover { text-decoration: underline; }
+  .tag { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--panel-alt); border: 1px solid var(--line); color: var(--sub); }
+  .bar-cell { position: relative; }
+  .bar-cell .bar { position: absolute; inset-block: 3px; border-radius: 3px; opacity: .16; z-index: 0; }
+  .bar-cell .bar.in { background: var(--up); } .bar-cell .bar.out { background: var(--down); }
+  .bar-cell span { position: relative; z-index: 1; }
+  .empty { color: var(--muted); text-align: center; padding: 32px; font-size: 13px; }
+  .note { font-size: 12px; color: var(--sub); margin-top: 10px; line-height: 1.6; }
+  .note b { color: var(--ink); }
+  .loading { color: var(--sub); padding: 30px; text-align: center; }
+
+  @media (max-width: 900px) { .charts { grid-template-columns: 1fr; } }
+  @media (max-width: 768px) {
+    .wrap { padding: 14px 10px 46px; }
+    .title h1 { font-size: 19px; }
+    .chart { height: 300px; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+{% include '_navbar.html' %}
+{% include '_stock_modal.html' %}
+<div class="wrap">
+  <div class="head">
+    <div class="title">
+      <h1>💰 <span class="grad">ETF 资金动向</span></h1>
+      <p>主力 ETF 净流入排行 · 分类资金分布 · 资金活跃度 &nbsp;<span id="updated" class="metabar"></span></p>
+    </div>
+    <div class="toolbar">
+      <label class="metabar" for="cat-filter">分类</label>
+      <select id="cat-filter" aria-label="按分类筛选"><option value="all">全部</option></select>
+      <button class="btn ghost" id="refresh-btn" type="button">↻ 刷新</button>
+    </div>
+  </div>
+
+  <section class="stats" id="stats" aria-label="资金动向概览">
+    <div class="loading">正在加载 ETF 资金数据…</div>
+  </section>
+
+  <section class="panel" aria-labelledby="chart-title">
+    <h3 id="chart-title">资金流向分布</h3>
+    <p class="hint">净流向为价量估算（成交额 × 涨跌方向），单位：亿元</p>
+    <div class="charts">
+      <div id="chart-cat" class="chart" role="img" aria-label="各分类 ETF 净流向估算柱状图"></div>
+      <div id="chart-top" class="chart" role="img" aria-label="净流入与净流出前十 ETF 柱状图"></div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="table-title">
+    <h3 id="table-title">ETF 资金流明细 <span class="tag" id="row-count"></span></h3>
+    <p class="hint">点击列头排序，点击代码查看实时行情。涨红跌绿符合 A 股习惯。</p>
+    <div class="table-wrap">
+      <table id="etf-table">
+        <thead>
+          <tr>
+            <th data-key="code" tabindex="0" scope="col">代码</th>
+            <th data-key="name" tabindex="0" scope="col">名称</th>
+            <th data-key="category" tabindex="0" scope="col">分类</th>
+            <th data-key="price" tabindex="0" scope="col">现价</th>
+            <th data-key="pct_change" tabindex="0" scope="col">涨跌幅</th>
+            <th data-key="amount" tabindex="0" scope="col">成交额(亿)</th>
+            <th data-key="net_flow" tabindex="0" scope="col">净流向估算(亿)</th>
+            <th data-key="turnover" tabindex="0" scope="col">换手(估)%</th>
+            <th data-key="volume_ratio" tabindex="0" scope="col">量比</th>
+            <th data-key="activity" tabindex="0" scope="col">活跃度</th>
+          </tr>
+        </thead>
+        <tbody id="etf-body"><tr><td colspan="10" class="empty">加载中…</td></tr></tbody>
+      </table>
+    </div>
+    <p class="note"><b>数据说明：</b>数据源为腾讯财经 ETF 实时行情。由于免费行情源不提供交易所主力资金字段，
+      「净流向估算」按 <b>成交额 × 涨跌幅方向</b> 计算，仅用于刻画资金动向强弱，<b>并非真实净流入金额</b>；
+      「换手(估)」按成交额 / 流通市值估算。</p>
+  </section>
+</div>
+
+<script>
+(async () => {
+  'use strict';
+  const $ = s => document.querySelector(s);
+  const fmt = (v, d = 2) => (v === null || v === undefined || isNaN(v)) ? '-' : Number(v).toLocaleString('zh-CN', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const signed = (v, d = 2) => (v === null || v === undefined || isNaN(v)) ? '-' : (v > 0 ? '+' : '') + fmt(v, d);
+  const cls = v => v > 0 ? 'c-up' : (v < 0 ? 'c-down' : '');
+  const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  let DATA = [], sortKey = 'net_flow', sortDir = -1, cat = 'all';
+
+  // 主题色（随主题动态读取，切主题后重绘）
+  const colors = () => ({
+    up: cssVar('--up') || '#ef4136', down: cssVar('--down') || '#00a152',
+    ink: cssVar('--ink') || '#e6edf3', sub: cssVar('--sub') || '#8b949e',
+    panel: cssVar('--panel') || '#161b22', line: cssVar('--line') || '#30363d',
+    accent: cssVar('--accent') || '#58d5f0',
+  });
+
+  async function load(refresh) {
+    $('#stats').innerHTML = '<div class="loading">正在加载 ETF 资金数据…</div>';
+    try {
+      const r = await fetch('/api/etf/flow' + (refresh ? '?refresh=1' : '') , { credentials: 'same-origin' });
+      DATA = await r.json();
+    } catch (e) {
+      $('#stats').innerHTML = '<div class="empty">数据加载失败：' + e.message + '</div>';
+      return;
+    }
+    if (!DATA.rows || !DATA.rows.length) {
+      $('#stats').innerHTML = '<div class="empty">' + (DATA.note || '暂无 ETF 数据') + '</div>';
+      return;
+    }
+    $('#updated').textContent = '· 更新 ' + (DATA.updated_at || '') + ' · 来源 ' + (DATA.source || '-');
+    buildFilter();
+    renderStats();
+    renderCharts();
+    renderTable();
+  }
+
+  function buildFilter() {
+    const sel = $('#cat-filter');
+    const cats = [...new Set(DATA.rows.map(r => r.category))];
+    sel.innerHTML = '<option value="all">全部</option>' + cats.map(c => '<option value="' + c + '">' + c + '</option>').join('');
+    sel.value = cat;
+  }
+
+  function filtered() {
+    return cat === 'all' ? DATA.rows.slice() : DATA.rows.filter(r => r.category === cat);
+  }
+
+  function renderStats() {
+    const rows = DATA.rows;
+    const inflow = rows.filter(r => r.net_flow > 0).length;
+    const outflow = rows.filter(r => r.net_flow < 0).length;
+    const amt = rows.reduce((s, r) => s + (r.amount || 0), 0);
+    const net = rows.reduce((s, r) => s + (r.net_flow || 0), 0);
+    const top = (DATA.categories || [])[0];
+    const cards = [
+      { lbl: '覆盖 ETF', v: rows.length, sub: (DATA.categories || []).length + ' 个分类', cls: 'acc' },
+      { lbl: '净流入 / 净流出', v: '<span class="c-up">' + inflow + '</span> / <span class="c-down">' + outflow + '</span>', sub: '只', cls: '' },
+      { lbl: '总成交额', v: fmt(amt, 1), sub: '亿元（估算合计）', cls: '' },
+      { lbl: '净流向合计', v: signed(net, 2), sub: '亿元（价量估算）', cls: net >= 0 ? 'up' : 'down' },
+      { lbl: '资金最强分类', v: top ? top.category : '-', sub: top ? ('净估 ' + signed(top.net_flow, 2) + ' 亿') : '', cls: 'acc' },
+    ];
+    $('#stats').innerHTML = cards.map(c =>
+      '<div class="stat ' + c.cls + '"><div class="lbl">' + c.lbl + '</div><div class="v">' + c.v + '</div><div class="sub">' + c.sub + '</div></div>'
+    ).join('');
+  }
+
+  function baseLayout(c) {
+    return {
+      paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)',
+      font: { family: 'system-ui, sans-serif', color: c.ink, size: 12 },
+      margin: { l: 92, r: 20, t: 8, b: 36 },
+      xaxis: { gridcolor: c.line, zeroline: false, tickfont: { color: c.sub } },
+      yaxis: { gridcolor: c.line, tickfont: { color: c.sub } },
+      showlegend: false, hoverlabel: { bgcolor: c.panel, font: { color: c.ink } },
+    };
+  }
+
+  function renderCharts() {
+    const c = colors();
+    // 分类净流向
+    const cats = (DATA.categories || []).toSorted((a, b) => a.net_flow - b.net_flow);
+    const catTrace = {
+      type: 'bar', orientation: 'h',
+      y: cats.map(x => x.category), x: cats.map(x => x.net_flow),
+      marker: { color: cats.map(x => x.net_flow >= 0 ? c.up : c.down) },
+      text: cats.map(x => signed(x.net_flow, 2)), textposition: 'outside',
+      hovertemplate: '%{y}<br>净流向估算 %{x:.2f} 亿<extra></extra>',
+    };
+    const l1 = baseLayout(c);
+    l1.xaxis.title = { text: '净流向估算（亿元）', font: { color: c.sub, size: 11 } };
+    if (window.Plotly) Plotly.react(document.getElementById('chart-cat'), [catTrace], l1, { responsive: true, displayModeBar: false });
+
+    // TOP 流入 / 流出（各取 8）
+    const sorted = DATA.rows.toSorted((a, b) => (b.net_flow || 0) - (a.net_flow || 0));
+    const pick = sorted.slice(0, 8).concat(sorted.slice(-8));
+    pick.sort((a, b) => (a.net_flow || 0) - (b.net_flow || 0));
+    const topTrace = {
+      type: 'bar', orientation: 'h',
+      y: pick.map(r => r.name + ' ' + r.code), x: pick.map(r => r.net_flow),
+      marker: { color: pick.map(r => r.net_flow >= 0 ? c.up : c.down) },
+      hovertemplate: '%{y}<br>净流向估算 %{x:.3f} 亿<br>涨跌 %{customdata}%<extra></extra>',
+      customdata: pick.map(r => r.pct_change),
+    };
+    const l2 = baseLayout(c);
+    l2.margin.l = 130;
+    l2.xaxis.title = { text: '净流向估算（亿元）', font: { color: c.sub, size: 11 } };
+    if (window.Plotly) Plotly.react(document.getElementById('chart-top'), [topTrace], l2, { responsive: true, displayModeBar: false });
+  }
+
+  function renderTable() {
+    const rows = filtered().sort((a, b) => {
+      let x = a[sortKey], y = b[sortKey];
+      if (typeof x === 'string') return x.localeCompare(y, 'zh') * sortDir;
+      return ((x ?? -1e9) - (y ?? -1e9)) * sortDir;
+    });
+    $('#row-count').textContent = rows.length + ' 只';
+    const maxAbs = Math.max(1e-9, ...rows.map(r => Math.abs(r.net_flow || 0)));
+    const body = rows.map(r => {
+      const barW = Math.abs(r.net_flow || 0) / maxAbs * 100;
+      const barCls = r.net_flow >= 0 ? 'in' : 'out';
+      return '<tr>' +
+        '<td><span class="code" data-code="' + r.code + '" data-name="' + r.name + '">' + r.code + '</span></td>' +
+        '<td>' + r.name + '</td>' +
+        '<td><span class="tag">' + r.category + '</span></td>' +
+        '<td>' + fmt(r.price, 3) + '</td>' +
+        '<td class="' + cls(r.pct_change) + '">' + signed(r.pct_change, 2) + '%</td>' +
+        '<td>' + fmt(r.amount, 3) + '</td>' +
+        '<td class="bar-cell ' + cls(r.net_flow) + '"><span class="bar ' + barCls + '" style="width:' + barW + '%"></span><span>' + signed(r.net_flow, 3) + '</span></td>' +
+        '<td>' + fmt(r.turnover, 2) + '</td>' +
+        '<td>' + fmt(r.volume_ratio, 2) + '</td>' +
+        '<td>' + fmt(r.activity, 0) + '</td>' +
+        '</tr>';
+    }).join('');
+    $('#etf-body').innerHTML = body || '<tr><td colspan="10" class="empty">无匹配数据</td></tr>';
+    // 更新表头排序状态
+    document.querySelectorAll('#etf-table thead th').forEach(th => {
+      if (th.dataset.key === sortKey) th.setAttribute('aria-sort', sortDir === 1 ? 'ascending' : 'descending');
+      else th.removeAttribute('aria-sort');
+    });
+  }
+
+  // 交互：筛选 / 排序 / 刷新 / 点击代码看行情 / 主题变化时重绘图表
+  $('#cat-filter').addEventListener('change', e => { cat = e.target.value; renderTable(); });
+  $('#refresh-btn').addEventListener('click', async e => {
+    e.target.disabled = true;
+    await load(true);
+    e.target.disabled = false;
+  });
+  document.querySelectorAll('#etf-table thead th').forEach(th => {
+    const doSort = () => {
+      const k = th.dataset.key;
+      if (k === sortKey) sortDir *= -1; else { sortKey = k; sortDir = (k === 'code' || k === 'name' || k === 'category') ? 1 : -1; }
+      renderTable();
+    };
+    th.addEventListener('click', doSort);
+    th.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); doSort(); } });
+  });
+  document.getElementById('etf-body').addEventListener('click', e => {
+    const el = e.target.closest('.code');
+    if (el && typeof window.ksOpen === 'function') window.ksOpen(el.dataset.code, el.dataset.name);
+  });
+  document.addEventListener('kronos-themechange', () => { if (DATA.rows && DATA.rows.length) renderCharts(); });
+
+  await load(false);
+})();
+</script>
+</body>
+</html>

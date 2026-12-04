@@ -4,24 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Kronos-Lab · 当日龙虎榜</title>
-<style>
-  :root{
-    --bg:#0d1117; --panel:#161b22; --line:#21262d; --ink:#e6edf3; --sub:#8b949e;
-    --accent:#e3a008; --accent2:#58d5f0;
-    --up:#f85149; --down:#3fb950;
-  }
+
+{% include '_theme.html' %}<style>
   *{box-sizing:border-box;}
   body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
     background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5;}
-  .topnav{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:16px 22px;border-bottom:1px solid var(--line);
-    background:linear-gradient(180deg,#11161d,#0d1117);}
-  .topnav .brand{font-weight:700;font-size:16px;margin-right:8px;
-    background:linear-gradient(90deg,#58d5f0,#a371f7);-webkit-background-clip:text;background-clip:text;color:transparent;}
-  .topnav a{color:var(--sub);text-decoration:none;font-size:13.5px;border:1px solid var(--line);padding:6px 14px;border-radius:6px;transition:.15s;}
-  .topnav a:hover{color:var(--accent2);border-color:var(--accent2);}
-  .topnav a.cur{color:#0d1117;background:var(--accent);border-color:var(--accent);font-weight:600;}
-  .topnav .spacer{flex:1;}
-  .topnav .who{color:var(--sub);font-size:13px;}
   .wrap{max-width:1380px;margin:0 auto;padding:22px 18px 60px;}
   header.head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin:18px 0 16px;}
   .title h1{margin:0;font-size:23px;}
@@ -57,22 +44,7 @@
 </style>
 </head>
 <body>
-<div class="topnav">
-  <span class="brand">🜂 Kronos-Lab</span>
-  <a href="/">🏠 首页</a>
-  <a href="/predict">📈 K 线预测</a>
-  <a href="/quant">🤖 量化交易</a>
-  <a href="/screener">🔥 智能选股</a>
-  <a href="/dashboard">📊 当日看板</a>
-  <a href="/lhb" class="cur">🐯 龙虎榜</a>
-  <span class="spacer"></span>
-  {% if u %}
-  <span class="who">👤 {{ u.username }}{% if u.role == 'admin' %} · admin{% endif %}</span>
-  {% if u.role == 'admin' %}<a href="/admin">⚙️ 用户管理</a>{% endif %}
-  <a href="/account">🔑 改密</a>
-  <a href="/logout">退出登录</a>
-  {% endif %}
-</div>
+{% include '_navbar.html' %}
 
 <div class="wrap">
   <header class="head">

@@ -4,42 +4,40 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Kronos 量化交易系统</title>
-<script src="/static/plotly-2.27.0.min.js"></script>
+
+{% include '_theme.html' %}<script src="/static/plotly-2.27.0.min.js"></script>
 <script src="/static/axios.min.js"></script>
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; }
-body { background: #0d1117; color: #e6edf3; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; min-height: 100vh; }
+body { background: var(--bg); color: var(--ink); font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; min-height: 100vh; }
 .container { max-width: 1280px; margin: 0 auto; padding: 20px; }
-header { display: flex; justify-content: space-between; align-items: center; padding: 18px 0 8px; flex-wrap: wrap; gap: 10px; }
-header h1 { font-size: 22px; color: #58d5f0; }
-header h1 span { color: #e6edf3; font-size: 14px; font-weight: normal; margin-left: 8px; }
-.back-link { color: #8b949e; text-decoration: none; font-size: 13px; border: 1px solid #30363d; padding: 6px 14px; border-radius: 6px; }
-.back-link:hover { color: #58d5f0; border-color: #58d5f0; }
-.tabs { display: flex; gap: 6px; margin: 14px 0 18px; border-bottom: 1px solid #21262d; }
-.tab-btn { background: none; border: none; color: #8b949e; font-size: 15px; padding: 10px 22px; cursor: pointer; border-bottom: 2px solid transparent; }
-.tab-btn.active { color: #58d5f0; border-bottom-color: #58d5f0; }
+.container > header { display: flex; justify-content: space-between; align-items: center; padding: 18px 0 8px; flex-wrap: wrap; gap: 10px; }
+.container > header h1 { font-size: 22px; color: var(--accent); }
+.container > header h1 span { color: var(--ink); font-size: 14px; font-weight: normal; margin-left: 8px; }
+.tabs { display: flex; gap: 6px; margin: 14px 0 18px; border-bottom: 1px solid var(--line-soft); }
+.tab-btn { background: none; border: none; color: var(--sub); font-size: 15px; padding: 10px 22px; cursor: pointer; border-bottom: 2px solid transparent; }
+.tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
 .tab-pane { display: none; }
 .tab-pane.active { display: block; }
-.card { background: #161b22; border: 1px solid #21262d; border-radius: 10px; padding: 18px; margin-bottom: 18px; }
-.card h3 { font-size: 15px; color: #58d5f0; margin-bottom: 14px; }
+.card { background: var(--panel); border: 1px solid var(--line-soft); border-radius: 10px; padding: 18px; margin-bottom: 18px; }
+.card h3 { font-size: 15px; color: var(--accent); margin-bottom: 14px; }
 .form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
-.form-item label { display: block; font-size: 12px; color: #8b949e; margin-bottom: 4px; }
+.form-item label { display: block; font-size: 12px; color: var(--sub); margin-bottom: 4px; }
 .form-item input, .form-item select, .form-item textarea {
-  width: 100%; background: #0d1117; border: 1px solid #30363d; color: #e6edf3;
+  width: 100%; background: var(--bg); border: 1px solid var(--line); color: var(--ink);
   border-radius: 6px; padding: 7px 10px; font-size: 13px; outline: none;
 }
-.form-item input:focus, .form-item select:focus, .form-item textarea:focus { border-color: #58d5f0; }
+.form-item input:focus, .form-item select:focus, .form-item textarea:focus { border-color: var(--accent); }
 .form-item.full { grid-column: 1 / -1; }
 textarea { font-family: "SF Mono", Menlo, monospace; resize: vertical; min-height: 60px; }
-.btn { background: #1f6feb; color: #fff; border: none; border-radius: 6px; padding: 9px 22px; font-size: 14px; cursor: pointer; }
+.btn { background: var(--accent-2); color: #fff; border: none; border-radius: 6px; padding: 9px 22px; font-size: 14px; cursor: pointer; }
 
 /* ---- 手机 H5 适配 ---- */
 @media (max-width: 768px) {
   .container { padding: 12px 10px; }
-  header { padding: 12px 0 4px; gap: 8px; }
-  header h1 { font-size: 18px; }
-  header h1 span { display: block; font-size: 12px; margin: 4px 0 0; }
-  .back-link { padding: 5px 10px; font-size: 12px; }
+  .container > header { padding: 12px 0 4px; gap: 8px; }
+  .container > header h1 { font-size: 18px; }
+  .container > header h1 span { display: block; font-size: 12px; margin: 4px 0 0; }
 
   /* tab 栏横向滑动, 不换行挤压 */
   .tabs { overflow-x: auto; white-space: nowrap; -webkit-overflow-scrolling: touch; margin: 10px 0 14px; }
@@ -56,55 +54,48 @@ textarea { font-family: "SF Mono", Menlo, monospace; resize: vertical; min-heigh
   .btn { padding: 9px 16px; font-size: 13.5px; }
 }
 @media (max-width: 480px) {
-  header h1 { font-size: 16px; }
+  .container > header h1 { font-size: 16px; }
   .form-grid { grid-template-columns: 1fr 1fr; }
   .metrics { grid-template-columns: repeat(2, 1fr); }
 }
-.btn:hover { background: #388bfd; }
-.btn.success { background: #238636; } .btn.success:hover { background: #2ea043; }
-.btn.danger { background: #da3633; } .btn.danger:hover { background: #f85149; }
+.btn:hover { background: var(--btn-hover); }
+.btn.success { background: var(--down); } .btn.success:hover { background: var(--down); }
+.btn.danger { background: #da3633; } .btn.danger:hover { background: var(--up); }
 .btn.warn { background: #9e6a03; } .btn.warn:hover { background: #bb8009; }
 .btn.small { padding: 4px 12px; font-size: 12px; }
 .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 table { width: 100%; border-collapse: collapse; font-size: 13px; }
-th { text-align: left; color: #8b949e; font-weight: 500; padding: 8px 10px; border-bottom: 1px solid #21262d; white-space: nowrap; }
-td { padding: 8px 10px; border-bottom: 1px solid #21262d; white-space: nowrap; }
-tr:hover td { background: #1c2128; }
-.pos { color: #f85149; } .neg { color: #3fb950; }
+th { text-align: left; color: var(--sub); font-weight: 500; padding: 8px 10px; border-bottom: 1px solid var(--line-soft); white-space: nowrap; }
+td { padding: 8px 10px; border-bottom: 1px solid var(--line-soft); white-space: nowrap; }
+tr:hover td { background: var(--panel-alt); }
+.pos { color: var(--up); } .neg { color: var(--down); }
 .badge { display: inline-block; padding: 2px 10px; border-radius: 10px; font-size: 12px; }
-.badge.on { background: rgba(35,134,54,.25); color: #3fb950; }
-.badge.off { background: rgba(139,148,158,.15); color: #8b949e; }
+.badge.on { background: rgba(35,134,54,.25); color: var(--down); }
+.badge.off { background: rgba(139,148,158,.15); color: var(--sub); }
 .metrics { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
-.metric { background: #0d1117; border: 1px solid #21262d; border-radius: 8px; padding: 12px; text-align: center; }
+.metric { background: var(--bg); border: 1px solid var(--line-soft); border-radius: 8px; padding: 12px; text-align: center; }
 .metric .v { font-size: 18px; font-weight: 600; margin-top: 4px; }
-.metric .k { font-size: 12px; color: #8b949e; }
+.metric .k { font-size: 12px; color: var(--sub); }
 #bt-chart { width: 100%; height: 560px; }
 #status-bar { position: fixed; top: 14px; right: 18px; padding: 10px 18px; border-radius: 8px; font-size: 13px; display: none; z-index: 99; }
-#status-bar.ok { background: #12261e; color: #3fb950; border: 1px solid #238636; }
-#status-bar.err { background: #2d1417; color: #f85149; border: 1px solid #da3633; }
-.muted { color: #8b949e; font-size: 12px; }
+#status-bar.ok { background: #12261e; color: var(--down); border: 1px solid var(--down); }
+#status-bar.err { background: #2d1417; color: var(--up); border: 1px solid #da3633; }
+.muted { color: var(--sub); font-size: 12px; }
 .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .live-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
-.live-dot.on { background: #3fb950; box-shadow: 0 0 6px #3fb950; animation: pulse 1.5s infinite; }
-.live-dot.off { background: #8b949e; }
+.live-dot.on { background: var(--down); box-shadow: 0 0 6px var(--down); animation: pulse 1.5s infinite; }
+.live-dot.off { background: var(--sub); }
 @keyframes pulse { 50% { opacity: .4; } }
-.empty { color: #484f58; text-align: center; padding: 22px; font-size: 13px; }
+.empty { color: var(--muted); text-align: center; padding: 22px; font-size: 13px; }
 </style>
 </head>
 <body>
+{% include '_navbar.html' %}
 {% include '_stock_modal.html' %}
 <div id="status-bar"></div>
 <div class="container">
   <header>
     <h1>🤖 Kronos 量化交易系统 <span>策略管理 · 回测 · 实盘</span></h1>
-    <a class="back-link" href="/predict">📈 K 线预测</a>
-    <a class="back-link" href="/">🏠 首页</a>
-    {% if u %}
-    <span class="back-link" style="cursor:default">👤 {{ u.username }}{% if u.role == 'admin' %} · admin{% endif %}</span>
-    {% if u.role == 'admin' %}<a class="back-link" href="/admin">⚙️ 用户管理</a>{% endif %}
-    <a class="back-link" href="/account">🔑 改密</a>
-    <a class="back-link" href="/logout">退出登录</a>
-    {% endif %}
   </header>
 
   <div class="tabs">
@@ -148,11 +139,11 @@ tr:hover td { background: #1c2128; }
   <div id="tab-chat" class="tab-pane">
     <div class="card">
       <h3>💬 聊天创建策略 <span class="muted">用一句话描述, 我帮你解析成策略</span></h3>
-      <div id="chat-box" style="height:380px; overflow-y:auto; background:#0d1117; border:1px solid #21262d; border-radius:8px; padding:14px; font-size:13.5px; line-height:1.7;">
+      <div id="chat-box" style="height:380px; overflow-y:auto; background:var(--bg); border:1px solid var(--line-soft); border-radius:8px; padding:14px; font-size:13.5px; line-height:1.7;">
         <div class="muted">试试：「帮我创建一个双均线策略，快线10慢线30，标的川金诺」<br>或：「用 Kronos 预测贵州茅台，预测未来60根，涨5%买入，本金20万」<br>输入「帮助」查看完整用法。</div>
       </div>
       <div class="row" style="margin-top:12px">
-        <input id="chat-input" placeholder="描述你想创建的策略…" style="flex:1; background:#0d1117; border:1px solid #30363d; color:#e6edf3; border-radius:6px; padding:9px 12px; font-size:14px; outline:none" onkeydown="if(event.key==='Enter')sendChat()">
+        <input id="chat-input" placeholder="描述你想创建的策略…" style="flex:1; background:var(--bg); border:1px solid var(--line); color:var(--ink); border-radius:6px; padding:9px 12px; font-size:14px; outline:none" onkeydown="if(event.key==='Enter')sendChat()">
         <button class="btn" id="chat-send-btn" onclick="sendChat()">发送</button>
         <button class="btn success" id="chat-confirm-btn" style="display:none" onclick="sendChat('确认')">✔ 创建这个策略</button>
       </div>
@@ -234,7 +225,7 @@ tr:hover td { background: #1c2128; }
       </div>
       <div class="row" style="margin-bottom: 8px;">
         <label class="muted" id="risk-confirm-wrap" style="display:none">
-          <input type="checkbox" id="live-confirm-risk"> ⚠️ 我已知晓<strong style="color:#f85149">真实资金交易风险</strong>, 确认用该券商账户自动下单
+          <input type="checkbox" id="live-confirm-risk"> ⚠️ 我已知晓<strong style="color:var(--up)">真实资金交易风险</strong>, 确认用该券商账户自动下单
         </label>
         <label class="muted"><input type="checkbox" id="live-reset"> 模拟盘启动时重置账户</label>
       </div>
@@ -264,7 +255,7 @@ tr:hover td { background: #1c2128; }
     <div class="card">
       <h3>使用说明</h3>
       <div class="muted" style="line-height: 2">
-        1. 在「策略管理」创建策略并将状态切为 <b style="color:#3fb950">active</b>; 2. 点击「启动引擎」— 后台每 60 秒轮询一次:
+        1. 在「策略管理」创建策略并将状态切为 <b style="color:var(--down)">active</b>; 2. 点击「启动引擎」— 后台每 60 秒轮询一次:
         拉取标最新日K计算信号, 信号翻转时按实时行情价模拟成交; 3. Kronos 预测策略需要先在首页加载模型,
         每天最多推理一次; 4. 接真实券商: 实现 BrokerBase 接口后注入 LiveEngine 即可, 模拟盘与实盘共用同一策略与信号层。
       </div>
@@ -354,7 +345,7 @@ function renderStrategies() {
       <td>${s.id}</td>
       <td>${s.name}</td>
       <td>${(strategyTypes[s.type] || {}).label || s.type}</td>
-      <td title="${desc.replace(/"/g, '&quot;')}" style="max-width:340px; overflow:hidden; text-overflow:ellipsis; white-space:normal; font-size:12px; color:#8b949e; line-height:1.5">${desc}</td>
+      <td title="${desc.replace(/"/g, '&quot;')}" style="max-width:340px; overflow:hidden; text-overflow:ellipsis; white-space:normal; font-size:12px; color:var(--sub); line-height:1.5">${desc}</td>
       <td>${ksLink(s.symbol,'',s.symbol)}</td>
       <td class="muted">${JSON.stringify(s.params)}</td>
       <td>${fmt(s.initial_capital)}</td>
@@ -420,7 +411,7 @@ function chatAppend(role, text) {
   const box = document.getElementById('chat-box');
   const div = document.createElement('div');
   div.style.margin = '10px 0';
-  div.innerHTML = `<b style="color:${role === 'user' ? '#58d5f0' : '#3fb950'}">${role === 'user' ? '🧑 你' : '🤖 助手'}</b><div style="margin-top:4px; white-space:pre-wrap">${text.replace(/</g, '&lt;')}</div>`;
+  div.innerHTML = `<b style="color:${role === 'user' ? 'var(--accent)' : 'var(--down)'}">${role === 'user' ? '🧑 你' : '🤖 助手'}</b><div style="margin-top:4px; white-space:pre-wrap">${text.replace(/</g, '&lt;')}</div>`;
   box.appendChild(div);
   box.scrollTop = box.scrollHeight;
 }

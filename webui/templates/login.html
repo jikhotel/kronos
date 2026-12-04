@@ -4,10 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>登录 · Kronos-Lab</title>
-<style>
+
+{% include '_theme.html' %}<style>
 * { margin: 0; padding: 0; box-sizing: border-box; }
 body {
-  background: #0d1117; color: #e6edf3; min-height: 100vh;
+  background: var(--bg); color: var(--ink); min-height: 100vh;
   font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   padding: 40px 20px;
@@ -16,33 +17,33 @@ body {
 }
 .hero { text-align: center; margin-bottom: 34px; }
 .hero h1 {
-  font-size: 30px; background: linear-gradient(90deg, #58d5f0, #1f6feb);
+  font-size: 30px; background: linear-gradient(90deg, var(--accent), var(--accent-2));
   -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
 }
-.hero p { color: #8b949e; margin-top: 8px; font-size: 13.5px; letter-spacing: 1px; }
+.hero p { color: var(--sub); margin-top: 8px; font-size: 13.5px; letter-spacing: 1px; }
 .panel {
-  width: min(380px, 100%); max-width: 420px; background: #161b22; border: 1px solid #21262d; border-radius: 14px;
+  width: min(380px, 100%); max-width: 420px; background: var(--panel); border: 1px solid var(--line-soft); border-radius: 14px;
   padding: 34px 32px;
 }
-.panel h2 { font-size: 19px; margin-bottom: 22px; color: #e6edf3; }
+.panel h2 { font-size: 19px; margin-bottom: 22px; color: var(--ink); }
 .item { margin-bottom: 16px; }
-.item label { display: block; font-size: 13px; color: #8b949e; margin-bottom: 7px; }
+.item label { display: block; font-size: 13px; color: var(--sub); margin-bottom: 7px; }
 .item input {
-  width: 100%; background: #0d1117; border: 1px solid #30363d; color: #e6edf3;
+  width: 100%; background: var(--bg); border: 1px solid var(--line); color: var(--ink);
   border-radius: 8px; padding: 10px 14px; font-size: 15px; outline: none;
 }
-.item input:focus { border-color: #58d5f0; }
+.item input:focus { border-color: var(--accent); }
 .btn {
-  width: 100%; background: linear-gradient(90deg, #1f6feb, #2f81f7); color: #fff;
+  width: 100%; background: linear-gradient(90deg, var(--accent-2), var(--btn-hover)); color: #fff;
   border: none; border-radius: 8px; padding: 11px; font-size: 15.5px; cursor: pointer;
   margin-top: 6px; font-weight: 500;
 }
 .btn:hover { filter: brightness(1.12); }
 .error {
-  background: rgba(248,81,73,.1); border: 1px solid rgba(248,81,73,.35); color: #f85149;
+  background: rgba(248,81,73,.1); border: 1px solid rgba(248,81,73,.35); color: var(--up);
   border-radius: 8px; padding: 10px 12px; font-size: 13px; margin-bottom: 16px;
 }
-footer { margin-top: 30px; color: #484f58; font-size: 12px; }
+footer { margin-top: 30px; color: var(--muted); font-size: 12px; }
 </style>
 </head>
 <body>

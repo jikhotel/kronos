@@ -1332,6 +1332,16 @@ try:
         days = max(1, min(days, 60))
         return jsonify(kronos_stock.get_dragon_tiger(days=days))
 
+    @app.route('/etf-flow')
+    def etf_flow_page():
+        """ETF 资金动向：净流入排行 / 分类资金分布 / 活跃度"""
+        return render_template('etf_flow.html')
+
+    @app.route('/api/etf/flow')
+    def api_etf_flow():
+        refresh = request.args.get('refresh', '0') in ('1', 'true', 'True')
+        return jsonify(kronos_stock.get_etf_flow(refresh=refresh))
+
     @app.route('/api/quote')
     def api_quote():
         code = (request.args.get('code') or '').strip()
@@ -1425,6 +1435,18 @@ try:
 except Exception as _dp_err:
     DAILY_PICK_AVAILABLE = False
     print(f"Warning: daily-pick subsystem unavailable: {_dp_err}")
+
+
+# ============================================================
+# 只读挂载 cn-math-taxonomy 静态站点到 /math/（独立文件，异常隔离）
+# ============================================================
+try:
+    if os.environ.get('MATH_SITE_ENABLED', '1') == '1':
+        import math_site_routes
+        app.register_blueprint(math_site_routes.math_bp)
+        print("math site mounted at /math/")
+except Exception as _math_err:
+    print(f"Warning: math site mount skipped: {_math_err}")
 
 
 if __name__ == '__main__':
