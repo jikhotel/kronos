@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>策略挖掘榜单 · Kronos-Lab</title>
+{% include '_theme.html' %}
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  .wrap { max-width: 1440px; margin: 0 auto; padding: 22px 18px 60px; }
+
+  .head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 6px 0 18px; }
+  .title h1 { font-size: 23px; line-height: 1.25; }
+  .title h1 .grad { background: linear-gradient(90deg, var(--accent), var(--up)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .title p { margin: 6px 0 0; color: var(--sub); font-size: 13px; }
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .metabar { font-size: 12.5px; color: var(--sub); }
+  select { padding: 7px 10px; background: var(--input-bg); border: 1px solid var(--line); border-radius: 8px; color: var(--ink); font-size: 13px; }
+
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; position: relative; overflow: hidden; }
+  .stat .lbl { color: var(--sub); font-size: 12.5px; }
+  .stat .v { font-size: 25px; font-weight: 700; margin-top: 6px; letter-spacing: .3px; }
+  .stat .sub { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+  .stat.aaa { border-top: 3px solid var(--up); }
+  .stat.aa { border-top: 3px solid var(--warning); }
+  .stat.a { border-top: 3px solid var(--sub); }
+  .stat.acc { border-top: 3px solid var(--accent); }
+
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; margin-bottom: 18px; }
+  .panel h3 { font-size: 15px; margin-bottom: 4px; }
+  .panel .hint { font-size: 12px; color: var(--sub); margin-bottom: 12px; line-height: 1.6; }
+
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 900px; }
+  thead th { position: sticky; top: 0; background: var(--panel-alt); color: var(--sub); font-weight: 600; text-align: right; padding: 10px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; cursor: pointer; user-select: none; }
+  thead th:nth-child(1), thead th:nth-child(2), thead th:nth-child(3) { text-align: left; }
+  thead th[aria-sort] { color: var(--accent); }
+  thead th:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  tbody td { padding: 9px 12px; border-bottom: 1px solid var(--line-soft, var(--line)); text-align: right; white-space: nowrap; }
+  tbody td:nth-child(1), tbody td:nth-child(2), tbody td:nth-child(3) { text-align: left; }
+  tbody tr:hover { background: var(--panel-alt); }
+  .code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--accent); cursor: pointer; }
+  .code:hover { text-decoration: underline; }
+  .grade { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 999px; }
+  .grade.AAA { background: var(--up-soft); color: var(--up); border: 1px solid var(--up); }
+  .grade.AA { background: rgba(255,170,0,.12); color: var(--warning); border: 1px solid var(--warning); }
+  .grade.A { background: var(--panel-alt); color: var(--sub); border: 1px solid var(--line); }
+  .pill { display: inline-block; font-size: 11px; padding: 1px 7px; margin-inline-start: 3px; border-radius: 6px; background: var(--panel-alt); border: 1px solid var(--line); color: var(--muted); }
+  .pill.on { color: var(--up); border-color: var(--up); }
+  .c-up { color: var(--up); } .c-down { color: var(--down); }
+  .param { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--sub); font-size: 12px; }
+  .empty { color: var(--muted); text-align: center; padding: 32px; font-size: 13px; }
+  .note { font-size: 12px; color: var(--sub); margin-top: 10px; line-height: 1.7; }
+  .note b { color: var(--ink); }
+  .loading { color: var(--sub); padding: 30px; text-align: center; }
+  .method { background: var(--panel-alt); border-left: 3px solid var(--accent); padding: 12px 14px; border-radius: 0 8px 8px 0; font-size: 12.5px; color: var(--sub); line-height: 1.75; }
+  .method b { color: var(--ink); }
+
+  @media (max-width: 768px) {
+    .wrap { padding: 14px 10px 46px; }
+    .title h1 { font-size: 19px; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+{% include '_navbar.html' %}
+{% include '_stock_modal.html' %}
+<div class="wrap">
+  <div class="head">
+    <div class="title">
+      <h1>🧬 <span class="grad">策略挖掘榜单</span></h1>
+      <p>多分割点稳健性验证 · 分层排行榜 &nbsp;<span id="updated" class="metabar"></span></p>
+    </div>
+    <div class="toolbar">
+      <label class="metabar" for="grade-filter">稳健等级</label>
+      <select id="grade-filter" aria-label="按稳健等级筛选">
+        <option value="all">全部</option>
+        <option value="AAA">AAA 三重稳健</option>
+        <option value="AA">AA 双重稳健</option>
+        <option value="A">A 单轮候选</option>
+      </select>
+      <label class="metabar" for="type-filter">策略类型</label>
+      <select id="type-filter" aria-label="按策略类型筛选"><option value="all">全部</option></select>
+    </div>
+  </div>
+
+  <section class="stats" id="stats" aria-label="挖掘概览">
+    <div class="loading">正在加载策略挖掘结果…</div>
+  </section>
+
+  <section class="panel" aria-labelledby="method-title">
+    <h3 id="method-title">稳健等级是怎么算的</h3>
+    <div class="method">
+      对每个 <b>股票 × 策略类型 × 参数组合</b>，用前段数据（样本内）挑参、后段数据（样本外）验证，并要求样本外<b>正收益、跑赢买入持有、交易次数达标、回撤可控</b>才算「过闸」。
+      同一策略在 <b>0.60 / 0.70 / 0.75</b> 三个训练分割点下分别验证：<b>AAA</b> = 三个分割点全过（最稳）；<b>AA</b> = 两个过；<b>A</b> = 仅一个过。
+      层内按各分割点<b>样本外夏普均值</b>排序。收益为样本外回测值，<span class="c-up">红色为正</span> / <span class="c-down">绿色为负</span>，符合 A 股习惯。
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="table-title">
+    <h3 id="table-title">策略排行榜 <span class="tag" id="row-count"></span></h3>
+    <p class="hint">点击列头排序 · 分割点徽标 <span class="pill on">●</span> 表示该分割点下通过闸门 · 点击代码看实时行情</p>
+    <div class="table-wrap">
+      <table id="mine-table">
+        <thead>
+          <tr>
+            <th data-key="grade" tabindex="0" scope="col">等级</th>
+            <th data-key="symbol" tabindex="0" scope="col">代码</th>
+            <th data-key="type" tabindex="0" scope="col">策略</th>
+            <th data-key="params" tabindex="0" scope="col">参数</th>
+            <th data-key="splits" tabindex="0" scope="col">分割点</th>
+            <th data-key="avg_sharpe" tabindex="0" scope="col">平均夏普</th>
+            <th data-key="avg_return_pct" tabindex="0" scope="col">平均收益%</th>
+            <th data-key="worst_drawdown_pct" tabindex="0" scope="col">最差回撤%</th>
+            <th data-key="min_trades" tabindex="0" scope="col">最少交易</th>
+          </tr>
+        </thead>
+        <tbody id="mine-body"><tr><td colspan="9" class="empty">加载中…</td></tr></tbody>
+      </table>
+    </div>
+    <p class="note"><b>提示：</b>样本外交易笔数越少，统计显著性越弱；「平均收益」为多个分割点样本外收益的均值，不等同于未来收益。本榜为历史回测结果，<b>不构成投资建议</b>。</p>
+  </section>
+</div>
+
+<script>
+(async () => {
+  'use strict';
+  const $ = s => document.querySelector(s);
+  const fmt = (v, d = 2) => (v === null || v === undefined || isNaN(v)) ? '-' : Number(v).toLocaleString('zh-CN', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const signed = (v, d = 1) => (v === null || v === undefined || isNaN(v)) ? '-' : (v > 0 ? '+' : '') + fmt(v, d);
+  const cls = v => v > 0 ? 'c-up' : (v < 0 ? 'c-down' : '');
+  let DATA = [], STATS = null, sortKey = 'avg_sharpe', sortDir = -1, grade = 'all', stype = 'all';
+
+  function openStock(code) {
+    try { if (typeof window.showStockModal === 'function') window.showStockModal(code); }
+    catch (e) { console.warn(e); }
+  }
+
+  async function load() {
+    $('#stats').innerHTML = '<div class="loading">正在加载策略挖掘结果…</div>';
+    try {
+      const r = await fetch('/api/strategy-mine/data', { credentials: 'same-origin' });
+      const j = await r.json();
+      if (j.error) throw new Error(j.error);
+      DATA = j.rows || []; STATS = j.stats || {};
+      $('#updated').textContent = '· ' + (j.generated_at || '') + ' · 生成';
+    } catch (e) {
+      $('#stats').innerHTML = '<div class="empty">数据加载失败：' + e.message + '</div>';
+      return;
+    }
+    buildFilters();
+    renderStats();
+    renderTable();
+  }
+
+  function buildFilters() {
+    const tf = $('#type-filter');
+    const types = [...new Set(DATA.map(r => r.type))].sort();
+    tf.innerHTML = '<option value="all">全部</option>' + types.map(t => '<option value="' + t + '">' + t + '</option>').join('');
+  }
+
+  function renderStats() {
+    if (!STATS) return;
+    const gc = STATS.grade_counts || {};
+    const cards = [
+      { lbl: '候选记录', v: STATS.total_candidates, sub: '回测过闸累计', k: 'acc' },
+      { lbl: '唯一策略', v: STATS.unique_strategies, sub: '跨分割点去重', k: 'acc' },
+      { lbl: 'AAA 三重稳健', v: gc.AAA || 0, sub: '0.6/0.7/0.75 全过', k: 'aaa', c: 'c-up' },
+      { lbl: 'AA 双重稳健', v: gc.AA || 0, sub: '两个分割点过', k: 'aa' },
+      { lbl: 'A 单轮候选', v: gc.A || 0, sub: '仅一个分割点', k: 'a' },
+      { lbl: '覆盖股票', v: STATS.symbols, sub: '只', k: 'acc' },
+    ];
+    $('#stats').innerHTML = cards.map(c =>
+      '<div class="stat ' + c.k + '"><div class="lbl">' + c.lbl + '</div>' +
+      '<div class="v ' + (c.c || '') + '">' + c.v + '</div><div class="sub">' + c.sub + '</div></div>'
+    ).join('');
+  }
+
+  function paramText(p) {
+    return Object.entries(p || {}).map(([k, v]) => k + '=' + v).join(' ');
+  }
+
+  function splitPills(row) {
+    return (row.splits || []).map(s =>
+      '<span class="pill' + (s.present ? ' on' : '') + '">' + s.tr + '</span>'
+    ).join('');
+  }
+
+  function filtered() {
+    let rows = DATA.slice();
+    if (grade !== 'all') rows = rows.filter(r => r.grade === grade);
+    if (stype !== 'all') rows = rows.filter(r => r.type === stype);
+    const k = sortKey;
+    rows.sort((a, b) => {
+      let av = a[k], bv = b[k];
+      if (k === 'grade') { const o = { AAA: 3, AA: 2, A: 1 }; av = o[av]; bv = o[bv]; }
+      if (typeof av === 'string') return sortDir * av.localeCompare(bv);
+      return sortDir * ((av || 0) - (bv || 0));
+    });
+    return rows;
+  }
+
+  function renderTable() {
+    const rows = filtered();
+    $('#row-count').textContent = rows.length + ' 条';
+    if (!rows.length) {
+      $('#mine-body').innerHTML = '<tr><td colspan="9" class="empty">没有符合条件的策略</td></tr>';
+      return;
+    }
+    $('#mine-body').innerHTML = rows.map(r => {
+      const splits = r.splits || [];
+      const best = splits.filter(s => s.present).sort((a, b) => (b.sharpe || 0) - (a.sharpe || 0))[0] || {};
+      return '<tr>' +
+        '<td><span class="grade ' + r.grade + '">' + r.grade + '</span></td>' +
+        '<td><span class="code" data-code="' + r.symbol + '">' + r.symbol + '</span></td>' +
+        '<td>' + r.type + '</td>' +
+        '<td><span class="param">' + paramText(r.params) + '</span></td>' +
+        '<td>' + splitPills(r) + '</td>' +
+        '<td class="' + cls(r.avg_sharpe) + '">' + fmt(r.avg_sharpe, 2) + '</td>' +
+        '<td class="' + cls(r.avg_return_pct) + '">' + signed(r.avg_return_pct) + '</td>' +
+        '<td class="c-down">' + fmt(r.worst_drawdown_pct, 1) + '</td>' +
+        '<td>' + r.min_trades + '</td>' +
+        '</tr>';
+    }).join('');
+    $('#mine-body').querySelectorAll('.code').forEach(el => {
+      el.addEventListener('click', () => openStock(el.getAttribute('data-code')));
+    });
+    document.querySelectorAll('#mine-table thead th').forEach(th => {
+      if (th.dataset.key === sortKey) th.setAttribute('aria-sort', sortDir === -1 ? 'descending' : 'ascending');
+      else th.removeAttribute('aria-sort');
+    });
+  }
+
+  $('#grade-filter').addEventListener('change', e => { grade = e.target.value; renderTable(); });
+  $('#type-filter').addEventListener('change', e => { stype = e.target.value; renderTable(); });
+  document.querySelectorAll('#mine-table thead th').forEach(th => {
+    const sort = () => {
+      const k = th.dataset.key;
+      if (sortKey === k) sortDir = -sortDir; else { sortKey = k; sortDir = -1; }
+      renderTable();
+    };
+    th.addEventListener('click', sort);
+    th.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sort(); } });
+  });
+
+  load();
+})();
+</script>
+</body>
+</html>

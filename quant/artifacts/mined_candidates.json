@@ -1,0 +1,4472 @@
+[
+ {
+  "symbol": "000833",
+  "type": "rsi",
+  "params": {
+   "period": 7,
+   "oversold": 20,
+   "overbought": 70
+  },
+  "train_range": [
+   "2009-07-29",
+   "2021-12-03"
+  ],
+  "oos_range": [
+   "2021-12-06",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 280.22,
+   "annual_return_pct": 32.31,
+   "max_drawdown_pct": -14.59,
+   "sharpe": 1.54,
+   "n_trades": 12,
+   "n_buys": 13,
+   "win_rate_pct": 91.7,
+   "profit_factor": 55.05,
+   "buy_hold_pct": 121.03
+  },
+  "train_metrics": {
+   "total_return_pct": 138.5,
+   "annual_return_pct": 8.13,
+   "max_drawdown_pct": -28.1,
+   "sharpe": 0.56,
+   "n_trades": 20,
+   "n_buys": 20,
+   "win_rate_pct": 85.0,
+   "profit_factor": 4.4,
+   "buy_hold_pct": -33.27
+  },
+  "score": 14.221,
+  "found_at": "2026-12-14 17:02:49",
+  "train_ratio": 0.7
+ },
+ {
+  "symbol": "002208",
+  "type": "rsi",
+  "params": {
+   "period": 14,
+   "oversold": 30,
+   "overbought": 70
+  },
+  "train_range": [
+   "2010-03-30",
+   "2021-11-19"
+  ],
+  "oos_range": [
+   "2021-11-22",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 267.14,
+   "annual_return_pct": 31.35,
+   "max_drawdown_pct": -29.59,
+   "sharpe": 1.28,
+   "n_trades": 9,
+   "n_buys": 10,
+   "win_rate_pct": 88.9,
+   "profit_factor": 86.32,
+   "buy_hold_pct": -8.75
+  },
+  "train_metrics": {
+   "total_return_pct": 196.58,
+   "annual_return_pct": 10.27,
+   "max_drawdown_pct": -60.95,
+   "sharpe": 0.47,
+   "n_trades": 15,
+   "n_buys": 16,
+   "win_rate_pct": 80.0,
+   "profit_factor": 2.62,
+   "buy_hold_pct": -69.83
+  },
+  "score": 14.09,
+  "found_at": "2026-12-14 17:06:11",
+  "train_ratio": 0.7
+ },
+ {
+  "symbol": "001309",
+  "type": "macd",
+  "params": {
+   "fast": 12,
+   "slow": 26,
+   "signal": 9
+  },
+  "train_ratio": 0.75,
+  "train_range": [
+   "2022-07-01",
+   "2025-10-16"
+  ],
+  "oos_range": [
+   "2025-10-17",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 108.32,
+   "annual_return_pct": 99.91,
+   "max_drawdown_pct": -37.08,
+   "sharpe": 1.64,
+   "n_trades": 7,
+   "n_buys": 8,
+   "win_rate_pct": 85.7,
+   "profit_factor": 8.88,
+   "buy_hold_pct": -10.92
+  },
+  "train_metrics": {
+   "total_return_pct": 829.82,
+   "annual_return_pct": 102.21,
+   "max_drawdown_pct": -36.61,
+   "sharpe": 1.73,
+   "n_trades": 26,
+   "n_buys": 27,
+   "win_rate_pct": 50.0,
+   "profit_factor": 3.01,
+   "buy_hold_pct": 516.83
+  },
+  "score": 13.785,
+  "found_at": "2026-12-16 18:11:27"
+ },
+ {
+  "symbol": "688308",
+  "type": "ma_cross",
+  "params": {
+   "fast": 10,
+   "slow": 40
+  },
+  "train_ratio": 0.6,
+  "train_range": [
+   "2020-12-10",
+   "2024-07-04"
+  ],
+  "oos_range": [
+   "2024-07-05",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 339.67,
+   "annual_return_pct": 90.93,
+   "max_drawdown_pct": -41.6,
+   "sharpe": 1.43,
+   "n_trades": 5,
+   "n_buys": 5,
+   "win_rate_pct": 60.0,
+   "profit_factor": 22.44,
+   "buy_hold_pct": 119.41
+  },
+  "train_metrics": {
+   "total_return_pct": 77.81,
+   "annual_return_pct": 18.28,
+   "max_drawdown_pct": -42.79,
+   "sharpe": 0.63,
+   "n_trades": 12,
+   "n_buys": 12,
+   "win_rate_pct": 33.3,
+   "profit_factor": 1.63,
+   "buy_hold_pct": -55.25
+  },
+  "score": 13.725,
+  "found_at": "2026-12-15 15:27:17"
+ },
+ {
+  "symbol": "002208",
+  "type": "rsi",
+  "params": {
+   "period": 14,
+   "oversold": 30,
+   "overbought": 70
+  },
+  "train_ratio": 0.75,
+  "train_range": [
+   "2010-03-30",
+   "2022-09-14"
+  ],
+  "oos_range": [
+   "2022-09-15",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 186.38,
+   "annual_return_pct": 30.29,
+   "max_drawdown_pct": -29.62,
+   "sharpe": 1.19,
+   "n_trades": 7,
+   "n_buys": 8,
+   "win_rate_pct": 85.7,
+   "profit_factor": 79.69,
+   "buy_hold_pct": -11.72
+  },
+  "train_metrics": {
+   "total_return_pct": 303.3,
+   "annual_return_pct": 12.41,
+   "max_drawdown_pct": -60.95,
+   "sharpe": 0.54,
+   "n_trades": 17,
+   "n_buys": 17,
+   "win_rate_pct": 82.4,
+   "profit_factor": 3.72,
+   "buy_hold_pct": -69.39
+  },
+  "score": 13.712,
+  "found_at": "2026-12-16 18:14:49"
+ },
+ {
+  "symbol": "603928",
+  "type": "rsi",
+  "params": {
+   "period": 14,
+   "oversold": 30,
+   "overbought": 70
+  },
+  "train_range": [
+   "2016-12-12",
+   "2023-11-22"
+  ],
+  "oos_range": [
+   "2023-11-23",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 191.67,
+   "annual_return_pct": 45.07,
+   "max_drawdown_pct": -44.08,
+   "sharpe": 1.16,
+   "n_trades": 5,
+   "n_buys": 5,
+   "win_rate_pct": 100.0,
+   "profit_factor": 999.0,
+   "buy_hold_pct": -2.86
+  },
+  "train_metrics": {
+   "total_return_pct": 175.89,
+   "annual_return_pct": 16.35,
+   "max_drawdown_pct": -41.77,
+   "sharpe": 0.77,
+   "n_trades": 7,
+   "n_buys": 8,
+   "win_rate_pct": 71.4,
+   "profit_factor": 9.05,
+   "buy_hold_pct": 7.08
+  },
+  "score": 13.649,
+  "found_at": "2026-12-14 17:27:04",
+  "train_ratio": 0.7
+ },
+ {
+  "symbol": "002208",
+  "type": "rsi",
+  "params": {
+   "period": 14,
+   "oversold": 30,
+   "overbought": 70
+  },
+  "train_ratio": 0.6,
+  "train_range": [
+   "2010-03-30",
+   "2020-03-27"
+  ],
+  "oos_range": [
+   "2020-03-30",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 310.85,
+   "annual_return_pct": 24.89,
+   "max_drawdown_pct": -29.64,
+   "sharpe": 1.06,
+   "n_trades": 10,
+   "n_buys": 11,
+   "win_rate_pct": 90.0,
+   "profit_factor": 88.61,
+   "buy_hold_pct": -1.74
+  },
+  "train_metrics": {
+   "total_return_pct": 164.52,
+   "annual_return_pct": 10.74,
+   "max_drawdown_pct": -60.95,
+   "sharpe": 0.48,
+   "n_trades": 14,
+   "n_buys": 14,
+   "win_rate_pct": 78.6,
+   "profit_factor": 2.48,
+   "buy_hold_pct": -71.73
+  },
+  "score": 13.563,
+  "found_at": "2026-12-15 15:07:48"
+ },
+ {
+  "symbol": "603166",
+  "type": "rsi",
+  "params": {
+   "period": 5,
+   "oversold": 20,
+   "overbought": 80
+  },
+  "train_ratio": 0.6,
+  "train_range": [
+   "2014-11-27",
+   "2022-01-27"
+  ],
+  "oos_range": [
+   "2022-01-28",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 387.67,
+   "annual_return_pct": 40.92,
+   "max_drawdown_pct": -39.43,
+   "sharpe": 1.33,
+   "n_trades": 16,
+   "n_buys": 16,
+   "win_rate_pct": 75.0,
+   "profit_factor": 7.85,
+   "buy_hold_pct": 22.66
+  },
+  "train_metrics": {
+   "total_return_pct": 83.23,
+   "annual_return_pct": 9.14,
+   "max_drawdown_pct": -69.37,
+   "sharpe": 0.43,
+   "n_trades": 23,
+   "n_buys": 24,
+   "win_rate_pct": 65.2,
+   "profit_factor": 2.08,
+   "buy_hold_pct": -13.41
+  },
+  "score": 13.497,
+  "found_at": "2026-12-15 15:24:13"
+ },
+ {
+  "symbol": "002669",
+  "type": "rsi",
+  "params": {
+   "period": 14,
+   "oversold": 30,
+   "overbought": 70
+  },
+  "train_range": [
+   "2012-04-16",
+   "2022-09-29"
+  ],
+  "oos_range": [
+   "2022-09-30",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 161.91,
+   "annual_return_pct": 27.43,
+   "max_drawdown_pct": -42.05,
+   "sharpe": 1.19,
+   "n_trades": 6,
+   "n_buys": 6,
+   "win_rate_pct": 100.0,
+   "profit_factor": 999.0,
+   "buy_hold_pct": -16.5
+  },
+  "train_metrics": {
+   "total_return_pct": 195.39,
+   "annual_return_pct": 12.41,
+   "max_drawdown_pct": -51.78,
+   "sharpe": 0.56,
+   "n_trades": 11,
+   "n_buys": 12,
+   "win_rate_pct": 90.9,
+   "profit_factor": 2.97,
+   "buy_hold_pct": -14.51
+  },
+  "score": 13.321,
+  "found_at": "2026-12-13 22:55:43",
+  "train_ratio": 0.7
+ },
+ {
+  "symbol": "000833",
+  "type": "rsi",
+  "params": {
+   "period": 7,
+   "oversold": 20,
+   "overbought": 70
+  },
+  "train_ratio": 0.6,
+  "train_range": [
+   "2009-07-29",
+   "2020-04-13"
+  ],
+  "oos_range": [
+   "2020-04-14",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 310.89,
+   "annual_return_pct": 24.89,
+   "max_drawdown_pct": -14.59,
+   "sharpe": 1.35,
+   "n_trades": 14,
+   "n_buys": 15,
+   "win_rate_pct": 85.7,
+   "profit_factor": 30.86,
+   "buy_hold_pct": 181.5
+  },
+  "train_metrics": {
+   "total_return_pct": 96.01,
+   "annual_return_pct": 7.31,
+   "max_drawdown_pct": -28.1,
+   "sharpe": 0.49,
+   "n_trades": 18,
+   "n_buys": 18,
+   "win_rate_pct": 83.3,
+   "profit_factor": 3.36,
+   "buy_hold_pct": -47.83
+  },
+  "score": 12.708,
+  "found_at": "2026-12-15 15:04:55"
+ },
+ {
+  "symbol": "603166",
+  "type": "rsi",
+  "params": {
+   "period": 5,
+   "oversold": 25,
+   "overbought": 75
+  },
+  "train_ratio": 0.75,
+  "train_range": [
+   "2014-11-27",
+   "2023-11-17"
+  ],
+  "oos_range": [
+   "2023-11-20",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 180.04,
+   "annual_return_pct": 42.83,
+   "max_drawdown_pct": -39.29,
+   "sharpe": 1.2,
+   "n_trades": 16,
+   "n_buys": 16,
+   "win_rate_pct": 75.0,
+   "profit_factor": 2.29,
+   "buy_hold_pct": 5.68
+  },
+  "train_metrics": {
+   "total_return_pct": 184.61,
+   "annual_return_pct": 12.85,
+   "max_drawdown_pct": -52.24,
+   "sharpe": 0.54,
+   "n_trades": 41,
+   "n_buys": 41,
+   "win_rate_pct": 70.7,
+   "profit_factor": 1.88,
+   "buy_hold_pct": -5.27
+  },
+  "score": 12.639,
+  "found_at": "2026-12-16 18:37:02"
+ },
+ {
+  "symbol": "603166",
+  "type": "rsi",
+  "params": {
+   "period": 5,
+   "oversold": 25,
+   "overbought": 75
+  },
+  "train_range": [
+   "2014-11-27",
+   "2023-04-13"
+  ],
+  "oos_range": [
+   "2023-04-14",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 219.46,
+   "annual_return_pct": 39.83,
+   "max_drawdown_pct": -39.52,
+   "sharpe": 1.19,
+   "n_trades": 18,
+   "n_buys": 18,
+   "win_rate_pct": 77.8,
+   "profit_factor": 2.38,
+   "buy_hold_pct": 51.36
+  },
+  "train_metrics": {
+   "total_return_pct": 136.41,
+   "annual_return_pct": 11.24,
+   "max_drawdown_pct": -52.24,
+   "sharpe": 0.49,
+   "n_trades": 38,
+   "n_buys": 39,
+   "win_rate_pct": 71.1,
+   "profit_factor": 1.92,
+   "buy_hold_pct": -29.58
+  },
+  "score": 12.507,
+  "found_at": "2026-12-14 17:25:32",
+  "train_ratio": 0.7
+ },
+ {
+  "symbol": "688019",
+  "type": "rsi",
+  "params": {
+   "period": 7,
+   "oversold": 40,
+   "overbought": 80
+  },
+  "train_range": [
+   "2019-07-22",
+   "2024-09-03"
+  ],
+  "oos_range": [
+   "2024-09-04",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 186.75,
+   "annual_return_pct": 64.4,
+   "max_drawdown_pct": -37.53,
+   "sharpe": 1.25,
+   "n_trades": 6,
+   "n_buys": 7,
+   "win_rate_pct": 100.0,
+   "profit_factor": 999.0,
+   "buy_hold_pct": 88.64
+  },
+  "train_metrics": {
+   "total_return_pct": 15.63,
+   "annual_return_pct": 2.98,
+   "max_drawdown_pct": -60.52,
+   "sharpe": 0.3,
+   "n_trades": 12,
+   "n_buys": 13,
+   "win_rate_pct": 58.3,
+   "profit_factor": 1.57,
+   "buy_hold_pct": -27.97
+  },
+  "score": 12.323,
+  "found_at": "2026-12-13 23:06:30",
+  "train_ratio": 0.7
+ },
+ {
+  "symbol": "002384",
+  "type": "bollinger",
+  "params": {
+   "period": 20,
+   "std": 2.5
+  },
+  "train_range": [
+   "2010-04-09",
+   "2022-02-25"
+  ],
+  "oos_range": [
+   "2022-02-28",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 464.65,
+   "annual_return_pct": 46.23,
+   "max_drawdown_pct": -45.03,
+   "sharpe": 0.99,
+   "n_trades": 4,
+   "n_buys": 4,
+   "win_rate_pct": 75.0,
+   "profit_factor": 15.76,
+   "buy_hold_pct": 200.31
+  },
+  "train_metrics": {
+   "total_return_pct": 300.24,
+   "annual_return_pct": 13.95,
+   "max_drawdown_pct": -47.76,
+   "sharpe": 0.54,
+   "n_trades": 9,
+   "n_buys": 9,
+   "win_rate_pct": 66.7,
+   "profit_factor": 5.25,
+   "buy_hold_pct": -61.45
+  },
+  "score": 12.137,
+  "found_at": "2026-12-14 17:07:01",
+  "train_ratio": 0.7
+ },
+ {
+  "symbol": "301308",
+  "type": "macd",
+  "params": {
+   "fast": 8,
+   "slow": 21,
+   "signal": 9
+  },
+  "train_range": [
+   "2022-08-05",
+   "2025-08-06"
+  ],
+  "oos_range": [
+   "2025-08-07",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 159.26,
+   "annual_return_pct": 115.86,
+   "max_drawdown_pct": -41.43,
+   "sharpe": 1.63,
+   "n_trades": 13,
+   "n_buys": 14,
+   "win_rate_pct": 76.9,
+   "profit_factor": 2.9,
+   "buy_hold_pct": 112.32
+  },
+  "train_metrics": {
+   "total_return_pct": 156.44,
+   "annual_return_pct": 38.54,
+   "max_drawdown_pct": -29.03,
+   "sharpe": 1.0,
+   "n_trades": 29,
+   "n_buys": 30,
+   "win_rate_pct": 48.3,
+   "profit_factor": 2.28,
+   "buy_hold_pct": -8.95
+  },
+  "score": 11.779,
+  "found_at": "2026-12-13 22:59:28",
+  "train_ratio": 0.7
+ },
+ {
+  "symbol": "002838",
+  "type": "ma_cross",
+  "params": {
+   "fast": 20,
+   "slow": 40
+  },
+  "train_range": [
+   "2017-01-06",
+   "2023-11-27"
+  ],
+  "oos_range": [
+   "2023-11-28",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 137.58,
+   "annual_return_pct": 35.83,
+   "max_drawdown_pct": -23.58,
+   "sharpe": 1.02,
+   "n_trades": 7,
+   "n_buys": 7,
+   "win_rate_pct": 85.7,
+   "profit_factor": 22.08,
+   "buy_hold_pct": 33.61
+  },
+  "train_metrics": {
+   "total_return_pct": 281.62,
+   "annual_return_pct": 22.56,
+   "max_drawdown_pct": -46.38,
+   "sharpe": 0.78,
+   "n_trades": 16,
+   "n_buys": 17,
+   "win_rate_pct": 50.0,
+   "profit_factor": 2.73,
+   "buy_hold_pct": -26.77
+  },
+  "score": 11.331,
+  "found_at": "2026-12-13 22:56:04",
+  "train_ratio": 0.7
+ },
+ {
+  "symbol": "002384",
+  "type": "bollinger",
+  "params": {
+   "period": 20,
+   "std": 2.5
+  },
+  "train_ratio": 0.6,
+  "train_range": [
+   "2010-04-09",
+   "2020-07-29"
+  ],
+  "oos_range": [
+   "2020-07-30",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 363.0,
+   "annual_return_pct": 28.71,
+   "max_drawdown_pct": -44.74,
+   "sharpe": 0.77,
+   "n_trades": 7,
+   "n_buys": 7,
+   "win_rate_pct": 57.1,
+   "profit_factor": 8.36,
+   "buy_hold_pct": 141.43
+  },
+  "train_metrics": {
+   "total_return_pct": 357.99,
+   "annual_return_pct": 18.19,
+   "max_drawdown_pct": -47.76,
+   "sharpe": 0.64,
+   "n_trades": 6,
+   "n_buys": 7,
+   "win_rate_pct": 83.3,
+   "profit_factor": 20.67,
+   "buy_hold_pct": -52.12
+  },
+  "score": 11.24,
+  "found_at": "2026-12-15 15:08:30"
+ },
+ {
+  "symbol": "603166",
+  "type": "rsi",
+  "params": {
+   "period": 7,
+   "oversold": 30,
+   "overbought": 70
+  },
+  "train_range": [
+   "2014-11-27",
+   "2023-04-13"
+  ],
+  "oos_range": [
+   "2023-04-14",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 180.23,
+   "annual_return_pct": 34.64,
+   "max_drawdown_pct": -39.52,
+   "sharpe": 1.11,
+   "n_trades": 13,
+   "n_buys": 13,
+   "win_rate_pct": 76.9,
+   "profit_factor": 5.96,
+   "buy_hold_pct": 51.36
+  },
+  "train_metrics": {
+   "total_return_pct": 83.22,
+   "annual_return_pct": 7.78,
+   "max_drawdown_pct": -60.85,
+   "sharpe": 0.39,
+   "n_trades": 31,
+   "n_buys": 32,
+   "win_rate_pct": 64.5,
+   "profit_factor": 1.69,
+   "buy_hold_pct": -29.58
+  },
+  "score": 11.227,
+  "found_at": "2026-12-13 23:05:03",
+  "train_ratio": 0.7
+ },
+ {
+  "symbol": "688766",
+  "type": "macd",
+  "params": {
+   "fast": 8,
+   "slow": 21,
+   "signal": 9
+  },
+  "train_range": [
+   "2021-08-23",
+   "2025-04-16"
+  ],
+  "oos_range": [
+   "2025-04-17",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 179.17,
+   "annual_return_pct": 98.27,
+   "max_drawdown_pct": -47.52,
+   "sharpe": 1.39,
+   "n_trades": 16,
+   "n_buys": 16,
+   "win_rate_pct": 43.8,
+   "profit_factor": 1.86,
+   "buy_hold_pct": 86.45
+  },
+  "train_metrics": {
+   "total_return_pct": 25.84,
+   "annual_return_pct": 6.79,
+   "max_drawdown_pct": -46.94,
+   "sharpe": 0.37,
+   "n_trades": 36,
+   "n_buys": 37,
+   "win_rate_pct": 38.9,
+   "profit_factor": 1.21,
+   "buy_hold_pct": -77.14
+  },
+  "score": 10.565,
+  "found_at": "2026-12-14 17:30:02",
+  "train_ratio": 0.7
+ },
+ {
+  "symbol": "002748",
+  "type": "rsi",
+  "params": {
+   "period": 21,
+   "oversold": 30,
+   "overbought": 70
+  },
+  "train_ratio": 0.6,
+  "train_range": [
+   "2015-03-19",
+   "2022-03-23"
+  ],
+  "oos_range": [
+   "2022-03-24",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 122.83,
+   "annual_return_pct": 19.6,
+   "max_drawdown_pct": -47.54,
+   "sharpe": 0.73,
+   "n_trades": 4,
+   "n_buys": 4,
+   "win_rate_pct": 100.0,
+   "profit_factor": 999.0,
+   "buy_hold_pct": -14.93
+  },
+  "train_metrics": {
+   "total_return_pct": 44.31,
+   "annual_return_pct": 5.62,
+   "max_drawdown_pct": -54.69,
+   "sharpe": 0.36,
+   "n_trades": 3,
+   "n_buys": 3,
+   "win_rate_pct": 66.7,
+   "profit_factor": 2.24,
+   "buy_hold_pct": -26.11
+  },
+  "score": 10.445,
+  "found_at": "2026-12-15 15:11:30"
+ },
+ {
+  "symbol": "688215",
+  "type": "macd",
+  "params": {
+   "fast": 5,
+   "slow": 13,
+   "signal": 3
+  },
+  "train_ratio": 0.6,
+  "train_range": [
+   "2020-08-28",
+   "2024-05-27"
+  ],
+  "oos_range": [
+   "2024-05-28",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 131.8,
+   "annual_return_pct": 42.01,
+   "max_drawdown_pct": -29.03,
+   "sharpe": 1.07,
+   "n_trades": 55,
+   "n_buys": 55,
+   "win_rate_pct": 47.3,
+   "profit_factor": 1.55,
+   "buy_hold_pct": 11.24
+  },
+  "train_metrics": {
+   "total_return_pct": 1.33,
+   "annual_return_pct": 0.37,
+   "max_drawdown_pct": -35.31,
+   "sharpe": 0.13,
+   "n_trades": 88,
+   "n_buys": 88,
+   "win_rate_pct": 35.2,
+   "profit_factor": 1.01,
+   "buy_hold_pct": -72.89
+  },
+  "score": 10.252,
+  "found_at": "2026-12-15 15:27:06"
+ },
+ {
+  "symbol": "688099",
+  "type": "rsi",
+  "params": {
+   "period": 7,
+   "oversold": 30,
+   "overbought": 80
+  },
+  "train_ratio": 0.6,
+  "train_range": [
+   "2019-08-08",
+   "2023-12-18"
+  ],
+  "oos_range": [
+   "2023-12-19",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 121.17,
+   "annual_return_pct": 32.7,
+   "max_drawdown_pct": -27.8,
+   "sharpe": 0.87,
+   "n_trades": 6,
+   "n_buys": 7,
+   "win_rate_pct": 83.3,
+   "profit_factor": 148.23,
+   "buy_hold_pct": 36.52
+  },
+  "train_metrics": {
+   "total_return_pct": 88.59,
+   "annual_return_pct": 16.3,
+   "max_drawdown_pct": -57.01,
+   "sharpe": 0.6,
+   "n_trades": 14,
+   "n_buys": 15,
+   "win_rate_pct": 71.4,
+   "profit_factor": 2.98,
+   "buy_hold_pct": -54.93
+  },
+  "score": 10.249,
+  "found_at": "2026-12-15 15:26:48"
+ },
+ {
+  "symbol": "301308",
+  "type": "macd",
+  "params": {
+   "fast": 5,
+   "slow": 13,
+   "signal": 20
+  },
+  "train_range": [
+   "2022-08-05",
+   "2025-08-06"
+  ],
+  "oos_range": [
+   "2025-08-07",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 127.39,
+   "annual_return_pct": 94.16,
+   "max_drawdown_pct": -43.04,
+   "sharpe": 1.47,
+   "n_trades": 14,
+   "n_buys": 15,
+   "win_rate_pct": 71.4,
+   "profit_factor": 2.6,
+   "buy_hold_pct": 112.32
+  },
+  "train_metrics": {
+   "total_return_pct": 185.92,
+   "annual_return_pct": 43.86,
+   "max_drawdown_pct": -28.03,
+   "sharpe": 1.09,
+   "n_trades": 29,
+   "n_buys": 30,
+   "win_rate_pct": 51.7,
+   "profit_factor": 2.53,
+   "buy_hold_pct": -8.95
+  },
+  "score": 9.955,
+  "found_at": "2026-12-14 17:16:23",
+  "train_ratio": 0.7
+ },
+ {
+  "symbol": "603992",
+  "type": "rsi",
+  "params": {
+   "period": 7,
+   "oversold": 20,
+   "overbought": 70
+  },
+  "train_range": [
+   "2019-08-26",
+   "2024-09-12"
+  ],
+  "oos_range": [
+   "2024-09-13",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 53.11,
+   "annual_return_pct": 22.59,
+   "max_drawdown_pct": -26.34,
+   "sharpe": 0.93,
+   "n_trades": 6,
+   "n_buys": 6,
+   "win_rate_pct": 83.3,
+   "profit_factor": 2.81,
+   "buy_hold_pct": -6.57
+  },
+  "train_metrics": {
+   "total_return_pct": 107.25,
+   "annual_return_pct": 16.14,
+   "max_drawdown_pct": -28.84,
+   "sharpe": 0.82,
+   "n_trades": 10,
+   "n_buys": 10,
+   "win_rate_pct": 80.0,
+   "profit_factor": 5.24,
+   "buy_hold_pct": -6.92
+  },
+  "score": 9.591,
+  "found_at": "2026-12-13 23:06:09",
+  "train_ratio": 0.7
+ },
+ {
+  "symbol": "002980",
+  "type": "macd",
+  "params": {
+   "fast": 8,
+   "slow": 21,
+   "signal": 9
+  },
+  "train_ratio": 0.75,
+  "train_range": [
+   "2020-04-15",
+   "2025-03-27"
+  ],
+  "oos_range": [
+   "2025-03-28",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 149.82,
+   "annual_return_pct": 77.78,
+   "max_drawdown_pct": -34.99,
+   "sharpe": 1.39,
+   "n_trades": 12,
+   "n_buys": 13,
+   "win_rate_pct": 50.0,
+   "profit_factor": 4.29,
+   "buy_hold_pct": 110.6
+  },
+  "train_metrics": {
+   "total_return_pct": 186.4,
+   "annual_return_pct": 24.73,
+   "max_drawdown_pct": -55.03,
+   "sharpe": 0.78,
+   "n_trades": 51,
+   "n_buys": 51,
+   "win_rate_pct": 35.3,
+   "profit_factor": 1.7,
+   "buy_hold_pct": 54.78
+  },
+  "score": 9.483,
+  "found_at": "2026-12-16 18:21:08"
+ },
+ {
+  "symbol": "688041",
+  "type": "ma_cross",
+  "params": {
+   "fast": 12,
+   "slow": 30
+  },
+  "train_ratio": 0.6,
+  "train_range": [
+   "2022-08-12",
+   "2025-02-28"
+  ],
+  "oos_range": [
+   "2025-03-03",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 68.02,
+   "annual_return_pct": 37.57,
+   "max_drawdown_pct": -28.68,
+   "sharpe": 0.95,
+   "n_trades": 6,
+   "n_buys": 6,
+   "win_rate_pct": 66.7,
+   "profit_factor": 3.25,
+   "buy_hold_pct": 2.62
+  },
+  "train_metrics": {
+   "total_return_pct": 251.95,
+   "annual_return_pct": 67.47,
+   "max_drawdown_pct": -29.8,
+   "sharpe": 1.36,
+   "n_trades": 10,
+   "n_buys": 11,
+   "win_rate_pct": 50.0,
+   "profit_factor": 7.65,
+   "buy_hold_pct": 128.57
+  },
+  "score": 9.332,
+  "found_at": "2026-12-15 15:26:26"
+ },
+ {
+  "symbol": "603236",
+  "type": "rsi",
+  "params": {
+   "period": 7,
+   "oversold": 20,
+   "overbought": 70
+  },
+  "train_ratio": 0.6,
+  "train_range": [
+   "2019-07-16",
+   "2023-12-07"
+  ],
+  "oos_range": [
+   "2023-12-08",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 78.87,
+   "annual_return_pct": 22.78,
+   "max_drawdown_pct": -26.07,
+   "sharpe": 0.91,
+   "n_trades": 5,
+   "n_buys": 5,
+   "win_rate_pct": 100.0,
+   "profit_factor": 999.0,
+   "buy_hold_pct": 44.26
+  },
+  "train_metrics": {
+   "total_return_pct": 117.71,
+   "annual_return_pct": 20.13,
+   "max_drawdown_pct": -32.38,
+   "sharpe": 0.85,
+   "n_trades": 13,
+   "n_buys": 13,
+   "win_rate_pct": 69.2,
+   "profit_factor": 2.35,
+   "buy_hold_pct": -3.15
+  },
+  "score": 9.305,
+  "found_at": "2026-12-15 15:24:29"
+ },
+ {
+  "symbol": "000333",
+  "type": "rsi",
+  "params": {
+   "period": 7,
+   "oversold": 40,
+   "overbought": 80
+  },
+  "train_range": [
+   "2013-09-18",
+   "2022-12-28"
+  ],
+  "oos_range": [
+   "2022-12-29",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 93.44,
+   "annual_return_pct": 19.3,
+   "max_drawdown_pct": -16.3,
+   "sharpe": 1.07,
+   "n_trades": 12,
+   "n_buys": 12,
+   "win_rate_pct": 91.7,
+   "profit_factor": 51.12,
+   "buy_hold_pct": 83.69
+  },
+  "train_metrics": {
+   "total_return_pct": 158.68,
+   "annual_return_pct": 11.52,
+   "max_drawdown_pct": -57.15,
+   "sharpe": 0.51,
+   "n_trades": 17,
+   "n_buys": 17,
+   "win_rate_pct": 70.6,
+   "profit_factor": 1.57,
+   "buy_hold_pct": 28.52
+  },
+  "score": 9.228,
+  "found_at": "2026-12-14 17:01:08",
+  "train_ratio": 0.7
+ },
+ {
+  "symbol": "301376",
+  "type": "rsi",
+  "params": {
+   "period": 5,
+   "oversold": 25,
+   "overbought": 75
+  },
+  "train_ratio": 0.6,
+  "train_range": [
+   "2023-06-21",
+   "2025-07-09"
+  ],
+  "oos_range": [
+   "2025-07-10",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 43.93,
+   "annual_return_pct": 31.84,
+   "max_drawdown_pct": -19.69,
+   "sharpe": 1.15,
+   "n_trades": 8,
+   "n_buys": 8,
+   "win_rate_pct": 75.0,
+   "profit_factor": 4.84,
+   "buy_hold_pct": 19.42
+  },
+  "train_metrics": {
+   "total_return_pct": 231.5,
+   "annual_return_pct": 83.84,
+   "max_drawdown_pct": -29.96,
+   "sharpe": 1.91,
+   "n_trades": 10,
+   "n_buys": 11,
+   "win_rate_pct": 90.0,
+   "profit_factor": 5.69,
+   "buy_hold_pct": -34.57
+  },
+  "score": 9.227,
+  "found_at": "2026-12-15 15:16:31"
+ },
+ {
+  "symbol": "603236",
+  "type": "rsi",
+  "params": {
+   "period": 5,
+   "oversold": 25,
+   "overbought": 75
+  },
+  "train_ratio": 0.75,
+  "train_range": [
+   "2019-07-16",
+   "2025-01-15"
+  ],
+  "oos_range": [
+   "2025-01-16",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 55.23,
+   "annual_return_pct": 28.21,
+   "max_drawdown_pct": -30.37,
+   "sharpe": 0.96,
+   "n_trades": 7,
+   "n_buys": 7,
+   "win_rate_pct": 71.4,
+   "profit_factor": 5.28,
+   "buy_hold_pct": -5.02
+  },
+  "train_metrics": {
+   "total_return_pct": 171.56,
+   "annual_return_pct": 20.72,
+   "max_drawdown_pct": -55.26,
+   "sharpe": 0.74,
+   "n_trades": 27,
+   "n_buys": 27,
+   "win_rate_pct": 70.4,
+   "profit_factor": 1.79,
+   "buy_hold_pct": 45.68
+  },
+  "score": 9.167,
+  "found_at": "2026-12-16 18:37:22"
+ },
+ {
+  "symbol": "300757",
+  "type": "macd",
+  "params": {
+   "fast": 16,
+   "slow": 32,
+   "signal": 20
+  },
+  "train_range": [
+   "2019-01-08",
+   "2024-07-18"
+  ],
+  "oos_range": [
+   "2024-07-19",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 218.22,
+   "annual_return_pct": 67.28,
+   "max_drawdown_pct": -54.89,
+   "sharpe": 1.22,
+   "n_trades": 14,
+   "n_buys": 14,
+   "win_rate_pct": 50.0,
+   "profit_factor": 3.06,
+   "buy_hold_pct": 144.97
+  },
+  "train_metrics": {
+   "total_return_pct": 635.51,
+   "annual_return_pct": 46.32,
+   "max_drawdown_pct": -45.85,
+   "sharpe": 1.05,
+   "n_trades": 24,
+   "n_buys": 25,
+   "win_rate_pct": 54.2,
+   "profit_factor": 3.14,
+   "buy_hold_pct": 221.26
+  },
+  "score": 9.121,
+  "found_at": "2026-12-14 17:15:38",
+  "train_ratio": 0.7
+ },
+ {
+  "symbol": "001309",
+  "type": "macd",
+  "params": {
+   "fast": 12,
+   "slow": 26,
+   "signal": 9
+  },
+  "train_range": [
+   "2022-07-01",
+   "2025-07-25"
+  ],
+  "oos_range": [
+   "2025-07-28",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 103.48,
+   "annual_return_pct": 74.97,
+   "max_drawdown_pct": -36.54,
+   "sharpe": 1.36,
+   "n_trades": 11,
+   "n_buys": 12,
+   "win_rate_pct": 63.6,
+   "profit_factor": 4.57,
+   "buy_hold_pct": 94.56
+  },
+  "train_metrics": {
+   "total_return_pct": 400.13,
+   "annual_return_pct": 72.37,
+   "max_drawdown_pct": -36.61,
+   "sharpe": 1.43,
+   "n_trades": 25,
+   "n_buys": 25,
+   "win_rate_pct": 48.0,
+   "profit_factor": 2.97,
+   "buy_hold_pct": 174.1
+  },
+  "score": 9.102,
+  "found_at": "2026-12-14 17:03:28",
+  "train_ratio": 0.7
+ },
+ {
+  "symbol": "301308",
+  "type": "macd",
+  "params": {
+   "fast": 5,
+   "slow": 13,
+   "signal": 20
+  },
+  "train_ratio": 0.6,
+  "train_range": [
+   "2022-08-05",
+   "2025-03-06"
+  ],
+  "oos_range": [
+   "2025-03-07",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 127.54,
+   "annual_return_pct": 64.55,
+   "max_drawdown_pct": -43.02,
+   "sharpe": 1.25,
+   "n_trades": 21,
+   "n_buys": 22,
+   "win_rate_pct": 57.1,
+   "profit_factor": 2.42,
+   "buy_hold_pct": 84.64
+  },
+  "train_metrics": {
+   "total_return_pct": 145.55,
+   "annual_return_pct": 43.73,
+   "max_drawdown_pct": -28.03,
+   "sharpe": 1.05,
+   "n_trades": 26,
+   "n_buys": 27,
+   "win_rate_pct": 50.0,
+   "profit_factor": 1.93,
+   "buy_hold_pct": 5.74
+  },
+  "score": 9.047,
+  "found_at": "2026-12-15 15:16:25"
+ },
+ {
+  "symbol": "600710",
+  "type": "rsi",
+  "params": {
+   "period": 7,
+   "oversold": 30,
+   "overbought": 80
+  },
+  "train_range": [
+   "2008-06-17",
+   "2021-12-03"
+  ],
+  "oos_range": [
+   "2021-12-06",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 123.43,
+   "annual_return_pct": 18.36,
+   "max_drawdown_pct": -34.97,
+   "sharpe": 0.75,
+   "n_trades": 9,
+   "n_buys": 10,
+   "win_rate_pct": 88.9,
+   "profit_factor": 30.93,
+   "buy_hold_pct": 69.58
+  },
+  "train_metrics": {
+   "total_return_pct": 278.04,
+   "annual_return_pct": 12.7,
+   "max_drawdown_pct": -67.21,
+   "sharpe": 0.53,
+   "n_trades": 24,
+   "n_buys": 25,
+   "win_rate_pct": 75.0,
+   "profit_factor": 1.95,
+   "buy_hold_pct": 29.42
+  },
+  "score": 8.937,
+  "found_at": "2026-12-13 23:02:54",
+  "train_ratio": 0.7
+ },
+ {
+  "symbol": "002558",
+  "type": "ma_cross",
+  "params": {
+   "fast": 20,
+   "slow": 60
+  },
+  "train_range": [
+   "2011-03-02",
+   "2022-08-11"
+  ],
+  "oos_range": [
+   "2022-08-12",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 227.93,
+   "annual_return_pct": 33.53,
+   "max_drawdown_pct": -48.49,
+   "sharpe": 0.94,
+   "n_trades": 8,
+   "n_buys": 8,
+   "win_rate_pct": 37.5,
+   "profit_factor": 3.34,
+   "buy_hold_pct": 107.37
+  },
+  "train_metrics": {
+   "total_return_pct": 34.49,
+   "annual_return_pct": 3.14,
+   "max_drawdown_pct": -77.48,
+   "sharpe": 0.3,
+   "n_trades": 21,
+   "n_buys": 21,
+   "win_rate_pct": 28.6,
+   "profit_factor": 1.12,
+   "buy_hold_pct": -78.14
+  },
+  "score": 8.782,
+  "found_at": "2026-12-14 17:09:28",
+  "train_ratio": 0.7
+ },
+ {
+  "symbol": "688525",
+  "type": "macd",
+  "params": {
+   "fast": 10,
+   "slow": 30,
+   "signal": 12
+  },
+  "train_range": [
+   "2022-12-30",
+   "2025-09-16"
+  ],
+  "oos_range": [
+   "2025-09-17",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 81.59,
+   "annual_return_pct": 70.11,
+   "max_drawdown_pct": -44.0,
+   "sharpe": 1.23,
+   "n_trades": 9,
+   "n_buys": 10,
+   "win_rate_pct": 55.6,
+   "profit_factor": 1.95,
+   "buy_hold_pct": 48.68
+  },
+  "train_metrics": {
+   "total_return_pct": 978.76,
+   "annual_return_pct": 148.65,
+   "max_drawdown_pct": -38.75,
+   "sharpe": 1.8,
+   "n_trades": 20,
+   "n_buys": 21,
+   "win_rate_pct": 65.0,
+   "profit_factor": 4.86,
+   "buy_hold_pct": 420.49
+  },
+  "score": 8.776,
+  "found_at": "2026-12-14 17:29:46",
+  "train_ratio": 0.7
+ },
+ {
+  "symbol": "600396",
+  "type": "rsi",
+  "params": {
+   "period": 7,
+   "oversold": 20,
+   "overbought": 70
+  },
+  "train_ratio": 0.6,
+  "train_range": [
+   "2009-11-27",
+   "2020-04-08"
+  ],
+  "oos_range": [
+   "2020-04-09",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 254.35,
+   "annual_return_pct": 22.02,
+   "max_drawdown_pct": -28.52,
+   "sharpe": 1.02,
+   "n_trades": 14,
+   "n_buys": 15,
+   "win_rate_pct": 92.9,
+   "profit_factor": 19.28,
+   "buy_hold_pct": 247.86
+  },
+  "train_metrics": {
+   "total_return_pct": 149.9,
+   "annual_return_pct": 10.08,
+   "max_drawdown_pct": -42.74,
+   "sharpe": 0.62,
+   "n_trades": 19,
+   "n_buys": 19,
+   "win_rate_pct": 63.2,
+   "profit_factor": 2.87,
+   "buy_hold_pct": -74.19
+  },
+  "score": 8.741,
+  "found_at": "2026-12-15 15:18:52"
+ },
+ {
+  "symbol": "601225",
+  "type": "rsi",
+  "params": {
+   "period": 7,
+   "oversold": 40,
+   "overbought": 80
+  },
+  "train_ratio": 0.6,
+  "train_range": [
+   "2014-01-28",
+   "2021-09-27"
+  ],
+  "oos_range": [
+   "2021-09-28",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 132.08,
+   "annual_return_pct": 18.56,
+   "max_drawdown_pct": -28.15,
+   "sharpe": 0.73,
+   "n_trades": 13,
+   "n_buys": 14,
+   "win_rate_pct": 84.6,
+   "profit_factor": 3.68,
+   "buy_hold_pct": 88.01
+  },
+  "train_metrics": {
+   "total_return_pct": 435.15,
+   "annual_return_pct": 25.39,
+   "max_drawdown_pct": -60.36,
+   "sharpe": 0.82,
+   "n_trades": 23,
+   "n_buys": 23,
+   "win_rate_pct": 78.3,
+   "profit_factor": 3.61,
+   "buy_hold_pct": 207.29
+  },
+  "score": 8.712,
+  "found_at": "2026-12-15 15:22:22"
+ },
+ {
+  "symbol": "601225",
+  "type": "rsi",
+  "params": {
+   "period": 7,
+   "oversold": 40,
+   "overbought": 80
+  },
+  "train_range": [
+   "2014-01-28",
+   "2023-01-09"
+  ],
+  "oos_range": [
+   "2023-01-10",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 76.33,
+   "annual_return_pct": 16.52,
+   "max_drawdown_pct": -24.51,
+   "sharpe": 0.75,
+   "n_trades": 10,
+   "n_buys": 11,
+   "win_rate_pct": 90.0,
+   "profit_factor": 5.34,
+   "buy_hold_pct": 45.77
+  },
+  "train_metrics": {
+   "total_return_pct": 637.81,
+   "annual_return_pct": 26.0,
+   "max_drawdown_pct": -60.36,
+   "sharpe": 0.83,
+   "n_trades": 26,
+   "n_buys": 27,
+   "win_rate_pct": 80.8,
+   "profit_factor": 5.63,
+   "buy_hold_pct": 298.96
+  },
+  "score": 8.711,
+  "found_at": "2026-12-14 17:23:21",
+  "train_ratio": 0.7
+ },
+ {
+  "symbol": "002838",
+  "type": "macd",
+  "params": {
+   "fast": 20,
+   "slow": 40,
+   "signal": 20
+  },
+  "train_range": [
+   "2017-01-06",
+   "2023-11-27"
+  ],
+  "oos_range": [
+   "2023-11-28",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 86.35,
+   "annual_return_pct": 24.65,
+   "max_drawdown_pct": -37.93,
+   "sharpe": 0.78,
+   "n_trades": 9,
+   "n_buys": 10,
+   "win_rate_pct": 77.8,
+   "profit_factor": 2.96,
+   "buy_hold_pct": 33.61
+  },
+  "train_metrics": {
+   "total_return_pct": 439.49,
+   "annual_return_pct": 29.18,
+   "max_drawdown_pct": -70.38,
+   "sharpe": 0.87,
+   "n_trades": 26,
+   "n_buys": 27,
+   "win_rate_pct": 38.5,
+   "profit_factor": 1.65,
+   "buy_hold_pct": -26.77
+  },
+  "score": 8.552,
+  "found_at": "2026-12-14 17:10:47",
+  "train_ratio": 0.7
+ },
+ {
+  "symbol": "603986",
+  "type": "macd",
+  "params": {
+   "fast": 12,
+   "slow": 26,
+   "signal": 12
+  },
+  "train_ratio": 0.6,
+  "train_range": [
+   "2016-08-18",
+   "2023-02-14"
+  ],
+  "oos_range": [
+   "2023-02-15",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 172.83,
+   "annual_return_pct": 31.88,
+   "max_drawdown_pct": -45.69,
+   "sharpe": 0.9,
+   "n_trades": 33,
+   "n_buys": 33,
+   "win_rate_pct": 45.5,
+   "profit_factor": 1.75,
+   "buy_hold_pct": 77.48
+  },
+  "train_metrics": {
+   "total_return_pct": 2081.12,
+   "annual_return_pct": 76.37,
+   "max_drawdown_pct": -48.36,
+   "sharpe": 1.46,
+   "n_trades": 37,
+   "n_buys": 37,
+   "win_rate_pct": 48.6,
+   "profit_factor": 1.78,
+   "buy_hold_pct": 315.12
+  },
+  "score": 8.452,
+  "found_at": "2026-12-15 15:25:40"
+ },
+ {
+  "symbol": "603986",
+  "type": "macd",
+  "params": {
+   "fast": 12,
+   "slow": 26,
+   "signal": 12
+  },
+  "train_range": [
+   "2016-08-18",
+   "2024-01-18"
+  ],
+  "oos_range": [
+   "2024-01-19",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 217.06,
+   "annual_return_pct": 52.88,
+   "max_drawdown_pct": -45.79,
+   "sharpe": 1.23,
+   "n_trades": 24,
+   "n_buys": 24,
+   "win_rate_pct": 50.0,
+   "profit_factor": 1.96,
+   "buy_hold_pct": 172.51
+  },
+  "train_metrics": {
+   "total_return_pct": 1924.76,
+   "annual_return_pct": 60.7,
+   "max_drawdown_pct": -48.36,
+   "sharpe": 1.3,
+   "n_trades": 46,
+   "n_buys": 46,
+   "win_rate_pct": 45.7,
+   "profit_factor": 1.57,
+   "buy_hold_pct": 172.05
+  },
+  "score": 8.438,
+  "found_at": "2026-12-14 17:27:14",
+  "train_ratio": 0.7
+ },
+ {
+  "symbol": "300613",
+  "type": "rsi",
+  "params": {
+   "period": 7,
+   "oversold": 30,
+   "overbought": 70
+  },
+  "train_range": [
+   "2017-02-20",
+   "2023-12-15"
+  ],
+  "oos_range": [
+   "2023-12-18",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 103.0,
+   "annual_return_pct": 28.66,
+   "max_drawdown_pct": -33.08,
+   "sharpe": 0.83,
+   "n_trades": 11,
+   "n_buys": 11,
+   "win_rate_pct": 63.6,
+   "profit_factor": 4.34,
+   "buy_hold_pct": 47.0
+  },
+  "train_metrics": {
+   "total_return_pct": 245.4,
+   "annual_return_pct": 20.81,
+   "max_drawdown_pct": -43.86,
+   "sharpe": 0.72,
+   "n_trades": 27,
+   "n_buys": 28,
+   "win_rate_pct": 70.4,
+   "profit_factor": 2.44,
+   "buy_hold_pct": -34.01
+  },
+  "score": 8.408,
+  "found_at": "2026-12-14 17:15:10",
+  "train_ratio": 0.7
+ },
+ {
+  "symbol": "002980",
+  "type": "macd",
+  "params": {
+   "fast": 8,
+   "slow": 21,
+   "signal": 9
+  },
+  "train_range": [
+   "2020-04-15",
+   "2024-11-26"
+  ],
+  "oos_range": [
+   "2024-11-27",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 141.99,
+   "annual_return_pct": 58.88,
+   "max_drawdown_pct": -34.99,
+   "sharpe": 1.22,
+   "n_trades": 16,
+   "n_buys": 17,
+   "win_rate_pct": 43.8,
+   "profit_factor": 3.9,
+   "buy_hold_pct": 110.83
+  },
+  "train_metrics": {
+   "total_return_pct": 191.07,
+   "annual_return_pct": 27.17,
+   "max_drawdown_pct": -55.03,
+   "sharpe": 0.82,
+   "n_trades": 47,
+   "n_buys": 47,
+   "win_rate_pct": 36.2,
+   "profit_factor": 1.78,
+   "buy_hold_pct": 53.95
+  },
+  "score": 8.316,
+  "found_at": "2026-12-14 17:11:26",
+  "train_ratio": 0.7
+ },
+ {
+  "symbol": "688766",
+  "type": "macd",
+  "params": {
+   "fast": 8,
+   "slow": 21,
+   "signal": 9
+  },
+  "train_ratio": 0.6,
+  "train_range": [
+   "2021-08-23",
+   "2024-10-10"
+  ],
+  "oos_range": [
+   "2024-10-11",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 176.96,
+   "annual_return_pct": 66.42,
+   "max_drawdown_pct": -47.72,
+   "sharpe": 1.14,
+   "n_trades": 24,
+   "n_buys": 24,
+   "win_rate_pct": 37.5,
+   "profit_factor": 1.76,
+   "buy_hold_pct": 127.04
+  },
+  "train_metrics": {
+   "total_return_pct": 26.32,
+   "annual_return_pct": 8.1,
+   "max_drawdown_pct": -46.94,
+   "sharpe": 0.39,
+   "n_trades": 29,
+   "n_buys": 30,
+   "win_rate_pct": 41.4,
+   "profit_factor": 0.96,
+   "buy_hold_pct": -80.92
+  },
+  "score": 8.099,
+  "found_at": "2026-12-15 15:28:04"
+ },
+ {
+  "symbol": "300613",
+  "type": "rsi",
+  "params": {
+   "period": 7,
+   "oversold": 30,
+   "overbought": 70
+  },
+  "train_ratio": 0.75,
+  "train_range": [
+   "2017-02-20",
+   "2024-06-17"
+  ],
+  "oos_range": [
+   "2024-06-18",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 90.95,
+   "annual_return_pct": 31.82,
+   "max_drawdown_pct": -32.61,
+   "sharpe": 0.9,
+   "n_trades": 9,
+   "n_buys": 9,
+   "win_rate_pct": 77.8,
+   "profit_factor": 5.16,
+   "buy_hold_pct": 80.48
+  },
+  "train_metrics": {
+   "total_return_pct": 188.45,
+   "annual_return_pct": 16.28,
+   "max_drawdown_pct": -52.51,
+   "sharpe": 0.6,
+   "n_trades": 29,
+   "n_buys": 29,
+   "win_rate_pct": 65.5,
+   "profit_factor": 1.74,
+   "buy_hold_pct": -46.1
+  },
+  "score": 8.056,
+  "found_at": "2026-12-16 18:25:37"
+ },
+ {
+  "symbol": "001314",
+  "type": "rsi",
+  "params": {
+   "period": 5,
+   "oversold": 20,
+   "overbought": 80
+  },
+  "train_ratio": 0.75,
+  "train_range": [
+   "2023-02-14",
+   "2025-12-11"
+  ],
+  "oos_range": [
+   "2025-12-12",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 11.55,
+   "annual_return_pct": 12.9,
+   "max_drawdown_pct": -23.87,
+   "sharpe": 0.52,
+   "n_trades": 4,
+   "n_buys": 5,
+   "win_rate_pct": 100.0,
+   "profit_factor": 999.0,
+   "buy_hold_pct": -20.79
+  },
+  "train_metrics": {
+   "total_return_pct": 188.86,
+   "annual_return_pct": 48.24,
+   "max_drawdown_pct": -21.27,
+   "sharpe": 1.4,
+   "n_trades": 10,
+   "n_buys": 11,
+   "win_rate_pct": 90.0,
+   "profit_factor": 18.78,
+   "buy_hold_pct": 5.71
+  },
+  "score": 8.044,
+  "found_at": "2026-12-16 18:11:33"
+ },
+ {
+  "symbol": "300757",
+  "type": "macd",
+  "params": {
+   "fast": 16,
+   "slow": 32,
+   "signal": 20
+  },
+  "train_ratio": 0.75,
+  "train_range": [
+   "2019-01-08",
+   "2024-12-09"
+  ],
+  "oos_range": [
+   "2024-12-10",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 75.63,
+   "annual_return_pct": 35.08,
+   "max_drawdown_pct": -47.25,
+   "sharpe": 0.87,
+   "n_trades": 11,
+   "n_buys": 11,
+   "win_rate_pct": 54.5,
+   "profit_factor": 2.62,
+   "buy_hold_pct": 11.02
+  },
+  "train_metrics": {
+   "total_return_pct": 1418.99,
+   "annual_return_pct": 62.28,
+   "max_drawdown_pct": -45.85,
+   "sharpe": 1.21,
+   "n_trades": 27,
+   "n_buys": 27,
+   "win_rate_pct": 51.9,
+   "profit_factor": 4.51,
+   "buy_hold_pct": 577.31
+  },
+  "score": 7.995,
+  "found_at": "2026-12-16 18:26:08"
+ },
+ {
+  "symbol": "300475",
+  "type": "macd",
+  "params": {
+   "fast": 6,
+   "slow": 26,
+   "signal": 3
+  },
+  "train_range": [
+   "2015-06-10",
+   "2023-06-26"
+  ],
+  "oos_range": [
+   "2023-06-27",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 282.02,
+   "annual_return_pct": 50.52,
+   "max_drawdown_pct": -48.05,
+   "sharpe": 1.02,
+   "n_trades": 66,
+   "n_buys": 67,
+   "win_rate_pct": 33.3,
+   "profit_factor": 1.44,
+   "buy_hold_pct": 207.01
+  },
+  "train_metrics": {
+   "total_return_pct": 403.85,
+   "annual_return_pct": 23.55,
+   "max_drawdown_pct": -58.44,
+   "sharpe": 0.74,
+   "n_trades": 138,
+   "n_buys": 138,
+   "win_rate_pct": 36.2,
+   "profit_factor": 1.34,
+   "buy_hold_pct": 118.77
+  },
+  "score": 7.989,
+  "found_at": "2026-12-14 17:13:46",
+  "train_ratio": 0.7
+ },
+ {
+  "symbol": "000989",
+  "type": "rsi",
+  "params": {
+   "period": 7,
+   "oversold": 20,
+   "overbought": 70
+  },
+  "train_ratio": 0.6,
+  "train_range": [
+   "2009-12-08",
+   "2020-04-09"
+  ],
+  "oos_range": [
+   "2020-04-10",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 42.8,
+   "annual_return_pct": 5.76,
+   "max_drawdown_pct": -42.87,
+   "sharpe": 0.43,
+   "n_trades": 13,
+   "n_buys": 13,
+   "win_rate_pct": 92.3,
+   "profit_factor": 1.9,
+   "buy_hold_pct": -4.04
+  },
+  "train_metrics": {
+   "total_return_pct": 99.8,
+   "annual_return_pct": 7.53,
+   "max_drawdown_pct": -38.55,
+   "sharpe": 0.44,
+   "n_trades": 18,
+   "n_buys": 19,
+   "win_rate_pct": 72.2,
+   "profit_factor": 1.85,
+   "buy_hold_pct": -40.41
+  },
+  "score": 7.743,
+  "found_at": "2026-12-15 15:05:25"
+ },
+ {
+  "symbol": "688215",
+  "type": "macd",
+  "params": {
+   "fast": 5,
+   "slow": 13,
+   "signal": 3
+  },
+  "train_range": [
+   "2020-08-28",
+   "2025-01-06"
+  ],
+  "oos_range": [
+   "2025-01-07",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 77.12,
+   "annual_return_pct": 37.44,
+   "max_drawdown_pct": -28.94,
+   "sharpe": 0.96,
+   "n_trades": 42,
+   "n_buys": 42,
+   "win_rate_pct": 45.2,
+   "profit_factor": 1.46,
+   "buy_hold_pct": 42.0
+  },
+  "train_metrics": {
+   "total_return_pct": 23.74,
+   "annual_return_pct": 5.22,
+   "max_drawdown_pct": -35.31,
+   "sharpe": 0.33,
+   "n_trades": 101,
+   "n_buys": 101,
+   "win_rate_pct": 36.6,
+   "profit_factor": 1.19,
+   "buy_hold_pct": -78.63
+  },
+  "score": 7.723,
+  "found_at": "2026-12-14 17:28:54",
+  "train_ratio": 0.7
+ },
+ {
+  "symbol": "300394",
+  "type": "macd",
+  "params": {
+   "fast": 12,
+   "slow": 26,
+   "signal": 9
+  },
+  "train_ratio": 0.75,
+  "train_range": [
+   "2015-02-17",
+   "2023-12-12"
+  ],
+  "oos_range": [
+   "2023-12-13",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 95.16,
+   "annual_return_pct": 26.74,
+   "max_drawdown_pct": -45.57,
+   "sharpe": 0.7,
+   "n_trades": 24,
+   "n_buys": 25,
+   "win_rate_pct": 37.5,
+   "profit_factor": 1.44,
+   "buy_hold_pct": -0.8
+  },
+  "train_metrics": {
+   "total_return_pct": 576.65,
+   "annual_return_pct": 25.34,
+   "max_drawdown_pct": -52.36,
+   "sharpe": 0.75,
+   "n_trades": 77,
+   "n_buys": 78,
+   "win_rate_pct": 39.0,
+   "profit_factor": 1.44,
+   "buy_hold_pct": 297.82
+  },
+  "score": 7.648,
+  "found_at": "2026-12-16 18:23:16"
+ },
+ {
+  "symbol": "301376",
+  "type": "rsi",
+  "params": {
+   "period": 5,
+   "oversold": 25,
+   "overbought": 75
+  },
+  "train_range": [
+   "2023-06-21",
+   "2025-11-11"
+  ],
+  "oos_range": [
+   "2025-11-12",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 21.79,
+   "annual_return_pct": 22.08,
+   "max_drawdown_pct": -19.76,
+   "sharpe": 0.87,
+   "n_trades": 6,
+   "n_buys": 6,
+   "win_rate_pct": 66.7,
+   "profit_factor": 3.22,
+   "buy_hold_pct": 16.88
+  },
+  "train_metrics": {
+   "total_return_pct": 282.61,
+   "annual_return_pct": 79.32,
+   "max_drawdown_pct": -29.96,
+   "sharpe": 1.89,
+   "n_trades": 12,
+   "n_buys": 13,
+   "win_rate_pct": 91.7,
+   "profit_factor": 6.87,
+   "buy_hold_pct": -33.4
+  },
+  "score": 7.647,
+  "found_at": "2026-12-14 17:16:30",
+  "train_ratio": 0.7
+ },
+ {
+  "symbol": "600710",
+  "type": "rsi",
+  "params": {
+   "period": 5,
+   "oversold": 20,
+   "overbought": 80
+  },
+  "train_ratio": 0.75,
+  "train_range": [
+   "2008-06-17",
+   "2022-09-28"
+  ],
+  "oos_range": [
+   "2022-09-29",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 104.19,
+   "annual_return_pct": 19.67,
+   "max_drawdown_pct": -27.17,
+   "sharpe": 0.89,
+   "n_trades": 11,
+   "n_buys": 11,
+   "win_rate_pct": 72.7,
+   "profit_factor": 5.27,
+   "buy_hold_pct": 100.88
+  },
+  "train_metrics": {
+   "total_return_pct": 353.09,
+   "annual_return_pct": 13.52,
+   "max_drawdown_pct": -58.1,
+   "sharpe": 0.6,
+   "n_trades": 35,
+   "n_buys": 36,
+   "win_rate_pct": 74.3,
+   "profit_factor": 2.41,
+   "buy_hold_pct": 8.27
+  },
+  "score": 7.592,
+  "found_at": "2026-12-16 18:33:12"
+ },
+ {
+  "symbol": "000657",
+  "type": "ma_cross",
+  "params": {
+   "fast": 15,
+   "slow": 20
+  },
+  "train_range": [
+   "2006-02-20",
+   "2021-11-19"
+  ],
+  "oos_range": [
+   "2021-11-22",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 184.7,
+   "annual_return_pct": 24.53,
+   "max_drawdown_pct": -41.44,
+   "sharpe": 0.77,
+   "n_trades": 32,
+   "n_buys": 32,
+   "win_rate_pct": 43.8,
+   "profit_factor": 2.47,
+   "buy_hold_pct": 111.59
+  },
+  "train_metrics": {
+   "total_return_pct": 630.59,
+   "annual_return_pct": 19.58,
+   "max_drawdown_pct": -66.45,
+   "sharpe": 0.64,
+   "n_trades": 87,
+   "n_buys": 88,
+   "win_rate_pct": 44.8,
+   "profit_factor": 1.33,
+   "buy_hold_pct": 219.14
+  },
+  "score": 7.562,
+  "found_at": "2026-12-14 17:01:59",
+  "train_ratio": 0.7
+ },
+ {
+  "symbol": "000538",
+  "type": "rsi",
+  "params": {
+   "period": 7,
+   "oversold": 30,
+   "overbought": 70
+  },
+  "train_ratio": 0.75,
+  "train_range": [
+   "2009-09-14",
+   "2022-09-28"
+  ],
+  "oos_range": [
+   "2022-09-29",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 29.23,
+   "annual_return_pct": 6.66,
+   "max_drawdown_pct": -17.22,
+   "sharpe": 0.64,
+   "n_trades": 16,
+   "n_buys": 16,
+   "win_rate_pct": 68.8,
+   "profit_factor": 2.78,
+   "buy_hold_pct": 8.8
+  },
+  "train_metrics": {
+   "total_return_pct": 101.6,
+   "annual_return_pct": 6.06,
+   "max_drawdown_pct": -44.11,
+   "sharpe": 0.38,
+   "n_trades": 42,
+   "n_buys": 43,
+   "win_rate_pct": 69.0,
+   "profit_factor": 1.43,
+   "buy_hold_pct": 14.98
+  },
+  "score": 7.435,
+  "found_at": "2026-12-16 18:08:57"
+ },
+ {
+  "symbol": "688215",
+  "type": "macd",
+  "params": {
+   "fast": 5,
+   "slow": 13,
+   "signal": 3
+  },
+  "train_ratio": 0.75,
+  "train_range": [
+   "2020-08-28",
+   "2025-04-30"
+  ],
+  "oos_range": [
+   "2025-05-06",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 42.75,
+   "annual_return_pct": 26.78,
+   "max_drawdown_pct": -28.61,
+   "sharpe": 0.76,
+   "n_trades": 37,
+   "n_buys": 37,
+   "win_rate_pct": 43.2,
+   "profit_factor": 1.36,
+   "buy_hold_pct": -5.45
+  },
+  "train_metrics": {
+   "total_return_pct": 60.83,
+   "annual_return_pct": 11.17,
+   "max_drawdown_pct": -35.31,
+   "sharpe": 0.54,
+   "n_trades": 106,
+   "n_buys": 107,
+   "win_rate_pct": 36.8,
+   "profit_factor": 1.19,
+   "buy_hold_pct": -67.89
+  },
+  "score": 7.368,
+  "found_at": "2026-12-16 18:40:44"
+ },
+ {
+  "symbol": "002669",
+  "type": "rsi",
+  "params": {
+   "period": 10,
+   "oversold": 35,
+   "overbought": 80
+  },
+  "train_ratio": 0.75,
+  "train_range": [
+   "2012-04-16",
+   "2023-06-12"
+  ],
+  "oos_range": [
+   "2023-06-13",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 30.55,
+   "annual_return_pct": 8.39,
+   "max_drawdown_pct": -46.95,
+   "sharpe": 0.4,
+   "n_trades": 4,
+   "n_buys": 5,
+   "win_rate_pct": 100.0,
+   "profit_factor": 999.0,
+   "buy_hold_pct": -17.69
+  },
+  "train_metrics": {
+   "total_return_pct": 347.89,
+   "annual_return_pct": 16.31,
+   "max_drawdown_pct": -61.38,
+   "sharpe": 0.58,
+   "n_trades": 12,
+   "n_buys": 13,
+   "win_rate_pct": 75.0,
+   "profit_factor": 2.18,
+   "buy_hold_pct": -13.49
+  },
+  "score": 7.342,
+  "found_at": "2026-12-16 18:19:38"
+ },
+ {
+  "symbol": "002558",
+  "type": "ma_cross",
+  "params": {
+   "fast": 20,
+   "slow": 60
+  },
+  "train_ratio": 0.6,
+  "train_range": [
+   "2011-03-02",
+   "2021-03-12"
+  ],
+  "oos_range": [
+   "2021-03-15",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 138.45,
+   "annual_return_pct": 17.2,
+   "max_drawdown_pct": -48.48,
+   "sharpe": 0.63,
+   "n_trades": 12,
+   "n_buys": 12,
+   "win_rate_pct": 25.0,
+   "profit_factor": 2.41,
+   "buy_hold_pct": 18.64
+  },
+  "train_metrics": {
+   "total_return_pct": 83.7,
+   "annual_return_pct": 7.69,
+   "max_drawdown_pct": -72.46,
+   "sharpe": 0.43,
+   "n_trades": 17,
+   "n_buys": 17,
+   "win_rate_pct": 35.3,
+   "profit_factor": 1.36,
+   "buy_hold_pct": -61.22
+  },
+  "score": 7.317,
+  "found_at": "2026-12-15 15:10:32"
+ },
+ {
+  "symbol": "000657",
+  "type": "ma_cross",
+  "params": {
+   "fast": 3,
+   "slow": 20
+  },
+  "train_ratio": 0.75,
+  "train_range": [
+   "2006-02-20",
+   "2022-09-14"
+  ],
+  "oos_range": [
+   "2022-09-15",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 197.78,
+   "annual_return_pct": 31.58,
+   "max_drawdown_pct": -43.58,
+   "sharpe": 0.89,
+   "n_trades": 29,
+   "n_buys": 29,
+   "win_rate_pct": 37.9,
+   "profit_factor": 2.11,
+   "buy_hold_pct": 137.43
+  },
+  "train_metrics": {
+   "total_return_pct": 637.54,
+   "annual_return_pct": 18.26,
+   "max_drawdown_pct": -62.39,
+   "sharpe": 0.61,
+   "n_trades": 105,
+   "n_buys": 105,
+   "win_rate_pct": 37.1,
+   "profit_factor": 1.28,
+   "buy_hold_pct": 182.3
+  },
+  "score": 7.317,
+  "found_at": "2026-12-16 18:09:22"
+ },
+ {
+  "symbol": "603986",
+  "type": "macd",
+  "params": {
+   "fast": 12,
+   "slow": 26,
+   "signal": 12
+  },
+  "train_ratio": 0.75,
+  "train_range": [
+   "2016-08-18",
+   "2024-07-12"
+  ],
+  "oos_range": [
+   "2024-07-15",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 138.3,
+   "annual_return_pct": 46.7,
+   "max_drawdown_pct": -46.68,
+   "sharpe": 1.08,
+   "n_trades": 21,
+   "n_buys": 21,
+   "win_rate_pct": 42.9,
+   "profit_factor": 1.81,
+   "buy_hold_pct": 112.25
+  },
+  "train_metrics": {
+   "total_return_pct": 2188.54,
+   "annual_return_pct": 58.53,
+   "max_drawdown_pct": -48.36,
+   "sharpe": 1.28,
+   "n_trades": 50,
+   "n_buys": 51,
+   "win_rate_pct": 48.0,
+   "profit_factor": 1.63,
+   "buy_hold_pct": 248.8
+  },
+  "score": 7.239,
+  "found_at": "2026-12-16 18:38:52"
+ },
+ {
+  "symbol": "002156",
+  "type": "ma_cross",
+  "params": {
+   "fast": 8,
+   "slow": 20
+  },
+  "train_ratio": 0.6,
+  "train_range": [
+   "2009-12-17",
+   "2020-04-13"
+  ],
+  "oos_range": [
+   "2020-04-14",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 163.46,
+   "annual_return_pct": 16.46,
+   "max_drawdown_pct": -51.88,
+   "sharpe": 0.59,
+   "n_trades": 39,
+   "n_buys": 40,
+   "win_rate_pct": 48.7,
+   "profit_factor": 1.72,
+   "buy_hold_pct": 80.65
+  },
+  "train_metrics": {
+   "total_return_pct": 749.61,
+   "annual_return_pct": 25.15,
+   "max_drawdown_pct": -36.71,
+   "sharpe": 0.8,
+   "n_trades": 57,
+   "n_buys": 58,
+   "win_rate_pct": 49.1,
+   "profit_factor": 2.76,
+   "buy_hold_pct": 101.12
+  },
+  "score": 7.131,
+  "found_at": "2026-12-15 15:07:19"
+ },
+ {
+  "symbol": "600710",
+  "type": "rsi",
+  "params": {
+   "period": 5,
+   "oversold": 20,
+   "overbought": 80
+  },
+  "train_range": [
+   "2008-06-17",
+   "2021-12-03"
+  ],
+  "oos_range": [
+   "2021-12-06",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 83.32,
+   "annual_return_pct": 13.55,
+   "max_drawdown_pct": -27.16,
+   "sharpe": 0.65,
+   "n_trades": 13,
+   "n_buys": 13,
+   "win_rate_pct": 69.2,
+   "profit_factor": 3.6,
+   "buy_hold_pct": 69.58
+  },
+  "train_metrics": {
+   "total_return_pct": 364.94,
+   "annual_return_pct": 14.82,
+   "max_drawdown_pct": -58.1,
+   "sharpe": 0.64,
+   "n_trades": 32,
+   "n_buys": 33,
+   "win_rate_pct": 75.0,
+   "profit_factor": 2.19,
+   "buy_hold_pct": 29.42
+  },
+  "score": 7.11,
+  "found_at": "2026-12-14 17:22:02",
+  "train_ratio": 0.7
+ },
+ {
+  "symbol": "300797",
+  "type": "rsi",
+  "params": {
+   "period": 5,
+   "oversold": 20,
+   "overbought": 80
+  },
+  "train_ratio": 0.6,
+  "train_range": [
+   "2019-11-01",
+   "2024-01-18"
+  ],
+  "oos_range": [
+   "2024-01-19",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 25.38,
+   "annual_return_pct": 8.68,
+   "max_drawdown_pct": -29.35,
+   "sharpe": 0.43,
+   "n_trades": 7,
+   "n_buys": 8,
+   "win_rate_pct": 71.4,
+   "profit_factor": 2.98,
+   "buy_hold_pct": -8.86
+  },
+  "train_metrics": {
+   "total_return_pct": 86.61,
+   "annual_return_pct": 16.56,
+   "max_drawdown_pct": -33.66,
+   "sharpe": 0.71,
+   "n_trades": 10,
+   "n_buys": 10,
+   "win_rate_pct": 80.0,
+   "profit_factor": 8.62,
+   "buy_hold_pct": 115.93
+  },
+  "score": 7.101,
+  "found_at": "2026-12-15 15:15:53"
+ },
+ {
+  "symbol": "002838",
+  "type": "macd",
+  "params": {
+   "fast": 20,
+   "slow": 40,
+   "signal": 20
+  },
+  "train_ratio": 0.75,
+  "train_range": [
+   "2017-01-06",
+   "2024-05-28"
+  ],
+  "oos_range": [
+   "2024-05-29",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 71.65,
+   "annual_return_pct": 25.81,
+   "max_drawdown_pct": -37.9,
+   "sharpe": 0.79,
+   "n_trades": 9,
+   "n_buys": 10,
+   "win_rate_pct": 66.7,
+   "profit_factor": 2.68,
+   "buy_hold_pct": 61.52
+  },
+  "train_metrics": {
+   "total_return_pct": 422.71,
+   "annual_return_pct": 26.42,
+   "max_drawdown_pct": -70.38,
+   "sharpe": 0.82,
+   "n_trades": 28,
+   "n_buys": 29,
+   "win_rate_pct": 35.7,
+   "profit_factor": 1.55,
+   "buy_hold_pct": -39.04
+  },
+  "score": 7.087,
+  "found_at": "2026-12-16 18:20:21"
+ },
+ {
+  "symbol": "301376",
+  "type": "rsi",
+  "params": {
+   "period": 5,
+   "oversold": 25,
+   "overbought": 75
+  },
+  "train_ratio": 0.75,
+  "train_range": [
+   "2023-06-21",
+   "2026-01-12"
+  ],
+  "oos_range": [
+   "2026-01-13",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 15.9,
+   "annual_return_pct": 19.67,
+   "max_drawdown_pct": -19.42,
+   "sharpe": 0.77,
+   "n_trades": 4,
+   "n_buys": 4,
+   "win_rate_pct": 75.0,
+   "profit_factor": 2.79,
+   "buy_hold_pct": 15.04
+  },
+  "train_metrics": {
+   "total_return_pct": 295.45,
+   "annual_return_pct": 74.7,
+   "max_drawdown_pct": -29.96,
+   "sharpe": 1.85,
+   "n_trades": 13,
+   "n_buys": 14,
+   "win_rate_pct": 84.6,
+   "profit_factor": 6.71,
+   "buy_hold_pct": -32.3
+  },
+  "score": 7.041,
+  "found_at": "2026-12-16 18:27:07"
+ },
+ {
+  "symbol": "002436",
+  "type": "ma_cross",
+  "params": {
+   "fast": 20,
+   "slow": 30
+  },
+  "train_ratio": 0.6,
+  "train_range": [
+   "2010-06-18",
+   "2020-07-27"
+  ],
+  "oos_range": [
+   "2020-07-28",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 151.12,
+   "annual_return_pct": 16.35,
+   "max_drawdown_pct": -42.63,
+   "sharpe": 0.58,
+   "n_trades": 25,
+   "n_buys": 25,
+   "win_rate_pct": 52.0,
+   "profit_factor": 2.04,
+   "buy_hold_pct": 92.9
+  },
+  "train_metrics": {
+   "total_return_pct": 158.86,
+   "annual_return_pct": 11.0,
+   "max_drawdown_pct": -49.56,
+   "sharpe": 0.48,
+   "n_trades": 37,
+   "n_buys": 38,
+   "win_rate_pct": 43.2,
+   "profit_factor": 1.69,
+   "buy_hold_pct": -68.21
+  },
+  "score": 6.935,
+  "found_at": "2026-12-15 15:09:25"
+ },
+ {
+  "symbol": "601965",
+  "type": "rsi",
+  "params": {
+   "period": 5,
+   "oversold": 35,
+   "overbought": 80
+  },
+  "train_ratio": 0.75,
+  "train_range": [
+   "2012-06-11",
+   "2023-04-10"
+  ],
+  "oos_range": [
+   "2023-04-11",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 22.74,
+   "annual_return_pct": 6.07,
+   "max_drawdown_pct": -30.86,
+   "sharpe": 0.35,
+   "n_trades": 13,
+   "n_buys": 13,
+   "win_rate_pct": 53.8,
+   "profit_factor": 1.6,
+   "buy_hold_pct": -37.27
+  },
+  "train_metrics": {
+   "total_return_pct": 477.58,
+   "annual_return_pct": 18.34,
+   "max_drawdown_pct": -49.45,
+   "sharpe": 0.67,
+   "n_trades": 49,
+   "n_buys": 50,
+   "win_rate_pct": 73.5,
+   "profit_factor": 1.96,
+   "buy_hold_pct": 214.58
+  },
+  "score": 6.778,
+  "found_at": "2026-12-16 18:36:14"
+ },
+ {
+  "symbol": "002032",
+  "type": "rsi",
+  "params": {
+   "period": 5,
+   "oversold": 25,
+   "overbought": 75
+  },
+  "train_ratio": 0.75,
+  "train_range": [
+   "2010-05-12",
+   "2022-09-28"
+  ],
+  "oos_range": [
+   "2022-09-29",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 26.82,
+   "annual_return_pct": 6.16,
+   "max_drawdown_pct": -17.56,
+   "sharpe": 0.47,
+   "n_trades": 19,
+   "n_buys": 19,
+   "win_rate_pct": 57.9,
+   "profit_factor": 1.8,
+   "buy_hold_pct": 3.37
+  },
+  "train_metrics": {
+   "total_return_pct": 249.41,
+   "annual_return_pct": 11.07,
+   "max_drawdown_pct": -46.04,
+   "sharpe": 0.56,
+   "n_trades": 45,
+   "n_buys": 46,
+   "win_rate_pct": 71.1,
+   "profit_factor": 1.61,
+   "buy_hold_pct": 103.81
+  },
+  "score": 6.713,
+  "found_at": "2026-12-16 18:12:26"
+ },
+ {
+  "symbol": "601965",
+  "type": "rsi",
+  "params": {
+   "period": 5,
+   "oversold": 35,
+   "overbought": 80
+  },
+  "train_range": [
+   "2012-06-11",
+   "2022-07-20"
+  ],
+  "oos_range": [
+   "2022-07-21",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 42.05,
+   "annual_return_pct": 8.78,
+   "max_drawdown_pct": -33.1,
+   "sharpe": 0.43,
+   "n_trades": 15,
+   "n_buys": 15,
+   "win_rate_pct": 53.3,
+   "profit_factor": 1.88,
+   "buy_hold_pct": -9.53
+  },
+  "train_metrics": {
+   "total_return_pct": 424.04,
+   "annual_return_pct": 18.57,
+   "max_drawdown_pct": -49.45,
+   "sharpe": 0.68,
+   "n_trades": 47,
+   "n_buys": 48,
+   "win_rate_pct": 72.3,
+   "profit_factor": 1.8,
+   "buy_hold_pct": 117.32
+  },
+  "score": 6.687,
+  "found_at": "2026-12-14 17:24:48",
+  "train_ratio": 0.7
+ },
+ {
+  "symbol": "603992",
+  "type": "rsi",
+  "params": {
+   "period": 5,
+   "oversold": 20,
+   "overbought": 80
+  },
+  "train_ratio": 0.6,
+  "train_range": [
+   "2019-08-26",
+   "2023-12-25"
+  ],
+  "oos_range": [
+   "2023-12-26",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 22.1,
+   "annual_return_pct": 7.43,
+   "max_drawdown_pct": -41.32,
+   "sharpe": 0.38,
+   "n_trades": 9,
+   "n_buys": 10,
+   "win_rate_pct": 77.8,
+   "profit_factor": 1.68,
+   "buy_hold_pct": -4.35
+  },
+  "train_metrics": {
+   "total_return_pct": 99.68,
+   "annual_return_pct": 18.02,
+   "max_drawdown_pct": -33.92,
+   "sharpe": 0.8,
+   "n_trades": 15,
+   "n_buys": 15,
+   "win_rate_pct": 80.0,
+   "profit_factor": 3.51,
+   "buy_hold_pct": -8.36
+  },
+  "score": 6.638,
+  "found_at": "2026-12-15 15:25:47"
+ },
+ {
+  "symbol": "002050",
+  "type": "rsi",
+  "params": {
+   "period": 7,
+   "oversold": 30,
+   "overbought": 80
+  },
+  "train_ratio": 0.75,
+  "train_range": [
+   "2009-11-19",
+   "2022-09-28"
+  ],
+  "oos_range": [
+   "2022-09-29",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 38.93,
+   "annual_return_pct": 8.62,
+   "max_drawdown_pct": -37.58,
+   "sharpe": 0.41,
+   "n_trades": 8,
+   "n_buys": 9,
+   "win_rate_pct": 75.0,
+   "profit_factor": 5.6,
+   "buy_hold_pct": 20.77
+  },
+  "train_metrics": {
+   "total_return_pct": 395.73,
+   "annual_return_pct": 14.38,
+   "max_drawdown_pct": -71.17,
+   "sharpe": 0.56,
+   "n_trades": 25,
+   "n_buys": 26,
+   "win_rate_pct": 76.0,
+   "profit_factor": 2.37,
+   "buy_hold_pct": 12.78
+  },
+  "score": 6.527,
+  "found_at": "2026-12-16 18:13:06"
+ },
+ {
+  "symbol": "000333",
+  "type": "rsi",
+  "params": {
+   "period": 7,
+   "oversold": 40,
+   "overbought": 80
+  },
+  "train_ratio": 0.6,
+  "train_range": [
+   "2013-09-18",
+   "2021-09-09"
+  ],
+  "oos_range": [
+   "2021-09-10",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 45.23,
+   "annual_return_pct": 7.77,
+   "max_drawdown_pct": -41.93,
+   "sharpe": 0.46,
+   "n_trades": 14,
+   "n_buys": 14,
+   "win_rate_pct": 78.6,
+   "profit_factor": 2.74,
+   "buy_hold_pct": 31.66
+  },
+  "train_metrics": {
+   "total_return_pct": 249.45,
+   "annual_return_pct": 18.24,
+   "max_drawdown_pct": -40.54,
+   "sharpe": 0.7,
+   "n_trades": 15,
+   "n_buys": 16,
+   "win_rate_pct": 80.0,
+   "profit_factor": 5.66,
+   "buy_hold_pct": 77.83
+  },
+  "score": 6.494,
+  "found_at": "2026-12-15 15:03:29"
+ },
+ {
+  "symbol": "002558",
+  "type": "ma_cross",
+  "params": {
+   "fast": 20,
+   "slow": 60
+  },
+  "train_ratio": 0.75,
+  "train_range": [
+   "2011-03-02",
+   "2023-04-27"
+  ],
+  "oos_range": [
+   "2023-04-28",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 81.39,
+   "annual_return_pct": 18.99,
+   "max_drawdown_pct": -37.47,
+   "sharpe": 0.68,
+   "n_trades": 7,
+   "n_buys": 7,
+   "win_rate_pct": 28.6,
+   "profit_factor": 2.52,
+   "buy_hold_pct": 22.13
+  },
+  "train_metrics": {
+   "total_return_pct": 131.82,
+   "annual_return_pct": 8.54,
+   "max_drawdown_pct": -77.55,
+   "sharpe": 0.45,
+   "n_trades": 21,
+   "n_buys": 22,
+   "win_rate_pct": 28.6,
+   "profit_factor": 1.12,
+   "buy_hold_pct": -62.57
+  },
+  "score": 6.45,
+  "found_at": "2026-12-16 18:18:47"
+ },
+ {
+  "symbol": "300613",
+  "type": "rsi",
+  "params": {
+   "period": 7,
+   "oversold": 30,
+   "overbought": 70
+  },
+  "train_ratio": 0.6,
+  "train_range": [
+   "2017-02-20",
+   "2022-12-12"
+  ],
+  "oos_range": [
+   "2022-12-13",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 58.0,
+   "annual_return_pct": 12.99,
+   "max_drawdown_pct": -51.35,
+   "sharpe": 0.51,
+   "n_trades": 13,
+   "n_buys": 13,
+   "win_rate_pct": 61.5,
+   "profit_factor": 2.17,
+   "buy_hold_pct": 15.05
+  },
+  "train_metrics": {
+   "total_return_pct": 288.44,
+   "annual_return_pct": 27.31,
+   "max_drawdown_pct": -43.86,
+   "sharpe": 0.85,
+   "n_trades": 24,
+   "n_buys": 24,
+   "win_rate_pct": 70.8,
+   "profit_factor": 3.26,
+   "buy_hold_pct": -15.61
+  },
+  "score": 6.435,
+  "found_at": "2026-12-15 15:15:23"
+ },
+ {
+  "symbol": "002026",
+  "type": "rsi",
+  "params": {
+   "period": 7,
+   "oversold": 20,
+   "overbought": 70
+  },
+  "train_ratio": 0.75,
+  "train_range": [
+   "2009-11-18",
+   "2022-09-28"
+  ],
+  "oos_range": [
+   "2022-09-29",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 20.31,
+   "annual_return_pct": 4.76,
+   "max_drawdown_pct": -33.68,
+   "sharpe": 0.32,
+   "n_trades": 7,
+   "n_buys": 7,
+   "win_rate_pct": 71.4,
+   "profit_factor": 1.55,
+   "buy_hold_pct": -4.98
+  },
+  "train_metrics": {
+   "total_return_pct": 158.2,
+   "annual_return_pct": 8.29,
+   "max_drawdown_pct": -43.88,
+   "sharpe": 0.47,
+   "n_trades": 26,
+   "n_buys": 26,
+   "win_rate_pct": 73.1,
+   "profit_factor": 1.65,
+   "buy_hold_pct": 13.28
+  },
+  "score": 6.434,
+  "found_at": "2026-12-16 18:12:05"
+ },
+ {
+  "symbol": "001389",
+  "type": "rsi",
+  "params": {
+   "period": 5,
+   "oversold": 35,
+   "overbought": 80
+  },
+  "train_ratio": 0.6,
+  "train_range": [
+   "2024-04-02",
+   "2025-10-31"
+  ],
+  "oos_range": [
+   "2025-11-03",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 5.25,
+   "annual_return_pct": 5.17,
+   "max_drawdown_pct": -43.85,
+   "sharpe": 0.35,
+   "n_trades": 5,
+   "n_buys": 6,
+   "win_rate_pct": 100.0,
+   "profit_factor": 999.0,
+   "buy_hold_pct": 4.66
+  },
+  "train_metrics": {
+   "total_return_pct": 63.1,
+   "annual_return_pct": 37.97,
+   "max_drawdown_pct": -36.78,
+   "sharpe": 1.01,
+   "n_trades": 6,
+   "n_buys": 7,
+   "win_rate_pct": 66.7,
+   "profit_factor": 3.65,
+   "buy_hold_pct": 48.52
+  },
+  "score": 6.39,
+  "found_at": "2026-12-15 15:05:39"
+ },
+ {
+  "symbol": "300607",
+  "type": "rsi",
+  "params": {
+   "period": 7,
+   "oversold": 30,
+   "overbought": 70
+  },
+  "train_ratio": 0.6,
+  "train_range": [
+   "2017-02-09",
+   "2022-12-22"
+  ],
+  "oos_range": [
+   "2022-12-23",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 81.65,
+   "annual_return_pct": 17.23,
+   "max_drawdown_pct": -38.88,
+   "sharpe": 0.61,
+   "n_trades": 15,
+   "n_buys": 15,
+   "win_rate_pct": 60.0,
+   "profit_factor": 2.65,
+   "buy_hold_pct": 67.29
+  },
+  "train_metrics": {
+   "total_return_pct": 71.54,
+   "annual_return_pct": 10.06,
+   "max_drawdown_pct": -47.39,
+   "sharpe": 0.47,
+   "n_trades": 21,
+   "n_buys": 21,
+   "win_rate_pct": 61.9,
+   "profit_factor": 1.45,
+   "buy_hold_pct": -43.21
+  },
+  "score": 6.361,
+  "found_at": "2026-12-15 15:15:14"
+ },
+ {
+  "symbol": "002265",
+  "type": "macd",
+  "params": {
+   "fast": 16,
+   "slow": 32,
+   "signal": 20
+  },
+  "train_ratio": 0.75,
+  "train_range": [
+   "2009-11-26",
+   "2022-09-28"
+  ],
+  "oos_range": [
+   "2022-09-29",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 86.52,
+   "annual_return_pct": 16.97,
+   "max_drawdown_pct": -44.64,
+   "sharpe": 0.59,
+   "n_trades": 26,
+   "n_buys": 26,
+   "win_rate_pct": 34.6,
+   "profit_factor": 1.5,
+   "buy_hold_pct": 23.23
+  },
+  "train_metrics": {
+   "total_return_pct": 765.11,
+   "annual_return_pct": 19.85,
+   "max_drawdown_pct": -49.33,
+   "sharpe": 0.66,
+   "n_trades": 72,
+   "n_buys": 73,
+   "win_rate_pct": 44.4,
+   "profit_factor": 1.85,
+   "buy_hold_pct": 45.28
+  },
+  "score": 6.331,
+  "found_at": "2026-12-16 18:15:30"
+ },
+ {
+  "symbol": "000989",
+  "type": "rsi",
+  "params": {
+   "period": 7,
+   "oversold": 20,
+   "overbought": 70
+  },
+  "train_range": [
+   "2009-12-08",
+   "2021-12-01"
+  ],
+  "oos_range": [
+   "2021-12-02",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 6.14,
+   "annual_return_pct": 1.26,
+   "max_drawdown_pct": -42.88,
+   "sharpe": 0.16,
+   "n_trades": 9,
+   "n_buys": 9,
+   "win_rate_pct": 88.9,
+   "profit_factor": 1.17,
+   "buy_hold_pct": -14.14
+  },
+  "train_metrics": {
+   "total_return_pct": 156.06,
+   "annual_return_pct": 8.82,
+   "max_drawdown_pct": -38.55,
+   "sharpe": 0.51,
+   "n_trades": 23,
+   "n_buys": 23,
+   "win_rate_pct": 78.3,
+   "profit_factor": 2.41,
+   "buy_hold_pct": -33.24
+  },
+  "score": 6.312,
+  "found_at": "2026-12-14 17:03:23",
+  "train_ratio": 0.7
+ },
+ {
+  "symbol": "00700",
+  "type": "ma_cross",
+  "params": {
+   "fast": 10,
+   "slow": 90
+  },
+  "train_range": [
+   "2004-06-16",
+   "2020-01-20"
+  ],
+  "oos_range": [
+   "2020-01-21",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 38.32,
+   "annual_return_pct": 5.08,
+   "max_drawdown_pct": -26.71,
+   "sharpe": 0.39,
+   "n_trades": 13,
+   "n_buys": 13,
+   "win_rate_pct": 38.5,
+   "profit_factor": 2.33,
+   "buy_hold_pct": -12.91
+  },
+  "train_metrics": {
+   "total_return_pct": 13482.81,
+   "annual_return_pct": 37.95,
+   "max_drawdown_pct": -39.78,
+   "sharpe": 1.19,
+   "n_trades": 22,
+   "n_buys": 23,
+   "win_rate_pct": 59.1,
+   "profit_factor": 6.18,
+   "buy_hold_pct": 8951.43
+  },
+  "score": 6.145,
+  "found_at": "2026-12-14 17:11:57",
+  "train_ratio": 0.7
+ },
+ {
+  "symbol": "300607",
+  "type": "rsi",
+  "params": {
+   "period": 7,
+   "oversold": 30,
+   "overbought": 70
+  },
+  "train_range": [
+   "2017-02-09",
+   "2023-12-13"
+  ],
+  "oos_range": [
+   "2023-12-14",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 57.81,
+   "annual_return_pct": 17.58,
+   "max_drawdown_pct": -38.94,
+   "sharpe": 0.6,
+   "n_trades": 11,
+   "n_buys": 11,
+   "win_rate_pct": 54.5,
+   "profit_factor": 2.53,
+   "buy_hold_pct": 44.48
+  },
+  "train_metrics": {
+   "total_return_pct": 110.76,
+   "annual_return_pct": 12.02,
+   "max_drawdown_pct": -47.39,
+   "sharpe": 0.53,
+   "n_trades": 26,
+   "n_buys": 26,
+   "win_rate_pct": 65.4,
+   "profit_factor": 1.61,
+   "buy_hold_pct": -34.52
+  },
+  "score": 6.1,
+  "found_at": "2026-12-14 17:15:00",
+  "train_ratio": 0.7
+ },
+ {
+  "symbol": "300797",
+  "type": "rsi",
+  "params": {
+   "period": 5,
+   "oversold": 20,
+   "overbought": 80
+  },
+  "train_ratio": 0.75,
+  "train_range": [
+   "2019-11-01",
+   "2025-02-18"
+  ],
+  "oos_range": [
+   "2025-02-19",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 10.5,
+   "annual_return_pct": 6.06,
+   "max_drawdown_pct": -29.3,
+   "sharpe": 0.36,
+   "n_trades": 4,
+   "n_buys": 5,
+   "win_rate_pct": 75.0,
+   "profit_factor": 2.62,
+   "buy_hold_pct": -8.78
+  },
+  "train_metrics": {
+   "total_return_pct": 98.26,
+   "annual_return_pct": 14.39,
+   "max_drawdown_pct": -33.66,
+   "sharpe": 0.62,
+   "n_trades": 13,
+   "n_buys": 13,
+   "win_rate_pct": 76.9,
+   "profit_factor": 7.31,
+   "buy_hold_pct": 114.63
+  },
+  "score": 6.08,
+  "found_at": "2026-12-16 18:26:16"
+ },
+ {
+  "symbol": "300394",
+  "type": "macd",
+  "params": {
+   "fast": 12,
+   "slow": 26,
+   "signal": 9
+  },
+  "train_range": [
+   "2015-02-17",
+   "2023-05-15"
+  ],
+  "oos_range": [
+   "2023-05-16",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 135.6,
+   "annual_return_pct": 28.77,
+   "max_drawdown_pct": -53.8,
+   "sharpe": 0.72,
+   "n_trades": 30,
+   "n_buys": 31,
+   "win_rate_pct": 36.7,
+   "profit_factor": 1.42,
+   "buy_hold_pct": 93.6
+  },
+  "train_metrics": {
+   "total_return_pct": 437.62,
+   "annual_return_pct": 23.74,
+   "max_drawdown_pct": -52.36,
+   "sharpe": 0.73,
+   "n_trades": 72,
+   "n_buys": 72,
+   "win_rate_pct": 40.3,
+   "profit_factor": 1.59,
+   "buy_hold_pct": 105.61
+  },
+  "score": 6.073,
+  "found_at": "2026-12-13 22:57:32",
+  "train_ratio": 0.7
+ },
+ {
+  "symbol": "688090",
+  "type": "ma_cross",
+  "params": {
+   "fast": 2,
+   "slow": 45
+  },
+  "train_range": [
+   "2020-02-17",
+   "2024-11-08"
+  ],
+  "oos_range": [
+   "2024-11-11",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 26.19,
+   "annual_return_pct": 12.63,
+   "max_drawdown_pct": -48.15,
+   "sharpe": 0.49,
+   "n_trades": 11,
+   "n_buys": 11,
+   "win_rate_pct": 36.4,
+   "profit_factor": 1.54,
+   "buy_hold_pct": -39.75
+  },
+  "train_metrics": {
+   "total_return_pct": 115.4,
+   "annual_return_pct": 18.33,
+   "max_drawdown_pct": -40.94,
+   "sharpe": 0.62,
+   "n_trades": 24,
+   "n_buys": 25,
+   "win_rate_pct": 25.0,
+   "profit_factor": 0.79,
+   "buy_hold_pct": -17.71
+  },
+  "score": 6.065,
+  "found_at": "2026-12-14 17:28:26",
+  "train_ratio": 0.7
+ },
+ {
+  "symbol": "301510",
+  "type": "macd",
+  "params": {
+   "fast": 16,
+   "slow": 32,
+   "signal": 3
+  },
+  "train_ratio": 0.6,
+  "train_range": [
+   "2023-08-15",
+   "2025-07-30"
+  ],
+  "oos_range": [
+   "2025-07-31",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 12.18,
+   "annual_return_pct": 9.57,
+   "max_drawdown_pct": -22.22,
+   "sharpe": 0.42,
+   "n_trades": 16,
+   "n_buys": 16,
+   "win_rate_pct": 37.5,
+   "profit_factor": 1.31,
+   "buy_hold_pct": -25.17
+  },
+  "train_metrics": {
+   "total_return_pct": 75.15,
+   "annual_return_pct": 34.71,
+   "max_drawdown_pct": -37.26,
+   "sharpe": 0.85,
+   "n_trades": 20,
+   "n_buys": 21,
+   "win_rate_pct": 30.0,
+   "profit_factor": 2.08,
+   "buy_hold_pct": -59.47
+  },
+  "score": 6.058,
+  "found_at": "2026-12-15 15:16:38"
+ },
+ {
+  "symbol": "002265",
+  "type": "rsi",
+  "params": {
+   "period": 10,
+   "oversold": 20,
+   "overbought": 80
+  },
+  "train_ratio": 0.6,
+  "train_range": [
+   "2009-11-26",
+   "2020-03-26"
+  ],
+  "oos_range": [
+   "2020-03-27",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 111.79,
+   "annual_return_pct": 12.53,
+   "max_drawdown_pct": -34.35,
+   "sharpe": 0.58,
+   "n_trades": 4,
+   "n_buys": 5,
+   "win_rate_pct": 75.0,
+   "profit_factor": 588.28,
+   "buy_hold_pct": 109.47
+  },
+  "train_metrics": {
+   "total_return_pct": 379.14,
+   "annual_return_pct": 17.86,
+   "max_drawdown_pct": -51.91,
+   "sharpe": 0.71,
+   "n_trades": 6,
+   "n_buys": 7,
+   "win_rate_pct": 66.7,
+   "profit_factor": 14.37,
+   "buy_hold_pct": -15.27
+  },
+  "score": 6.057,
+  "found_at": "2026-12-15 15:08:16"
+ },
+ {
+  "symbol": "688090",
+  "type": "ma_cross",
+  "params": {
+   "fast": 5,
+   "slow": 30
+  },
+  "train_ratio": 0.75,
+  "train_range": [
+   "2020-02-17",
+   "2025-03-13"
+  ],
+  "oos_range": [
+   "2025-03-14",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 34.79,
+   "annual_return_pct": 20.09,
+   "max_drawdown_pct": -40.5,
+   "sharpe": 0.61,
+   "n_trades": 8,
+   "n_buys": 8,
+   "win_rate_pct": 25.0,
+   "profit_factor": 2.0,
+   "buy_hold_pct": -15.93
+  },
+  "train_metrics": {
+   "total_return_pct": 102.63,
+   "annual_return_pct": 15.55,
+   "max_drawdown_pct": -51.68,
+   "sharpe": 0.56,
+   "n_trades": 25,
+   "n_buys": 26,
+   "win_rate_pct": 36.0,
+   "profit_factor": 1.66,
+   "buy_hold_pct": -43.63
+  },
+  "score": 5.873,
+  "found_at": "2026-12-16 18:40:13"
+ },
+ {
+  "symbol": "002156",
+  "type": "ma_cross",
+  "params": {
+   "fast": 8,
+   "slow": 20
+  },
+  "train_range": [
+   "2009-12-17",
+   "2021-12-03"
+  ],
+  "oos_range": [
+   "2021-12-06",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 120.97,
+   "annual_return_pct": 18.08,
+   "max_drawdown_pct": -51.94,
+   "sharpe": 0.61,
+   "n_trades": 28,
+   "n_buys": 29,
+   "win_rate_pct": 46.4,
+   "profit_factor": 1.69,
+   "buy_hold_pct": 89.18
+  },
+  "train_metrics": {
+   "total_return_pct": 810.02,
+   "annual_return_pct": 21.96,
+   "max_drawdown_pct": -39.8,
+   "sharpe": 0.73,
+   "n_trades": 69,
+   "n_buys": 70,
+   "win_rate_pct": 47.8,
+   "profit_factor": 2.04,
+   "buy_hold_pct": 97.57
+  },
+  "score": 5.834,
+  "found_at": "2026-12-14 17:05:37",
+  "train_ratio": 0.7
+ },
+ {
+  "symbol": "300505",
+  "type": "macd",
+  "params": {
+   "fast": 8,
+   "slow": 21,
+   "signal": 9
+  },
+  "train_range": [
+   "2016-03-15",
+   "2023-08-31"
+  ],
+  "oos_range": [
+   "2023-09-01",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 23.78,
+   "annual_return_pct": 7.15,
+   "max_drawdown_pct": -33.62,
+   "sharpe": 0.37,
+   "n_trades": 37,
+   "n_buys": 37,
+   "win_rate_pct": 43.2,
+   "profit_factor": 1.18,
+   "buy_hold_pct": -11.9
+  },
+  "train_metrics": {
+   "total_return_pct": 821.5,
+   "annual_return_pct": 36.14,
+   "max_drawdown_pct": -47.93,
+   "sharpe": 0.92,
+   "n_trades": 68,
+   "n_buys": 68,
+   "win_rate_pct": 44.1,
+   "profit_factor": 1.54,
+   "buy_hold_pct": 28.13
+  },
+  "score": 5.716,
+  "found_at": "2026-12-14 17:14:19",
+  "train_ratio": 0.7
+ },
+ {
+  "symbol": "601965",
+  "type": "rsi",
+  "params": {
+   "period": 5,
+   "oversold": 35,
+   "overbought": 80
+  },
+  "train_ratio": 0.6,
+  "train_range": [
+   "2012-06-11",
+   "2021-02-04"
+  ],
+  "oos_range": [
+   "2021-02-05",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 33.99,
+   "annual_return_pct": 5.4,
+   "max_drawdown_pct": -49.13,
+   "sharpe": 0.32,
+   "n_trades": 21,
+   "n_buys": 21,
+   "win_rate_pct": 57.1,
+   "profit_factor": 1.42,
+   "buy_hold_pct": -0.72
+  },
+  "train_metrics": {
+   "total_return_pct": 381.74,
+   "annual_return_pct": 20.76,
+   "max_drawdown_pct": -45.69,
+   "sharpe": 0.73,
+   "n_trades": 41,
+   "n_buys": 42,
+   "win_rate_pct": 75.6,
+   "profit_factor": 2.55,
+   "buy_hold_pct": 97.14
+  },
+  "score": 5.595,
+  "found_at": "2026-12-15 15:23:36"
+ },
+ {
+  "symbol": "000989",
+  "type": "rsi",
+  "params": {
+   "period": 7,
+   "oversold": 20,
+   "overbought": 70
+  },
+  "train_ratio": 0.75,
+  "train_range": [
+   "2009-12-08",
+   "2022-09-26"
+  ],
+  "oos_range": [
+   "2022-09-27",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 0.02,
+   "annual_return_pct": 0.01,
+   "max_drawdown_pct": -42.96,
+   "sharpe": 0.09,
+   "n_trades": 7,
+   "n_buys": 7,
+   "win_rate_pct": 85.7,
+   "profit_factor": 1.0,
+   "buy_hold_pct": -1.76
+  },
+  "train_metrics": {
+   "total_return_pct": 161.98,
+   "annual_return_pct": 8.42,
+   "max_drawdown_pct": -38.55,
+   "sharpe": 0.5,
+   "n_trades": 24,
+   "n_buys": 25,
+   "win_rate_pct": 79.2,
+   "profit_factor": 2.59,
+   "buy_hold_pct": -41.95
+  },
+  "score": 5.554,
+  "found_at": "2026-12-16 18:11:20"
+ },
+ {
+  "symbol": "002920",
+  "type": "bollinger",
+  "params": {
+   "period": 20,
+   "std": 1.5
+  },
+  "train_ratio": 0.6,
+  "train_range": [
+   "2017-12-26",
+   "2023-04-26"
+  ],
+  "oos_range": [
+   "2023-04-27",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 9.14,
+   "annual_return_pct": 2.58,
+   "max_drawdown_pct": -35.99,
+   "sharpe": 0.24,
+   "n_trades": 13,
+   "n_buys": 14,
+   "win_rate_pct": 46.2,
+   "profit_factor": 1.17,
+   "buy_hold_pct": -25.06
+  },
+  "train_metrics": {
+   "total_return_pct": 364.47,
+   "annual_return_pct": 34.83,
+   "max_drawdown_pct": -32.03,
+   "sharpe": 0.98,
+   "n_trades": 17,
+   "n_buys": 17,
+   "win_rate_pct": 47.1,
+   "profit_factor": 2.85,
+   "buy_hold_pct": 314.86
+  },
+  "score": 5.368,
+  "found_at": "2026-12-15 15:11:54"
+ },
+ {
+  "symbol": "601965",
+  "type": "rsi",
+  "params": {
+   "period": 7,
+   "oversold": 40,
+   "overbought": 80
+  },
+  "train_range": [
+   "2012-06-11",
+   "2022-07-20"
+  ],
+  "oos_range": [
+   "2022-07-21",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 18.4,
+   "annual_return_pct": 4.13,
+   "max_drawdown_pct": -40.04,
+   "sharpe": 0.28,
+   "n_trades": 8,
+   "n_buys": 9,
+   "win_rate_pct": 50.0,
+   "profit_factor": 1.27,
+   "buy_hold_pct": -9.53
+  },
+  "train_metrics": {
+   "total_return_pct": 306.67,
+   "annual_return_pct": 15.52,
+   "max_drawdown_pct": -62.54,
+   "sharpe": 0.58,
+   "n_trades": 25,
+   "n_buys": 26,
+   "win_rate_pct": 64.0,
+   "profit_factor": 1.84,
+   "buy_hold_pct": 117.32
+  },
+  "score": 5.34,
+  "found_at": "2026-12-13 23:04:36",
+  "train_ratio": 0.7
+ },
+ {
+  "symbol": "300450",
+  "type": "macd",
+  "params": {
+   "fast": 10,
+   "slow": 30,
+   "signal": 5
+  },
+  "train_range": [
+   "2015-05-18",
+   "2023-08-07"
+  ],
+  "oos_range": [
+   "2023-08-08",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 27.8,
+   "annual_return_pct": 8.08,
+   "max_drawdown_pct": -41.69,
+   "sharpe": 0.39,
+   "n_trades": 40,
+   "n_buys": 40,
+   "win_rate_pct": 32.5,
+   "profit_factor": 1.17,
+   "buy_hold_pct": -17.58
+  },
+  "train_metrics": {
+   "total_return_pct": 802.87,
+   "annual_return_pct": 34.86,
+   "max_drawdown_pct": -59.48,
+   "sharpe": 0.93,
+   "n_trades": 78,
+   "n_buys": 78,
+   "win_rate_pct": 38.5,
+   "profit_factor": 1.23,
+   "buy_hold_pct": 18.64
+  },
+  "score": 5.32,
+  "found_at": "2026-12-13 22:57:39",
+  "train_ratio": 0.7
+ },
+ {
+  "symbol": "002838",
+  "type": "macd",
+  "params": {
+   "fast": 20,
+   "slow": 40,
+   "signal": 20
+  },
+  "train_ratio": 0.6,
+  "train_range": [
+   "2017-01-06",
+   "2022-12-05"
+  ],
+  "oos_range": [
+   "2022-12-06",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 23.4,
+   "annual_return_pct": 5.74,
+   "max_drawdown_pct": -47.02,
+   "sharpe": 0.33,
+   "n_trades": 15,
+   "n_buys": 16,
+   "win_rate_pct": 46.7,
+   "profit_factor": 1.61,
+   "buy_hold_pct": -11.06
+  },
+  "train_metrics": {
+   "total_return_pct": 655.51,
+   "annual_return_pct": 43.1,
+   "max_drawdown_pct": -70.38,
+   "sharpe": 1.12,
+   "n_trades": 22,
+   "n_buys": 23,
+   "win_rate_pct": 40.9,
+   "profit_factor": 2.12,
+   "buy_hold_pct": 10.91
+  },
+  "score": 5.27,
+  "found_at": "2026-12-15 15:11:38"
+ },
+ {
+  "symbol": "301175",
+  "type": "rsi",
+  "params": {
+   "period": 7,
+   "oversold": 30,
+   "overbought": 70
+  },
+  "train_range": [
+   "2022-07-08",
+   "2025-07-29"
+  ],
+  "oos_range": [
+   "2025-07-30",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 1.25,
+   "annual_return_pct": 0.99,
+   "max_drawdown_pct": -26.37,
+   "sharpe": 0.15,
+   "n_trades": 4,
+   "n_buys": 4,
+   "win_rate_pct": 75.0,
+   "profit_factor": 1.08,
+   "buy_hold_pct": -1.83
+  },
+  "train_metrics": {
+   "total_return_pct": 23.6,
+   "annual_return_pct": 7.46,
+   "max_drawdown_pct": -41.43,
+   "sharpe": 0.39,
+   "n_trades": 11,
+   "n_buys": 11,
+   "win_rate_pct": 54.5,
+   "profit_factor": 2.48,
+   "buy_hold_pct": -22.41
+  },
+  "score": 5.251,
+  "found_at": "2026-12-13 22:59:22",
+  "train_ratio": 0.7
+ },
+ {
+  "symbol": "688525",
+  "type": "macd",
+  "params": {
+   "fast": 10,
+   "slow": 30,
+   "signal": 12
+  },
+  "train_ratio": 0.75,
+  "train_range": [
+   "2022-12-30",
+   "2025-11-28"
+  ],
+  "oos_range": [
+   "2025-12-01",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 9.04,
+   "annual_return_pct": 9.69,
+   "max_drawdown_pct": -42.21,
+   "sharpe": 0.43,
+   "n_trades": 9,
+   "n_buys": 10,
+   "win_rate_pct": 55.6,
+   "profit_factor": 1.28,
+   "buy_hold_pct": 7.73
+  },
+  "train_metrics": {
+   "total_return_pct": 1565.46,
+   "annual_return_pct": 173.3,
+   "max_drawdown_pct": -38.75,
+   "sharpe": 1.95,
+   "n_trades": 21,
+   "n_buys": 21,
+   "win_rate_pct": 66.7,
+   "profit_factor": 7.64,
+   "buy_hold_pct": 609.5
+  },
+  "score": 5.237,
+  "found_at": "2026-12-16 18:41:40"
+ },
+ {
+  "symbol": "00700",
+  "type": "ma_cross",
+  "params": {
+   "fast": 20,
+   "slow": 90
+  },
+  "train_ratio": 0.75,
+  "train_range": [
+   "2004-06-16",
+   "2021-03-02"
+  ],
+  "oos_range": [
+   "2021-03-03",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 1.0,
+   "annual_return_pct": 0.18,
+   "max_drawdown_pct": -22.05,
+   "sharpe": 0.08,
+   "n_trades": 11,
+   "n_buys": 11,
+   "win_rate_pct": 27.3,
+   "profit_factor": 1.03,
+   "buy_hold_pct": -50.72
+  },
+  "train_metrics": {
+   "total_return_pct": 21263.29,
+   "annual_return_pct": 38.81,
+   "max_drawdown_pct": -39.74,
+   "sharpe": 1.2,
+   "n_trades": 21,
+   "n_buys": 22,
+   "win_rate_pct": 66.7,
+   "profit_factor": 6.49,
+   "buy_hold_pct": 15854.29
+  },
+  "score": 5.147,
+  "found_at": "2026-12-16 18:21:45"
+ },
+ {
+  "symbol": "000792",
+  "type": "bollinger",
+  "params": {
+   "period": 20,
+   "std": 1.5
+  },
+  "train_range": [
+   "2008-03-21",
+   "2021-12-03"
+  ],
+  "oos_range": [
+   "2021-12-06",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 21.84,
+   "annual_return_pct": 4.23,
+   "max_drawdown_pct": -36.32,
+   "sharpe": 0.29,
+   "n_trades": 14,
+   "n_buys": 14,
+   "win_rate_pct": 28.6,
+   "profit_factor": 1.29,
+   "buy_hold_pct": -25.26
+  },
+  "train_metrics": {
+   "total_return_pct": 24.6,
+   "annual_return_pct": 2.0,
+   "max_drawdown_pct": -78.68,
+   "sharpe": 0.22,
+   "n_trades": 46,
+   "n_buys": 46,
+   "win_rate_pct": 34.8,
+   "profit_factor": 1.13,
+   "buy_hold_pct": -66.64
+  },
+  "score": 5.109,
+  "found_at": "2026-12-13 22:51:07",
+  "train_ratio": 0.7
+ },
+ {
+  "symbol": "001389",
+  "type": "ma_cross",
+  "params": {
+   "fast": 12,
+   "slow": 30
+  },
+  "train_range": [
+   "2024-04-02",
+   "2026-02-02"
+  ],
+  "oos_range": [
+   "2026-02-03",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 3.42,
+   "annual_return_pct": 4.51,
+   "max_drawdown_pct": -36.13,
+   "sharpe": 0.33,
+   "n_trades": 5,
+   "n_buys": 5,
+   "win_rate_pct": 40.0,
+   "profit_factor": 1.09,
+   "buy_hold_pct": -28.46
+  },
+  "train_metrics": {
+   "total_return_pct": 121.02,
+   "annual_return_pct": 56.38,
+   "max_drawdown_pct": -16.97,
+   "sharpe": 1.35,
+   "n_trades": 4,
+   "n_buys": 5,
+   "win_rate_pct": 75.0,
+   "profit_factor": 9.45,
+   "buy_hold_pct": 110.56
+  },
+  "score": 4.976,
+  "found_at": "2026-12-14 17:03:39",
+  "train_ratio": 0.7
+ },
+ {
+  "symbol": "002748",
+  "type": "rsi",
+  "params": {
+   "period": 14,
+   "oversold": 30,
+   "overbought": 70
+  },
+  "train_range": [
+   "2015-03-19",
+   "2023-05-22"
+  ],
+  "oos_range": [
+   "2023-05-23",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 12.87,
+   "annual_return_pct": 3.67,
+   "max_drawdown_pct": -47.06,
+   "sharpe": 0.28,
+   "n_trades": 4,
+   "n_buys": 4,
+   "win_rate_pct": 75.0,
+   "profit_factor": 1.5,
+   "buy_hold_pct": 11.73
+  },
+  "train_metrics": {
+   "total_return_pct": 64.02,
+   "annual_return_pct": 6.52,
+   "max_drawdown_pct": -65.98,
+   "sharpe": 0.38,
+   "n_trades": 9,
+   "n_buys": 10,
+   "win_rate_pct": 66.7,
+   "profit_factor": 1.4,
+   "buy_hold_pct": -43.61
+  },
+  "score": 4.827,
+  "found_at": "2026-12-14 17:10:36",
+  "train_ratio": 0.7
+ },
+ {
+  "symbol": "00700",
+  "type": "ma_cross",
+  "params": {
+   "fast": 2,
+   "slow": 120
+  },
+  "train_ratio": 0.6,
+  "train_range": [
+   "2004-06-16",
+   "2017-10-26"
+  ],
+  "oos_range": [
+   "2017-10-27",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 34.68,
+   "annual_return_pct": 3.47,
+   "max_drawdown_pct": -30.62,
+   "sharpe": 0.28,
+   "n_trades": 25,
+   "n_buys": 25,
+   "win_rate_pct": 24.0,
+   "profit_factor": 1.58,
+   "buy_hold_pct": -1.15
+  },
+  "train_metrics": {
+   "total_return_pct": 11892.59,
+   "annual_return_pct": 44.16,
+   "max_drawdown_pct": -42.96,
+   "sharpe": 1.27,
+   "n_trades": 24,
+   "n_buys": 25,
+   "win_rate_pct": 45.8,
+   "profit_factor": 5.56,
+   "buy_hold_pct": 7831.43
+  },
+  "score": 4.798,
+  "found_at": "2026-12-15 15:12:38"
+ },
+ {
+  "symbol": "000792",
+  "type": "ma_cross",
+  "params": {
+   "fast": 25,
+   "slow": 200
+  },
+  "train_range": [
+   "2008-03-21",
+   "2021-12-03"
+  ],
+  "oos_range": [
+   "2021-12-06",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 24.65,
+   "annual_return_pct": 4.73,
+   "max_drawdown_pct": -29.64,
+   "sharpe": 0.32,
+   "n_trades": 4,
+   "n_buys": 4,
+   "win_rate_pct": 25.0,
+   "profit_factor": 2.04,
+   "buy_hold_pct": -25.26
+  },
+  "train_metrics": {
+   "total_return_pct": 102.72,
+   "annual_return_pct": 6.56,
+   "max_drawdown_pct": -68.91,
+   "sharpe": 0.26,
+   "n_trades": 8,
+   "n_buys": 9,
+   "win_rate_pct": 25.0,
+   "profit_factor": 0.33,
+   "buy_hold_pct": -66.64
+  },
+  "score": 4.728,
+  "found_at": "2026-12-14 17:02:33",
+  "train_ratio": 0.7
+ },
+ {
+  "symbol": "000792",
+  "type": "ma_cross",
+  "params": {
+   "fast": 25,
+   "slow": 200
+  },
+  "train_ratio": 0.75,
+  "train_range": [
+   "2008-03-21",
+   "2022-09-28"
+  ],
+  "oos_range": [
+   "2022-09-29",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 24.65,
+   "annual_return_pct": 5.7,
+   "max_drawdown_pct": -29.64,
+   "sharpe": 0.35,
+   "n_trades": 4,
+   "n_buys": 4,
+   "win_rate_pct": 25.0,
+   "profit_factor": 2.04,
+   "buy_hold_pct": -12.08
+  },
+  "train_metrics": {
+   "total_return_pct": 80.29,
+   "annual_return_pct": 5.07,
+   "max_drawdown_pct": -68.91,
+   "sharpe": 0.24,
+   "n_trades": 10,
+   "n_buys": 10,
+   "win_rate_pct": 30.0,
+   "profit_factor": 1.95,
+   "buy_hold_pct": -72.47
+  },
+  "score": 4.478,
+  "found_at": "2026-12-16 18:10:09"
+ },
+ {
+  "symbol": "300450",
+  "type": "macd",
+  "params": {
+   "fast": 5,
+   "slow": 13,
+   "signal": 20
+  },
+  "train_range": [
+   "2015-05-18",
+   "2023-08-07"
+  ],
+  "oos_range": [
+   "2023-08-08",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 13.41,
+   "annual_return_pct": 4.06,
+   "max_drawdown_pct": -47.86,
+   "sharpe": 0.29,
+   "n_trades": 41,
+   "n_buys": 41,
+   "win_rate_pct": 29.3,
+   "profit_factor": 1.07,
+   "buy_hold_pct": -17.58
+  },
+  "train_metrics": {
+   "total_return_pct": 886.22,
+   "annual_return_pct": 36.49,
+   "max_drawdown_pct": -56.26,
+   "sharpe": 0.96,
+   "n_trades": 80,
+   "n_buys": 80,
+   "win_rate_pct": 38.8,
+   "profit_factor": 1.23,
+   "buy_hold_pct": 18.64
+  },
+  "score": 4.346,
+  "found_at": "2026-12-14 17:13:23",
+  "train_ratio": 0.7
+ },
+ {
+  "symbol": "600499",
+  "type": "bollinger",
+  "params": {
+   "period": 20,
+   "std": 2.5
+  },
+  "train_range": [
+   "2009-06-12",
+   "2021-11-19"
+  ],
+  "oos_range": [
+   "2021-11-22",
+   "2026-11-20"
+  ],
+  "oos_metrics": {
+   "total_return_pct": 15.67,
+   "annual_return_pct": 3.1,
+   "max_drawdown_pct": -50.25,
+   "sharpe": 0.25,
+   "n_trades": 4,
+   "n_buys": 4,
+   "win_rate_pct": 25.0,
+   "profit_factor": 1.4,
+   "buy_hold_pct": -47.0
+  },
+  "train_metrics": {
+   "total_return_pct": 967.12,
+   "annual_return_pct": 23.72,
+   "max_drawdown_pct": -40.11,
+   "sharpe": 0.79,
+   "n_trades": 8,
+   "n_buys": 9,
+   "win_rate_pct": 75.0,
+   "profit_factor": 6.45,
+   "buy_hold_pct": 96.48
+  },
+  "score": 4.187,
+  "found_at": "2026-12-14 17:20:05",
+  "train_ratio": 0.7
+ }
+]

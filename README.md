@@ -2,11 +2,23 @@
 
   <h2><b>Kronos-WebUI 本地增强版</b></h2>
 
-  <img src="https://img.shields.io/badge/version-1.14.0-blue" alt="v1.14.0">
+  <img src="https://img.shields.io/badge/version-1.15.0-blue" alt="v1.15.0">
   <img src="https://img.shields.io/badge/platform-macOS%20CPU-lightgrey" alt="platform">
   <img src="https://img.shields.io/badge/stocks-A%E8%82%A1%20%2B%20%E6%B8%AF%E8%82%A1-red" alt="A+HK">
 
 </div>
+
+## 🚀 v1.15.0 版本说明（2026-12-17）
+
+**策略挖掘榜单 + 多分割点稳健性验证**
+
+1. 新增 `/strategy-mine` 榜单页与 `/api/strategy-mine/data`：把策略挖掘成果按稳健等级 AAA（三分割点全过）/AA/A 分层排行，可筛选排序。
+2. 新增 `quant/mine.py`：股票 × 策略类型 × 参数网格挖掘，样本内选参、样本外验证、稳健闸门；支持扩展网格与多种训练分割点。
+3. 新增 `webui/strategy_mine_data.py`：只读聚合产物文件，不触发回测。
+4. 四轮 campaign 累计 107 候选 / 72 唯一策略，最稳健为 002208 RSI(14,30,70)。
+5. 云端部署端口保持 8091（覆盖后需重跑 `_swap.ps1`，见 CONTEXT §5.4）。
+
+---
 
 ## 🚀 v1.14.0 版本说明（2026-12-04）
 

@@ -1349,6 +1349,20 @@ try:
         refresh = request.args.get('refresh', '0') in ('1', 'true', 'True')
         return jsonify(kronos_stock.get_etf_flow(refresh=refresh))
 
+    @app.route('/strategy-mine')
+    def strategy_mine_page():
+        """策略挖掘榜单：多分割点稳健性分层排行"""
+        return render_template('strategy_mine.html')
+
+    @app.route('/api/strategy-mine/data')
+    def api_strategy_mine_data():
+        """策略挖掘聚合数据（只读产物文件，不触发回测）"""
+        try:
+            import strategy_mine_data
+            return jsonify(strategy_mine_data.aggregate())
+        except Exception as e:
+            return jsonify({'error': str(e), 'rows': [], 'stats': {}})
+
     @app.route('/api/quote')
     def api_quote():
         code = (request.args.get('code') or '').strip()
