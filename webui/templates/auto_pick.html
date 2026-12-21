@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kronos-Lab · 多时段自动选股</title>
+{% include '_theme.html' %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--bg);color:var(--ink);font-size:14px;line-height:1.6;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 70px;}
+  h1{font-size:23px;margin:14px 0 4px;}
+  h1 .grad{background:linear-gradient(90deg,var(--accent),#3fb950);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .lead{color:var(--sub);font-size:13px;margin:0 0 16px;}
+  .notice{background:rgba(63,185,80,.08);border:1px solid rgba(63,185,80,.3);border-radius:10px;
+    padding:10px 14px;font-size:12.5px;color:var(--sub);margin-bottom:16px;line-height:1.75;}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;align-items:center;}
+  .btn{background:var(--accent);color:#0d1117;border:none;border-radius:8px;padding:9px 15px;font-size:13px;font-weight:600;cursor:pointer;}
+  .btn:hover{filter:brightness(1.08);}
+  .btn.ghost{background:transparent;color:var(--accent2);border:1px solid var(--accent2);}
+  .btn:disabled{opacity:.5;cursor:not-allowed;}
+  .btn.sm{padding:5px 11px;font-size:12px;}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:16px;}
+  .card h2{font-size:16px;margin:0 0 4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .card .sub{color:var(--sub);font-size:12px;margin-bottom:12px;}
+  .tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;}
+  .tab{padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--sub);
+    font-size:13px;cursor:pointer;font-weight:600;}
+  .tab.active{background:var(--accent);color:#0d1117;border-color:var(--accent);}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;}
+  table{border-collapse:collapse;width:100%;min-width:960px;}
+  thead th{background:#11161d;color:var(--sub);font-weight:600;font-size:12px;text-align:right;
+    padding:10px 11px;border-bottom:1px solid var(--line);white-space:nowrap;}
+  thead th.left{text-align:left;}
+  tbody td{padding:8px 11px;border-bottom:1px solid #1a2029;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;}
+  tbody td.left{text-align:left;}
+  tbody tr:hover{background:#1c2128;}
+  .rk{display:inline-flex;width:22px;height:22px;align-items:center;justify-content:center;border-radius:6px;
+    background:#21262d;color:var(--sub);font-size:12px;font-weight:600;}
+  .rk.top{background:rgba(227,160,8,.18);color:#e3a008;}
+  .up{color:var(--up);} .down{color:var(--down);} .flat{color:var(--sub);}
+  a.ks-link{color:inherit;text-decoration:none;cursor:pointer;}
+  a.ks-link:hover{color:var(--accent2);text-decoration:underline;}
+  .pred{font-weight:700;color:#e3a008;}
+  .reason{color:var(--sub);font-size:11px;max-width:220px;white-space:normal;line-height:1.5;}
+  .tag{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:1px 7px;font-size:10.5px;margin:1px 2px 1px 0;color:var(--sub);}
+  .badge{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:600;}
+  .badge.ok{background:rgba(63,185,80,.15);color:#3fb950;}
+  .badge.wait{background:rgba(227,160,8,.15);color:#e3a008;}
+  .summary{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;}
+  .summary .i{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;}
+  .summary .i .k{color:var(--sub);font-size:11.5px;}
+  .summary .i .v{font-size:21px;font-weight:700;margin-top:4px;}
+  .summary .i .v.good{color:#3fb950;}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .chartbox{position:relative;height:260px;}
+  .wtable{width:100%;min-width:0;font-size:12.5px;}
+  .wtable td,.wtable th{padding:6px 8px;text-align:left;white-space:nowrap;}
+  .wbar{display:inline-block;height:8px;border-radius:4px;background:var(--accent);vertical-align:middle;margin-right:6px;}
+  .empty{padding:30px;text-align:center;color:var(--sub);}
+  .loading{padding:36px;text-align:center;color:var(--sub);}
+  .foot{color:var(--sub);font-size:12px;line-height:1.8;margin-top:14px;}
+  #toast{position:fixed;bottom:26px;right:26px;background:#21262d;border:1px solid var(--accent);color:var(--ink);
+    padding:12px 18px;border-radius:10px;font-size:13px;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:99;}
+  #toast.show{opacity:1;transform:none;}
+  @media(max-width:900px){h1{font-size:19px;}.grid2{grid-template-columns:1fr;}.summary{grid-template-columns:repeat(2,1fr);}}
+</style>
+</head>
+<body>
+{% include '_navbar.html' %}
+<div class="wrap">
+  <h1>🤖 多时段自动选股 · <span class="grad">自进化成功率</span></h1>
+  <p class="lead">竞价档 9:27 · 早盘档 10:00 · 尾盘档 14:40，每档 30 支。收盘/次日开盘验证，按成功率反馈自动调整六因子权重。</p>
+
+  <div class="notice">
+    ✅ <b>成功判定</b>：竞价档/早盘档 = 盘中最高涨幅 &gt; 5% <b>或</b> 收盘涨幅 &gt; 2%；尾盘档 = 次日开盘涨幅 ≥ 2%。<br>
+    🧬 <b>自进化</b>：每次验证后，用"成功组 − 失败组"的因子分差异调整该时段权重（学习率 0.18，含均值回归正则），样本≥12 才进化，目标成功率逐日抬升。<br>
+    📄 <b>报告</b>：收盘后看竞价档+早盘档验证结果，开盘后看尾盘档验证结果。三档均可在下方切换查看。
+  </div>
+
+  <div class="toolbar">
+    <button class="btn ghost" onclick="catchup()">立即补做待办</button>
+    <button class="btn ghost" onclick="load()">刷新</button>
+    <span id="status" style="color:var(--sub);font-size:12px"></span>
+  </div>
+
+  <div id="result"><div class="card"><div class="loading">加载中…</div></div></div>
+
+  <div class="foot">
+    三档权重相互独立，各自进化。因子：竞价/开盘跳空(gap)、主力资金(flow)、量能(volume)、K线形态(tech)、板块效应(sector)、消息面(news)。
+    数据来自腾讯财经 / 东方财富公开接口。本页为量化策略实验，预测与成功率均为历史统计，<b>不构成投资建议</b>。
+  </div>
+</div>
+<div id="toast"></div>
+{% include '_stock_modal.html' %}
+<script>
+const $=id=>document.getElementById(id);
+let STATE=null, CUR='auction';
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function sg(v,d=2){return (v==null||isNaN(v))?'—':(v>0?'+':'')+Number(v).toFixed(d);}
+function cls(v){return v==null?'flat':(v>0?'up':(v<0?'down':'flat'));}
+function pct(v){return (v==null||isNaN(v))?'—':Number(v).toFixed(0)+'%';}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600);}
+
+function load(){
+  fetch('/api/auto-pick/state').then(r=>r.json()).then(d=>{
+    if(!d||!d.config){toast('加载失败');return;}
+    STATE=d; render();
+  }).catch(e=>toast('加载失败: '+e));
+}
+function catchup(){
+  $('status').textContent='正在补做待办（选股/验证约需 30 秒）…';
+  fetch('/api/auto-pick/catchup',{method:'POST'}).then(r=>r.json()).then(d=>{
+    $('status').textContent='';
+    const n=(d.results||[]).length;
+    toast(n?('已执行 '+n+' 项'):'当前无待办');
+    load();
+  }).catch(e=>{$('status').textContent='';toast('补做失败: '+e);});
+}
+
+function render(){
+  const cfg=STATE.config, slots=cfg.slots;
+  const tabHtml=Object.keys(slots).map(s=>'<button class="tab '+(s===CUR?'active':'')+'" onclick="switchSlot(\''+s+'\')">'
+    +slots[s].name+' · '+slots[s].time+'</button>').join('');
+  let h='<div class="card"><div class="tabs">'+tabHtml+'</div>'
+    +'<div class="sub">'+esc(slots[CUR].desc)+' · 成功规则：'+esc(cfg.rules[slots[CUR].verify])+' · 每档 '+cfg.n_picks+' 支</div>';
+
+  // 找该档最新有记录的日期
+  const days=STATE.days||[];
+  let rec=null, recDate='';
+  for(const row of days){ if(row[CUR]&&row[CUR].ok){rec=row[CUR];recDate=row.date;break;} }
+  if(!rec){
+    h+='<div class="empty">该档暂无记录。到点时自动生成，或点「立即补做待办」。</div></div>';
+    $('result').innerHTML=h; return;
+  }
+  const picks=rec.picks||[];
+  const rate=rec.success_rate;
+  const verdict=rec.verified
+    ? '<span class="badge ok">'+rec.success_count+'/'+picks.length+' · '+pct(rate)+'</span>'
+    : '<span class="badge wait">待验证</span>';
+  h+='<div class="summary">'
+    +kv('选股日期',recDate)
+    +kv('生成时间',(rec.generated_at||'').slice(11,19))
+    +kv('候选池',rec.candidates||'—')
+    +kv('深度分析',rec.analyzed||'—')
+    +'<div class="i"><div class="k">成功判定</div><div class="v" style="font-size:15px">'+verdict+'</div></div>'
+    +'</div></div>';
+
+  // 选股表
+  h+='<div class="card"><h2>🏆 '+esc(slots[CUR].name)+' · Top'+cfg.n_picks+' <span style="font-size:11px;color:var(--sub);font-weight:400">· 代码/名称可点击看走势</span></h2><div class="tablewrap"><table><thead><tr>'
+    +'<th class="left">#</th><th class="left">代码</th><th class="left">名称</th>'
+    +'<th>预测涨幅</th><th>竞价/开盘</th>'
+    +'<th>'+(slots[CUR].verify==='close'?'盘中最高':'次日开盘')+'</th>'
+    +'<th>'+(slots[CUR].verify==='close'?'收盘涨幅':'—')+'</th>'
+    +'<th>结果</th><th>成交额</th><th>主力净流入</th><th>行业</th><th class="left">入选理由</th>'
+    +'</tr></thead><tbody>';
+  picks.forEach(p=>{
+    const hi=slots[CUR].verify==='close'?p.high_pct:p.next_open_pct;
+    const cl=slots[CUR].verify==='close'?p.close_pct:null;
+    const badge=rec.verified?(p.success?'<span class="badge ok">成功</span>':'<span class="badge wait">未达</span>'):'—';
+    h+='<tr>'
+      +'<td class="left"><span class="rk '+((p.rank||0)<=3?'top':'')+'">'+(p.rank||'')+'</span></td>'
+      +'<td class="left">'+ksLink(p.code,p.name,p.code)+'</td>'
+      +'<td class="left name">'+ksLink(p.code,p.name,p.name)+'</td>'
+      +'<td class="pred">'+sg(p.pred_pct)+'%</td>'
+      +'<td class="'+cls(p.open_pct)+'">'+sg(p.open_pct)+'%</td>'
+      +'<td class="'+cls(hi)+'">'+(rec.verified?sg(hi)+'%':'—')+'</td>'
+      +'<td class="'+cls(cl)+'">'+(cl!=null?sg(cl)+'%':'—')+'</td>'
+      +'<td>'+badge+'</td>'
+      +'<td>'+yi(p.amount)+'</td>'
+      +'<td class="'+cls(p.main_net)+'">'+yi(p.main_net)+'</td>'
+      +'<td>'+esc(p.industry||'—')+'</td>'
+      +'<td class="left"><div class="reason">'+(p.reasons||[]).map(r=>'<span class="tag">'+esc(r)+'</span>').join('')+'</div></td>'
+      +'</tr>';
+  });
+  h+='</tbody></table></div></div>';
+
+  // 成功率趋势 + 权重
+  h+='<div class="grid2">';
+  h+='<div class="card"><h2>📈 成功率趋势 · '+esc(slots[CUR].name)+'</h2>'
+    +'<div class="chartbox"><canvas id="trendChart"></canvas></div></div>';
+  h+='<div class="card"><h2>🧬 当前因子权重 · '+esc(slots[CUR].name)+'</h2>'
+    +'<div class="sub">权重越高 = 该因子对成功贡献越大。每次验证后自动微调。</div>'
+    +weightTable((rec.weights||STATE.weights[CUR]))+'</div>';
+  h+='</div>';
+
+  // 进化历史
+  const evo=(STATE.evolution||[]).filter(e=>e.slot===CUR).slice(-10).reverse();
+  if(evo.length){
+    h+='<div class="card"><h2>🔬 权重进化记录 · '+esc(slots[CUR].name)+'</h2><div class="tablewrap"><table style="min-width:720px"><thead><tr>'
+      +'<th class="left">时间</th><th>样本</th><th>成功率</th><th class="left">gap</th><th class="left">flow</th><th class="left">volume</th><th class="left">tech</th><th class="left">sector</th><th class="left">news</th>'
+      +'</tr></thead><tbody>';
+    evo.forEach(e=>{
+      h+='<tr><td class="left">'+esc(e.time||e.date)+'</td><td>'+e.samples+'</td><td>'+pct(e.success_rate)+'</td>';
+      ['gap','flow','volume','tech','sector','news'].forEach(f=>{
+        const ov=(e.old||{})[f], nv=(e.new||{})[f];
+        const delta=(nv!=null&&ov!=null)?(nv-ov):0;
+        h+='<td class="left '+(delta>0?'up':(delta<0?'down':'flat'))+'">'+(nv!=null?nv.toFixed(2):'—')+(Math.abs(delta)>=0.01?'<span style="font-size:10px"> ('+(delta>0?'+':'')+delta.toFixed(2)+')</span>':'')+'</td>';
+      });
+      h+='</tr>';
+    });
+    h+='</tbody></table></div></div>';
+  }
+  $('result').innerHTML=h;
+  drawTrend();
+}
+
+function switchSlot(s){ CUR=s; render(); }
+function kv(k,v){return '<div class="i"><div class="k">'+esc(k)+'</div><div class="v">'+esc(v)+'</div></div>';}
+function yi(v){return v==null?'—':(Math.abs(v)>=1e8?(v/1e8).toFixed(2)+'亿':(Math.abs(v)>=1e4?(v/1e4).toFixed(0)+'万':v.toFixed(0)));}
+
+function weightTable(w){
+  if(!w) return '<div class="empty">暂无权重</div>';
+  const names={gap:'竞价跳空',flow:'主力资金',volume:'量能',tech:'K线形态',sector:'板块效应',news:'消息面'};
+  let h='<table class="wtable"><tbody>';
+  Object.keys(names).forEach(f=>{
+    const v=w[f]!=null?w[f]:1.0;
+    const wpx=Math.max(4,Math.round(v*55));
+    h+='<tr><td>'+names[f]+'</td><td style="width:60%"><span class="wbar" style="width:'+wpx+'px"></span></td>'
+      +'<td style="text-align:right;font-weight:600">'+v.toFixed(2)+'</td></tr>';
+  });
+  return h+'</tbody></table>';
+}
+
+let trendChart=null;
+function drawTrend(){
+  const cv=$('trendChart'); if(!cv) return;
+  const series=(STATE.trend||{})[CUR]||[];
+  if(trendChart){trendChart.destroy();trendChart=null;}
+  if(!series.length){
+    cv.parentElement.innerHTML='<div class="empty" style="height:100%;display:flex;align-items:center;justify-content:center">暂无验证数据，收盘/开盘后自动累计</div>';
+    return;
+  }
+  const labels=series.map(x=>x.date.slice(5));
+  const data=series.map(x=>x.rate);
+  const css=getComputedStyle(document.body);
+  const ink=css.getPropertyValue('--sub').trim()||'#8b949e';
+  const grid=css.getPropertyValue('--line').trim()||'#21262d';
+  trendChart=new Chart(cv,{type:'line',data:{labels,datasets:[{
+    label:'成功率',data,borderColor:'#3fb950',backgroundColor:'rgba(63,185,80,.15)',
+    fill:true,tension:.3,pointRadius:4,pointBackgroundColor:'#3fb950'
+  }]},options:{responsive:true,maintainAspectRatio:false,animation:false,
+    scales:{y:{beginAtZero:true,max:100,ticks:{color:ink,callback:v=>v+'%'},grid:{color:grid}},
+            x:{ticks:{color:ink},grid:{color:grid}}},
+    plugins:{legend:{display:false}}}});
+}
+load();
+</script>
+</body>
+</html>

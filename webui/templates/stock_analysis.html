@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kronos-Lab · 个股多维分析</title>
+{% include '_theme.html' %}
+<style>
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--bg);color:var(--ink);font-size:14px;line-height:1.6;}
+  .wrap{max-width:1280px;margin:0 auto;padding:20px 18px 70px;}
+  h1{font-size:23px;margin:14px 0 4px;}
+  h1 .grad{background:linear-gradient(90deg,var(--accent),#f0883e);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .lead{color:var(--sub);font-size:13px;margin:0 0 18px;}
+  /* 搜索 */
+  .searchbox{position:relative;max-width:560px;margin-bottom:8px;}
+  .searchbox input{width:100%;padding:12px 15px;border-radius:10px;border:1px solid var(--line);
+    background:var(--panel);color:var(--ink);font-size:15px;outline:none;}
+  .searchbox input:focus{border-color:var(--accent);}
+  .sugg{position:absolute;top:calc(100% + 4px);left:0;right:0;background:var(--panel);
+    border:1px solid var(--line);border-radius:10px;z-index:50;max-height:320px;overflow:auto;display:none;
+    box-shadow:0 12px 40px rgba(0,0,0,.4);}
+  .sugg .it{padding:9px 14px;cursor:pointer;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center;}
+  .sugg .it:hover,.sugg .it.on{background:var(--accent-2);color:#fff;}
+  .sugg .it .c{font-family:ui-monospace,monospace;opacity:.8;font-size:12.5px;}
+  .sugg .it .m{margin-left:auto;font-size:11px;opacity:.6;}
+  .quick{margin:8px 0 20px;color:var(--sub);font-size:12px;}
+  .quick a{color:var(--accent2);cursor:pointer;margin-right:12px;text-decoration:none;}
+  .quick a:hover{text-decoration:underline;}
+  /* 卡片 */
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:16px;}
+  .card h2{font-size:16px;margin:0 0 4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .card h2 .tag{font-size:11px;font-weight:400;color:var(--sub);border:1px solid var(--line);border-radius:999px;padding:1px 9px;}
+  .card .sub{color:var(--sub);font-size:12px;margin-bottom:14px;}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+  @media(max-width:900px){.grid2,.grid3{grid-template-columns:1fr;}}
+  /* 顶部总览 */
+  .hero{display:flex;gap:20px;align-items:center;flex-wrap:wrap;}
+  .score{width:118px;height:118px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    border:6px solid var(--line);flex:0 0 auto;}
+  .score .v{font-size:38px;font-weight:800;line-height:1;}
+  .score .l{font-size:11px;color:var(--sub);margin-top:4px;}
+  .score.up{border-color:var(--up);} .score.down{border-color:var(--down);} .score.flat{border-color:#e3a008;}
+  .hero-meta{flex:1;min-width:260px;}
+  .hero-meta .nm{font-size:22px;font-weight:700;}
+  .hero-meta .cd{color:var(--sub);font-family:ui-monospace,monospace;font-size:13px;}
+  .px{font-size:30px;font-weight:800;margin-top:6px;}
+  .up{color:var(--up);} .down{color:var(--down);} .flat{color:var(--sub);}
+  .verdict{margin-top:6px;font-size:13px;color:var(--sub);}
+  .verdict b{font-size:15px;}
+  /* KV 表 */
+  .kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px 18px;}
+  .kv .i{border-bottom:1px dashed var(--line);padding:5px 0;}
+  .kv .i .k{color:var(--sub);font-size:11.5px;}
+  .kv .i .v{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;}
+  /* 资金柱 */
+  .bars{display:flex;align-items:flex-end;gap:4px;height:110px;padding-top:10px;}
+  .bars .b{flex:1;border-radius:3px 3px 0 0;position:relative;min-height:2px;}
+  .bars .b.pos{background:var(--up);} .bars .b.neg{background:var(--down);}
+  .barwrap{overflow-x:auto;}
+  .barlabels{display:flex;gap:4px;margin-top:4px;}
+  .barlabels span{flex:1;text-align:center;font-size:9px;color:var(--sub);white-space:nowrap;overflow:hidden;}
+  /* 研报 */
+  .rpt{border-bottom:1px solid var(--line);padding:11px 0;}
+  .rpt:last-child{border-bottom:none;}
+  .rpt a.title{color:var(--accent2);font-size:13.5px;font-weight:600;text-decoration:none;}
+  .rpt a.title:hover{text-decoration:underline;}
+  .rpt .meta{color:var(--sub);font-size:11.5px;margin-top:3px;display:flex;gap:10px;flex-wrap:wrap;}
+  .rating{color:#3fb950;font-weight:600;}
+  .disclaimer{color:var(--sub);font-size:11px;margin-top:12px;line-height:1.7;border-top:1px dashed var(--line);padding-top:10px;}
+  /* 提示 */
+  .empty{padding:22px;text-align:center;color:var(--sub);}
+  .loading{padding:40px;text-align:center;color:var(--sub);}
+  .spin{display:inline-block;width:18px;height:18px;border:2px solid var(--line);border-top-color:var(--accent);
+    border-radius:50%;animation:sp 1s linear infinite;vertical-align:middle;margin-right:8px;}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .toast{position:fixed;bottom:24px;right:24px;background:var(--panel);border:1px solid var(--accent);
+    padding:11px 16px;border-radius:8px;z-index:99;opacity:0;transition:.25s;pointer-events:none;}
+</style>
+</head>
+<body>
+{% include '_navbar.html' %}
+<div class="wrap">
+  <h1>🔬 个股<span class="grad">多维分析</span></h1>
+  <p class="lead">输入代码或名称（支持拼音首字母），聚合实时行情 · 基本面 · 短期资金 · 板块形态 · 技术形态 · 权威研报，形成量化结论。</p>
+
+  <div class="searchbox">
+    <input id="q" placeholder="输入股票代码 / 名称 / 拼音，如 002594、比亚迪、byd" autocomplete="off">
+    <div class="sugg" id="sugg"></div>
+  </div>
+  <div class="quick">试试：<a onclick="analyze('002594')">比亚迪</a><a onclick="analyze('600519')">贵州茅台</a><a onclick="analyze('300750')">宁德时代</a><a onclick="analyze('000858')">五粮液</a></div>
+
+  <div id="result">
+    <div class="card"><div class="loading"><span class="spin"></span>请输入股票开始分析</div></div>
+  </div>
+</div>
+{% include '_stock_modal.html' %}
+<script>
+const $=id=>document.getElementById(id);
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function fmt(v,d=2){return (v==null||isNaN(v))?'—':Number(v).toFixed(d);}
+function sign(v,d=2){return (v==null||isNaN(v))?'—':(v>0?'+':'')+Number(v).toFixed(d);}
+function cls(v){return v==null?'flat':(v>0?'up':(v<0?'down':'flat'));}
+function yi(v){return (v==null||isNaN(v))?'—':fmt(v,2)+'亿';}
+
+let suggList=[], suggIdx=-1, timer=null;
+const qi=$('q');
+qi.addEventListener('input',function(){
+  clearTimeout(timer);
+  const q=qi.value.trim();
+  if(!q){$('sugg').style.display='none';return;}
+  timer=setTimeout(()=>fetch('/api/search-stock',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({q:q,limit:12})}).then(r=>r.json()).then(d=>{
+      if(d.error||!Array.isArray(d)){ $('sugg').style.display='none';return;}
+      suggList=d; suggIdx=-1; renderSugg();
+    }).catch(()=>$('sugg').style.display='none'),220);
+});
+qi.addEventListener('keydown',function(e){
+  const box=$('sugg');
+  if(e.key==='ArrowDown'){e.preventDefault();suggIdx=Math.min(suggIdx+1,suggList.length-1);renderSugg();}
+  else if(e.key==='ArrowUp'){e.preventDefault();suggIdx=Math.max(suggIdx-1,0);renderSugg();}
+  else if(e.key==='Enter'){
+    e.preventDefault();
+    if(suggIdx>=0&&suggList[suggIdx]){pick(suggList[suggIdx]);}
+    else {const q=qi.value.trim();if(/^\d{5,6}$/.test(q))analyze(q);else if(suggList.length)pick(suggList[0]);}
+  }else if(e.key==='Escape'){box.style.display='none';}
+});
+function renderSugg(){
+  const box=$('sugg');
+  if(!suggList.length){box.style.display='none';return;}
+  box.innerHTML=suggList.map((s,i)=>{
+    const code=s.code||s.symbol||''; const name=s.name||'';
+    const mkt=s.market?(' '+(s.market==='hk'?'港股':s.market.toUpperCase())):'';
+    return '<div class="it'+(i===suggIdx?' on':'')+'" onclick="pickSugg('+i+')">'
+      +'<span class="c">'+esc(code)+'</span><span>'+esc(name)+'</span><span class="m">'+esc(mkt)+'</span></div>';
+  }).join('');
+  box.style.display='block';
+}
+function pickSugg(i){pick(suggList[i]);}
+function pick(s){
+  const code=s.code||s.symbol||'';
+  const name=s.name||'';
+  $('sugg').style.display='none';
+  qi.value=code+' '+name;
+  analyze(code);
+}
+function analyze(code,refresh){
+  code=(code||'').trim();
+  if(!code)return;
+  $('result').innerHTML='<div class="card"><div class="loading"><span class="spin"></span>正在分析 '+esc(code)+'…</div></div>';
+  fetch('/api/stock-analysis?code='+encodeURIComponent(code)+(refresh?'&refresh=1':''))
+    .then(r=>r.json()).then(d=>{
+      if(!d.ok){$('result').innerHTML='<div class="card"><div class="empty">分析失败：'+esc(d.error||'未知错误')+'</div></div>';return;}
+      render(d);
+    }).catch(e=>{$('result').innerHTML='<div class="card"><div class="empty">请求失败：'+esc(e)+'</div></div>';});
+}
+function render(d){
+  const q=d.quote||{}, p=d.profile||{}, f=d.fund||{}, s=d.sector||{}, t=d.tech||{}, fun=d.fundamental||{}, rp=d.reports||{}, c=d.conclusion||{};
+  let h='';
+  // 总览
+  h+='<div class="card"><div class="hero">'
+    +'<div class="score '+(c.tone||'flat')+'"><div class="v">'+(c.total!=null?c.total:'—')+'</div><div class="l">综合评分</div></div>'
+    +'<div class="hero-meta"><div class="nm">'+esc(d.name)+' <span class="cd">'+esc(d.code)+'</span></div>'
+    +'<div class="px '+cls(q.pct_change)+'">'+fmt(q.price)+' <span style="font-size:15px">'+sign(q.pct_change)+'%</span></div>'
+    +'<div class="verdict">量化结论：<b class="'+(c.tone||'flat')+'">'+esc(c.verdict||'—')+'</b> ｜ 技术 '+fmt(c.tech_score,0)+' · 资金 '+fmt(c.fund_score,0)+' · 板块 '+fmt(c.sector_score,0)+'</div>'
+    +'<div class="verdict" style="font-size:12px">数据更新 '+esc(d.updated_at)+'</div>'
+    +'</div></div></div>';
+  // 基本面 + 实时盘口
+  h+='<div class="grid2">';
+  h+='<div class="card"><h2>🏢 基本面 <span class="tag">'+esc(fun.source||'—')+'</span></h2>'
+    +'<div class="kv">'
+    +kv('所属行业',p.industry||'—')+kv('地域板块',p.region||'—')
+    +kv('市盈率 PE',fmt(fun.pe))+kv('市净率 PB',fmt(fun.pb))
+    +kv('ROE',fun.roe!=null?fmt(fun.roe)+'%':'—')+kv('总市值',yi(fun.total_mv))
+    +kv('流通市值',yi(fun.float_mv))+kv('换手率',fun.turnover!=null?fmt(fun.turnover)+'%':'—')
+    +'</div></div>';
+  h+='<div class="card"><h2>📹 实时盘口 <span class="tag">'+esc(q.source||'—')+'</span></h2>'
+    +'<div class="kv">'
+    +kv('今开',fmt(q.open))+kv('昨收',fmt(q.prev_close))
+    +kv('最高',fmt(q.high))+kv('最低',fmt(q.low))
+    +kv('成交额',q.amount!=null?(q.amount/1e8).toFixed(2)+'亿':'—')
+    +kv('振幅',q.amplitude!=null?fmt(q.amplitude)+'%':'—')
+    +kv('量比',fmt(fun.volume_ratio))+kv('时间',(q.date||'')+' '+(q.time||''))
+    +'</div></div>';
+  h+='</div>';
+  // 短期资金面 + 技术形态
+  h+='<div class="grid2">';
+  h+='<div class="card"><h2>💰 短期资金面 <span class="tag">'+esc(f.source||'—')+'</span></h2>'
+    +'<div class="sub">主力净流入（亿元）· '+esc(f.note||('近'+f.days+'日'))+'</div>'
+    +fundBars(f.recent||[])
+    +'<div class="kv" style="margin-top:12px">'
+    +kv('今日',sign(f.net1,2))+kv('近3日',sign(f.net3,2))
+    +kv('近5日',sign(f.net5,2))+kv('近10日',sign(f.net10,2))
+    +kv('近20日',sign(f.net20,2))+kv('资金评分',fmt(f.score,0))
+    +'</div></div>';
+  h+='<div class="card"><h2>📈 技术形态 <span class="tag">日K前复权</span></h2>'
+    +'<div class="sub">均线排列：<b>'+esc(t.align||'—')+'</b> ｜ 区间位置 '+fmt(t.pos_pct,0)+'%</div>'
+    +'<div class="kv">'
+    +kv('MA5',fmt(t.ma5))+kv('MA10',fmt(t.ma10))+kv('MA20',fmt(t.ma20))+kv('MA60',fmt(t.ma60))
+    +kv('5日涨跌',t.chg5!=null?sign(t.chg5)+'%':'—')+kv('20日涨跌',t.chg20!=null?sign(t.chg20)+'%':'—')
+    +kv('60日涨跌',t.chg60!=null?sign(t.chg60)+'%':'—')+kv('量能比(5/20)',fmt(t.vol_ratio5_20))
+    +'</div>'
+    +'<div class="sub" style="margin-top:10px">区间高点 '+fmt(t.range_high)+' ｜ 低点 '+fmt(t.range_low)+' ｜ 形态评分 '+fmt(t.score,0)+'</div>'
+    +'</div>';
+  h+='</div>';
+  // 板块与题材
+  const isTx=(s.source==='tencent');
+  const netWan=v=>v==null?'—':(Math.abs(v)>=10000?(v/10000).toFixed(2)+'亿':v.toFixed(0)+'万');
+  h+='<div class="card"><h2>🧭 短期板块资金及形态 <span class="tag">'+esc(s.source||'—')+'</span></h2>'
+    +'<div class="sub">所属行业 <b>'+esc(s.industry||'未识别')+'</b>'
+    +(s.board&&s.board!==s.industry?(' → 对应一级板块 <b>'+esc(s.board)+'</b>'):'')
+    +(s.sector_rank_by_flow?(' ｜ 板块资金排名 '+s.sector_rank_by_flow+'/'+s.sector_total):'')
+    +(s.sector_rank?(' ｜ 涨幅排名 '+s.sector_rank+'/'+s.sector_total):'')+'</div>'
+    +'<div class="kv">'
+    +kv('板块当日涨跌',s.sector_pct!=null?sign(s.sector_pct)+'%':'—')
+    +(s.sector_pct5!=null?kv('板块5日涨跌',sign(s.sector_pct5)+'%'):'')
+    +kv('板块主力净流入',s.sector_main_net!=null?(isTx?netWan(s.sector_main_net):(s.sector_main_net/1e8).toFixed(2)+'亿'):'—')
+    +(s.sector_main_net5!=null?kv('板块5日净流入',netWan(s.sector_main_net5)):'')
+    +kv('板块净占比',s.sector_main_pct!=null?fmt(s.sector_main_pct*100,2)+'%':'—')
+    +kv('板块领涨股',s.sector_leader||'—')
+    +'</div>'
+    +((s.concepts&&s.concepts.length)?('<div class="sub" style="margin-top:10px">概念题材：'
+        +s.concepts.map(x=>'<span style="display:inline-block;border:1px solid var(--line);border-radius:999px;padding:1px 9px;margin:2px 4px 2px 0;font-size:11.5px">'+esc(x)+'</span>').join('')+'</div>'):'')
+    +(s.note?'<div class="sub" style="margin-top:8px">'+esc(s.note)+'</div>':'')
+    +'</div>';
+  // 研报摘要
+  h+='<div class="card"><h2>📄 权威机构研报摘要 <span class="tag">'+esc(rp.source||'—')+(rp.total!=null?(' · 近期'+rp.total+'篇'):'')+'</span></h2>';
+  if(rp.rows&&rp.rows.length){
+    rp.rows.forEach(r=>{
+      h+='<div class="rpt"><a class="title" href="'+esc(r.url)+'" target="_blank" rel="noopener">'+esc(r.title)+'</a>'
+        +'<div class="meta"><span>'+esc(r.org)+'</span><span>'+esc(r.date)+'</span>'
+        +(r.rating?'<span class="rating">'+esc(r.rating)+'</span>':'')
+        +(r.eps_this?'<span>EPS(今)'+esc(r.eps_this)+'</span>':'')
+        +(r.pe_this?'<span>PE(今)'+esc(r.pe_this)+'</span>':'')
+        +'</div></div>';
+    });
+  }else{
+    h+='<div class="empty">'+esc(rp.note||'暂无公开研报')+'</div>';
+  }
+  if(rp.disclaimer)h+='<div class="disclaimer">'+esc(rp.disclaimer)+'</div>';
+  h+='</div>';
+  // 结论
+  h+='<div class="card"><h2>🧾 综合结论</h2><div style="line-height:1.9">'+esc(c.summary||'—')
+    +'<br><span style="color:var(--sub);font-size:12px">评分权重：技术形态 40% · 短期资金 35% · 板块环境 25%。本页由公开数据量化生成，不构成投资建议。</span></div></div>';
+  $('result').innerHTML=h;
+  bindStockLinks();
+}
+function kv(k,v){return '<div class="i"><div class="k">'+esc(k)+'</div><div class="v">'+esc(v)+'</div></div>';}
+function fundBars(rows){
+  if(!rows.length)return '<div class="empty" style="padding:12px">暂无资金流数据</div>';
+  const vals=rows.map(r=>r.main_net||0);
+  const mx=Math.max(...vals.map(Math.abs),0.001);
+  let h='<div class="barwrap"><div class="bars">';
+  rows.forEach(r=>{
+    const v=r.main_net||0; const hp=Math.max(2,Math.abs(v)/mx*100);
+    h+='<div class="b '+(v>=0?'pos':'neg')+'" style="height:'+hp+'%" title="'+esc(r.date)+' 主力 '+fmt(v,2)+'亿"></div>';
+  });
+  h+='</div><div class="barlabels">';
+  rows.forEach(r=>{h+='<span>'+esc((r.date||'').slice(5))+'</span>';});
+  return h+'</div></div>';
+}
+// 让股票名称/代码可弹窗（本文无表格，间接链接在研报区不触发；保留扩展）
+function bindStockLinks(){}
+// URL 参数带入 code
+(function(){
+  const m=new URLSearchParams(location.search).get('code');
+  if(m){qi.value=m;analyze(m);}
+})();
+</script>
+</body>
+</html>

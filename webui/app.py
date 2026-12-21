@@ -1310,6 +1310,24 @@ try:
         """当日龙虎榜"""
         return render_template('lhb.html')
 
+    @app.route('/stock-analysis')
+    def stock_analysis_page():
+        """单只股票多维度分析：基本面 / 短期资金 / 板块形态 / 技术形态 / 研报"""
+        return render_template('stock_analysis.html')
+
+    @app.route('/api/stock-analysis')
+    def api_stock_analysis():
+        code = (request.args.get('code') or '').strip()
+        refresh = request.args.get('refresh', '0') in ('1', 'true', 'True')
+        if not code:
+            return jsonify({'ok': False, 'error': '缺少 code 参数'})
+        try:
+            import stock_analysis as sa
+            result = sa.analyze(code, refresh=refresh)
+            return jsonify(result)
+        except Exception as e:
+            return jsonify({'ok': False, 'error': str(e)})
+
     @app.route('/api/indices')
     def api_indices():
         return jsonify(kronos_stock.get_indices())
@@ -1438,6 +1456,72 @@ try:
         except Exception as e:
             return jsonify({'ok': False, 'msg': '生成失败: %s' % e}), 500
 
+    # 9:26 早盘选股：预测当日收盘涨幅 Top10（排除涨停）
+    @app.route('/morning-pick')
+    def morning_pick_page():
+        """9:26 早盘选股：预测当日收盘涨幅 Top10（排除涨停）"""
+        return render_template('morning_pick.html')
+
+    @app.route('/api/morning-pick/state')
+    def api_morning_pick_state():
+        try:
+            import morning_pick as mp
+            return jsonify(mp.state())
+        except Exception as e:
+            return jsonify({'ok': False, 'error': str(e)})
+
+    @app.route('/api/morning-pick/generate', methods=['POST'])
+    def api_morning_pick_generate():
+        try:
+            import morning_pick as mp
+            force = request.args.get('force', '1') != '0'
+            rec = mp.generate(force=force)
+            return jsonify(rec)
+        except Exception as e:
+            return jsonify({'ok': False, 'error': str(e)}), 500
+
+    @app.route('/api/morning-pick/verify', methods=['POST'])
+    def api_morning_pick_verify():
+        try:
+            import morning_pick as mp
+            return jsonify(mp.verify())
+        except Exception as e:
+            return jsonify({'ok': False, 'error': str(e)}), 500
+
+    # 多时段自动选股 + 自进化：竞价9:27 / 早盘10:00 / 尾盘14:40，各30支
+    @app.route('/auto-pick')
+    def auto_pick_page():
+        return render_template('auto_pick.html')
+
+    @app.route('/api/auto-pick/state')
+    def api_auto_pick_state():
+        try:
+            import auto_pick as ap
+            return jsonify(ap.state())
+        except Exception as e:
+            return jsonify({'ok': False, 'error': str(e)})
+
+    @app.route('/api/auto-pick/catchup', methods=['POST'])
+    def api_auto_pick_catchup():
+        try:
+            import auto_pick as ap
+            res = ap.catch_up()
+            return jsonify({'ok': True, 'results': [
+                {'action': a, 'slot': s, 'ok': (r.get('ok') if isinstance(r, dict) else None)}
+                for a, s, r in (res or [])
+            ]})
+        except Exception as e:
+            return jsonify({'ok': False, 'error': str(e)}), 500
+
+    @app.route('/api/auto-pick/generate', methods=['POST'])
+    def api_auto_pick_generate():
+        try:
+            import auto_pick as ap
+            slot = request.args.get('slot', 'auction')
+            return jsonify(ap.generate(slot, force=True))
+        except Exception as e:
+            return jsonify({'ok': False, 'error': str(e)}), 500
+
     @app.route('/api/daily-pick/verify', methods=['POST'])
     def api_daily_pick_verify():
         data = kronos_daily_pick._load()
@@ -1452,6 +1536,18 @@ try:
 
     # 后台定时：10:00 / 14:35 生成，收盘 / 次日开盘验证
     kronos_daily_pick.start_scheduler()
+    # 9:26 早盘选股定时：自动生成 + 收盘回填验证
+    try:
+        import morning_pick as kronos_morning_pick
+        kronos_morning_pick.start_scheduler()
+    except Exception as _mp_err:
+        print(f"Warning: morning-pick scheduler unavailable: {_mp_err}")
+    # 多时段自动选股：竞价9:27 / 早盘10:00 / 尾盘14:40 + 收盘/次日开盘验证 + 权重自进化
+    try:
+        import auto_pick as kronos_auto_pick
+        kronos_auto_pick.start_scheduler()
+    except Exception as _ap_err:
+        print(f"Warning: auto-pick scheduler unavailable: {_ap_err}")
     DAILY_PICK_AVAILABLE = True
 except Exception as _dp_err:
     DAILY_PICK_AVAILABLE = False
@@ -1478,4 +1574,9 @@ if __name__ == '__main__':
     else:
         print("Tip: Will use simulated data for demonstration")
     
-    app.run(debug=True, host='0.0.0.0', port=7070)
+    # 沙盒环境：debug=True 会让 Jinja2 每次渲染都检查模板文件（stat/open），
+    # 后台进程长时间运行后沙盒文件 broker 过期会抛 _BrokerProtocolError 导致页面 500。
+    # 关闭 debug + reloader：模板编译后缓存到内存，运行时不再读文件；改代码后手动重启即可。
+    app.jinja_env.auto_reload = False
+    app.config['TEMPLATES_AUTO_RELOAD'] = False
+    app.run(debug=False, use_reloader=False, host='0.0.0.0', port=8091)

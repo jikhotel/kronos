@@ -28,7 +28,7 @@ echo "设备   : CPU (Intel Mac, 无 MPS/CUDA)"
 echo "数据   : $KRONOS_DIR/data"
 echo "镜像   : $HF_ENDPOINT"
 echo "--------------------------------------"
-echo "访问地址: http://localhost:7070"
+echo "访问地址: http://localhost:8091"
 echo "停止服务: Ctrl+C"
 echo "======================================"
 echo

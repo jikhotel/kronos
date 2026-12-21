@@ -55,7 +55,8 @@
   .code:hover{color:var(--accent2);text-decoration:underline;}
   .name{font-weight:600;}
   .up{color:var(--up);} .down{color:var(--down);} .flat{color:var(--sub);}
-  .reason{color:var(--sub);font-size:12px;max-width:230px;display:inline-block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom;}
+  .reason{color:var(--sub);font-size:12px;display:inline-block;max-width:320px;white-space:normal;word-break:break-all;vertical-align:top;line-height:1.5;cursor:help;}
+  tbody td.reason-cell{white-space:normal;min-width:180px;}
   .win{color:#3fb950;font-weight:600;} .lose{color:#f85149;font-weight:600;}
   .empty{padding:34px;text-align:center;color:var(--sub);}
   details.history{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;}
@@ -113,6 +114,7 @@
   </div>
 </div>
 <div id="toast"></div>
+{% include '_stock_modal.html' %}
 <script>
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600);}
 function cls(v){return v==null?'flat':(v>0?'up':(v<0?'down':'flat'));}
@@ -128,8 +130,8 @@ function pickRows(picks, verify){
     const win = verify ? (d.win?'<span class="win">✓ 成功</span>':'<span class="lose">✗ 失败</span>') : '<span class="badge pending">待验证</span>';
     h+='<tr>'+
       '<td class="left"><span class="rk '+(p.rank<=3?'top':'')+'">'+p.rank+'</span></td>'+
-      '<td class="left"><span class="code" onclick="window.open(\'/predict?code='+p.code+'\',\'_blank\')">'+p.code+'</span></td>'+
-      '<td class="left name">'+p.name+'</td>'+
+      '<td class="left">'+ksLink(p.code,p.name,p.code)+'</td>'+
+      '<td class="left name">'+ksLink(p.code,p.name,p.name)+'</td>'+
       '<td>'+Number(p.ref_price).toFixed(2)+'</td>'+
       '<td class="'+cls(p.pct_change)+'">'+sg(p.pct_change)+'</td>'+
       '<td class="'+cls(p.gap)+'">'+sg(p.gap)+'</td>'+
@@ -138,7 +140,7 @@ function pickRows(picks, verify){
       '<td>'+(d.exit_price!=null?Number(d.exit_price).toFixed(2):'—')+'</td>'+
       '<td class="'+cls(d.pnl)+'">'+sg(d.pnl)+'</td>'+
       '<td>'+win+'</td>'+
-      '<td class="left"><span class="reason" title="'+p.reason+'">'+p.reason+'</span></td>'+
+      '<td class="left reason-cell"><span class="reason" title="'+p.reason+'">'+p.reason+'</span></td>'+
     '</tr>';
   });
   return h+'</tbody></table></div>';

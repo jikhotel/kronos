@@ -1,0 +1,57 @@
+{
+  "_readme": "多时段自动选股 + 自进化系统的定时任务定义。这些任务运行在 WorkBuddy 平台的 automation 调度器（非本机 cron），工作日触发。平台任务配置不在 git 仓库内，此文件是它们的权威备份/迁移清单。WebUI 进程内另有 start_scheduler() 守护线程作为兜底，页面「立即补做待办」可手动补跑。",
+  "timezone": "Asia/Shanghai",
+  "commands": {
+    "generate": "cd /Users/ccb/dev/Kronos/webui && /Users/ccb/.workbuddy/binaries/python/envs/kronos/bin/python auto_pick.py generate <slot> --force",
+    "verify_close": "cd /Users/ccb/dev/Kronos/webui && /Users/ccb/.workbuddy/binaries/python/envs/kronos/bin/python auto_pick.py verify close",
+    "verify_tail": "cd /Users/ccb/dev/Kronos/webui && /Users/ccb/.workbuddy/binaries/python/envs/kronos/bin/python auto_pick.py verify tail"
+  },
+  "automations": [
+    {
+      "id": "fbb727c8-29fd-4856-90f3-5a0dfffdc887",
+      "name": "自动选股-竞价档9:27",
+      "scheduleType": "recurring",
+      "rrule": "FREQ=DAILY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=9;BYMINUTE=27",
+      "command": "generate auction --force",
+      "status": "ACTIVE",
+      "cwds": "/Users/ccb/dev/Kronos/webui"
+    },
+    {
+      "id": "d8414fae-cb05-4b52-9adf-f0b3479a3efa",
+      "name": "自动选股-尾盘开盘验证9:35",
+      "scheduleType": "recurring",
+      "rrule": "FREQ=DAILY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=9;BYMINUTE=35",
+      "command": "verify tail",
+      "status": "ACTIVE",
+      "cwds": "/Users/ccb/dev/Kronos/webui"
+    },
+    {
+      "id": "f590fc5f-54c4-45d6-942c-25039f82785e",
+      "name": "自动选股-早盘档10:00",
+      "scheduleType": "recurring",
+      "rrule": "FREQ=DAILY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=10;BYMINUTE=0",
+      "command": "generate morning --force",
+      "status": "ACTIVE",
+      "cwds": "/Users/ccb/dev/Kronos/webui"
+    },
+    {
+      "id": "4822ce83-0b69-4269-a3f4-8eaf685239f8",
+      "name": "自动选股-尾盘档14:40",
+      "scheduleType": "recurring",
+      "rrule": "FREQ=DAILY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=14;BYMINUTE=40",
+      "command": "generate tail --force",
+      "status": "ACTIVE",
+      "cwds": "/Users/ccb/dev/Kronos/webui"
+    },
+    {
+      "id": "b57a6d10-92bc-4c8c-b869-f9f908cf0cef",
+      "name": "自动选股-收盘验证15:10",
+      "scheduleType": "recurring",
+      "rrule": "FREQ=DAILY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=15;BYMINUTE=10",
+      "command": "verify close",
+      "status": "ACTIVE",
+      "cwds": "/Users/ccb/dev/Kronos/webui"
+    }
+  ],
+  "_migration_note": "迁移到新环境时：1) 代码内 start_scheduler() 随 app.py 启动即生效（兜底）；2) 若要用平台 automation，按上表 name/rrule/command 用 automation_update 重建（id 仅当前环境有效，迁移后以新建返回的 id 为准）。"
+}
