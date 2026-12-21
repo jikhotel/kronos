@@ -1,7 +1,7 @@
 ﻿param(
     [string]$ProjectRoot = "",
     [string]$ZipPath = "",
-    [string]$Tag = "v1.15.0",
+    [string]$Tag = "v1.16.0",
     [switch]$RestartOnly,
     [switch]$ExposePort80,
     [switch]$InstallAutostart,

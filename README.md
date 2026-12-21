@@ -2,11 +2,24 @@
 
   <h2><b>Kronos-WebUI 本地增强版</b></h2>
 
-  <img src="https://img.shields.io/badge/version-1.15.0-blue" alt="v1.15.0">
+  <img src="https://img.shields.io/badge/version-1.16.0-blue" alt="v1.16.0">
   <img src="https://img.shields.io/badge/platform-macOS%20CPU-lightgrey" alt="platform">
   <img src="https://img.shields.io/badge/stocks-A%E8%82%A1%20%2B%20%E6%B8%AF%E8%82%A1-red" alt="A+HK">
 
 </div>
+
+## 🚀 v1.16.0 版本说明（2026-12-21）
+
+**多时段自动选股 + 自进化、单股多维分析、9:26 早盘选股**
+
+1. 新增 `/auto-pick`：竞价 9:27 / 早盘 10:00 / 尾盘 14:40 各选 30 支；收盘（盘中>5% 或 收盘>2%）与次日开盘（≥2%）验证，六因子权重按成功率自进化，三档独立。
+2. 新增 `auto_pick.py` 与报告页：三档切换、成功率趋势、因子权重与进化历史，股票可点击弹行情；配套 `deploy/automations.json` 固化 5 个工作日定时任务。
+3. 新增 `/stock-analysis` + `stock_analysis.py`：代码/名称/拼音模糊搜索，聚合基本面、实时盘口、短期资金面、板块资金及形态、研报摘要（带引用链接，不编造外资行研报）。
+4. 新增 `/morning-pick` + `morning_pick.py`：9:26 预测收盘涨幅 Top10，硬性排除涨停/ST，轻量 K 线抓取 + 并发修复 scheduler 卡死。
+5. 修复 `/daily-pick`：股票代码/名称可点击弹行情，推荐理由完整展示不再截断。
+6. 全站端口统一 8091；代码内 scheduler + 页面「立即补做」双兜底保障定时任务。
+
+---
 
 ## 🚀 v1.15.0 版本说明（2026-12-17）
 
