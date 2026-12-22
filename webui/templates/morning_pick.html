@@ -88,6 +88,7 @@
 </div>
 <div id="toast"></div>
 {% include '_stock_modal.html' %}
+{% include '_table_sort.html' %}
 <script>
 const $=id=>document.getElementById(id);
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}

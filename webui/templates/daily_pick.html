@@ -115,6 +115,7 @@
 </div>
 <div id="toast"></div>
 {% include '_stock_modal.html' %}
+{% include '_table_sort.html' %}
 <script>
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600);}
 function cls(v){return v==null?'flat':(v>0?'up':(v<0?'down':'flat'));}

@@ -1,0 +1,84 @@
+<style>
+  th.ks-sortable{cursor:pointer;user-select:none;transition:color .15s;}
+  th.ks-sortable:hover{color:var(--accent2);}
+  th.ks-sortable .ks-sort-ind{display:inline-block;margin-left:5px;font-size:10px;opacity:.4;transition:.15s;}
+  th.ks-sortable:hover .ks-sort-ind{opacity:.75;}
+  th.ks-sort-asc .ks-sort-ind,th.ks-sort-desc .ks-sort-ind{opacity:1;color:var(--accent2);}
+</style>
+<script>
+/* 通用股票列表表头排序：静态/动态生成的表格都自动绑定，点击降序→升序切换 */
+(function(){
+  if(window.__ksTableSortReady) return;
+  window.__ksTableSortReady=true;
+
+  function cellVal(td){
+    if(!td) return null;
+    var s=(td.textContent||'').trim();
+    if(!s||s==='—'||s==='-'||s==='--') return null;
+    var c=s.replace(/,/g,'').replace(/\s+/g,'');
+    var m=c.match(/^[+\-]?\d+(?:\.\d+)?/);
+    if(m){
+      var v=parseFloat(m[0]);
+      if(c.indexOf('亿')>=0) v*=1e8;
+      else if(c.indexOf('万')>=0) v*=1e4;
+      return v;
+    }
+    return c;
+  }
+
+  function decorate(table){
+    var thead=table.tHead;
+    if(!thead||thead.rows.length!==1) return;
+    var cells=thead.rows[0].cells;
+    for(var i=0;i<cells.length;i++){
+      (function(th,idx){
+        if(th.dataset.ksSortBound==='1') return;
+        th.dataset.ksSortBound='1';
+        th.classList.add('ks-sortable');
+        var ind=document.createElement('span');
+        ind.className='ks-sort-ind';
+        ind.textContent='↕';
+        th.appendChild(ind);
+        th.title='点击排序：降序 → 升序';
+        th.addEventListener('click',function(e){
+          e.preventDefault(); e.stopPropagation();
+          var tbody=table.tBodies[0];
+          if(!tbody||tbody.rows.length<2) return;
+          var desc=table.dataset.ksSortIdx!==String(idx)||table.dataset.ksSortDir!=='asc';
+          Array.prototype.forEach.call(cells,function(x){
+            x.classList.remove('ks-sort-asc','ks-sort-desc');
+            var sp=x.querySelector('.ks-sort-ind');
+            if(sp) sp.textContent='↕';
+          });
+          table.dataset.ksSortIdx=String(idx);
+          table.dataset.ksSortDir=desc?'asc':'desc';
+          var sign=desc?-1:1;
+          var rows=Array.prototype.slice.call(tbody.rows);
+          rows.sort(function(a,b){
+            var x=cellVal(a.cells[idx]), y=cellVal(b.cells[idx]);
+            if(x===null&&y===null) return 0;
+            if(x===null) return 1;
+            if(y===null) return -1;
+            if(typeof x==='string'||typeof y==='string') return String(x).localeCompare(String(y),'zh')*sign;
+            return (x-y)*sign;
+          });
+          rows.forEach(function(r){tbody.appendChild(r);});
+          th.classList.add(desc?'ks-sort-desc':'ks-sort-asc');
+          ind.textContent=desc?'▼':'▲';
+        });
+      })(cells[i],i);
+    }
+  }
+
+  function scan(){
+    var tables=document.querySelectorAll('table');
+    for(var i=0;i<tables.length;i++) decorate(tables[i]);
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',scan);
+  else scan();
+  if(document.body){
+    new MutationObserver(function(){scan();}).observe(document.body,{childList:true,subtree:true});
+  }
+  window.ksTableSortRescan=scan;
+})();
+</script>
