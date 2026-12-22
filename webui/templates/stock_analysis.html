@@ -25,9 +25,16 @@
   .sugg .it:hover,.sugg .it.on{background:var(--accent-2);color:#fff;}
   .sugg .it .c{font-family:ui-monospace,monospace;opacity:.8;font-size:12.5px;}
   .sugg .it .m{margin-left:auto;font-size:11px;opacity:.6;}
-  .quick{margin:8px 0 20px;color:var(--sub);font-size:12px;}
+  .quick{margin:8px 0 12px;color:var(--sub);font-size:12px;}
   .quick a{color:var(--accent2);cursor:pointer;margin-right:12px;text-decoration:none;}
   .quick a:hover{text-decoration:underline;}
+  .searchrow{display:flex;gap:10px;align-items:flex-start;max-width:560px;}
+  .searchrow .searchbox{flex:1;margin-bottom:0;}
+  .btn-analyze{white-space:nowrap;padding:12px 20px;border:none;border-radius:10px;cursor:pointer;
+    background:var(--accent);color:#0d1117;font-size:14px;font-weight:700;transition:filter .15s;}
+  .btn-analyze:hover:not(:disabled){filter:brightness(1.1);}
+  .btn-analyze:disabled{opacity:.6;cursor:not-allowed;}
+  .selhint{color:var(--sub);font-size:12px;margin:6px 0 0;min-height:18px;}
   /* 卡片 */
   .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:16px;}
   .card h2{font-size:16px;margin:0 0 4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
@@ -86,11 +93,15 @@
   <h1>🔬 个股<span class="grad">多维分析</span></h1>
   <p class="lead">输入代码或名称（支持拼音首字母），聚合实时行情 · 基本面 · 短期资金 · 板块形态 · 技术形态 · 权威研报，形成量化结论。</p>
 
-  <div class="searchbox">
-    <input id="q" placeholder="输入股票代码 / 名称 / 拼音，如 002594、比亚迪、byd" autocomplete="off">
-    <div class="sugg" id="sugg"></div>
+  <div class="searchrow">
+    <div class="searchbox">
+      <input id="q" placeholder="输入股票代码 / 名称 / 拼音，如 002594、比亚迪、byd" autocomplete="off">
+      <div class="sugg" id="sugg"></div>
+    </div>
+    <button class="btn-analyze" id="btnGo" onclick="startAnalyze()">开始分析</button>
   </div>
-  <div class="quick">试试：<a onclick="analyze('002594')">比亚迪</a><a onclick="analyze('600519')">贵州茅台</a><a onclick="analyze('300750')">宁德时代</a><a onclick="analyze('000858')">五粮液</a></div>
+  <p class="selhint" id="selhint">选中股票后，点击「开始分析」生成报告</p>
+  <div class="quick">试试：<a onclick="pickQuick('002594','比亚迪')">比亚迪</a><a onclick="pickQuick('600519','贵州茅台')">贵州茅台</a><a onclick="pickQuick('300750','宁德时代')">宁德时代</a><a onclick="pickQuick('000858','五粮液')">五粮液</a></div>
 
   <div id="result">
     <div class="card"><div class="loading"><span class="spin"></span>请输入股票开始分析</div></div>
@@ -105,7 +116,7 @@ function sign(v,d=2){return (v==null||isNaN(v))?'—':(v>0?'+':'')+Number(v).toF
 function cls(v){return v==null?'flat':(v>0?'up':(v<0?'down':'flat'));}
 function yi(v){return (v==null||isNaN(v))?'—':fmt(v,2)+'亿';}
 
-let suggList=[], suggIdx=-1, timer=null;
+let suggList=[], suggIdx=-1, timer=null, currentCode='', abortCtrl=null;
 const qi=$('q');
 qi.addEventListener('input',function(){
   clearTimeout(timer);
@@ -124,7 +135,7 @@ qi.addEventListener('keydown',function(e){
   else if(e.key==='Enter'){
     e.preventDefault();
     if(suggIdx>=0&&suggList[suggIdx]){pick(suggList[suggIdx]);}
-    else {const q=qi.value.trim();if(/^\d{5,6}$/.test(q))analyze(q);else if(suggList.length)pick(suggList[0]);}
+    else {const q=qi.value.trim();if(/^\d{5,6}$/.test(q)){pick({code:q,name:''});startAnalyze();}else if(suggList.length){pick(suggList[0]);startAnalyze();}}
   }else if(e.key==='Escape'){box.style.display='none';}
 });
 function renderSugg(){
@@ -143,18 +154,43 @@ function pick(s){
   const code=s.code||s.symbol||'';
   const name=s.name||'';
   $('sugg').style.display='none';
-  qi.value=code+' '+name;
-  analyze(code);
+  qi.value=(code+' '+name).trim();
+  currentCode=code;
+  $('selhint').textContent=code?('已选中 '+code+(name?' '+name:'')+'，点击「开始分析」生成报告'):'未识别股票代码，请重新输入';
+}
+function pickQuick(code,name){pick({code:code,name:name});}
+function startAnalyze(){
+  const q=qi.value.trim();
+  // 允许直接输入纯代码后点按钮
+  if(!currentCode && /^\d{5,6}$/.test(q)){currentCode=q;}
+  if(!currentCode){$('selhint').textContent='请先从下拉列表选择股票，或输入 6 位代码';return;}
+  analyze(currentCode);
 }
 function analyze(code,refresh){
   code=(code||'').trim();
   if(!code)return;
-  $('result').innerHTML='<div class="card"><div class="loading"><span class="spin"></span>正在分析 '+esc(code)+'…</div></div>';
-  fetch('/api/stock-analysis?code='+encodeURIComponent(code)+(refresh?'&refresh=1':''))
+  currentCode=code;
+  if(abortCtrl){abortCtrl.abort();}
+  abortCtrl=new AbortController();
+  const btn=$('btnGo');
+  btn.disabled=true; btn.textContent='分析中…';
+  $('selhint').textContent='正在分析 '+code+'，最多等待 30 秒…';
+  $('result').innerHTML='<div class="card"><div class="loading"><span class="spin"></span>正在分析 '+esc(code)+'（并发拉取行情/资金/板块/研报）…</div></div>';
+  const timeout=setTimeout(()=>{if(abortCtrl)abortCtrl.abort();},30000);
+  fetch('/api/stock-analysis?code='+encodeURIComponent(code)+(refresh?'&refresh=1':''),{signal:abortCtrl.signal})
     .then(r=>r.json()).then(d=>{
-      if(!d.ok){$('result').innerHTML='<div class="card"><div class="empty">分析失败：'+esc(d.error||'未知错误')+'</div></div>';return;}
+      clearTimeout(timeout);
+      btn.disabled=false; btn.textContent='开始分析';
+      if(!d.ok){$('result').innerHTML='<div class="card"><div class="empty">分析失败：'+esc(d.error||'未知错误')+'</div></div>';$('selhint').textContent='分析失败，可重试';return;}
+      $('selhint').textContent='已选中 '+code+'，点击「开始分析」重新生成';
       render(d);
-    }).catch(e=>{$('result').innerHTML='<div class="card"><div class="empty">请求失败：'+esc(e)+'</div></div>';});
+    }).catch(e=>{
+      clearTimeout(timeout);
+      btn.disabled=false; btn.textContent='开始分析';
+      const msg=(e&&e.name==='AbortError')?'分析超时（>30秒），接口响应慢，请稍后重试':('请求失败：'+esc(e&&e.message||e));
+      $('result').innerHTML='<div class="card"><div class="empty">'+msg+'</div></div>';
+      $('selhint').textContent=msg;
+    });
 }
 function render(d){
   const q=d.quote||{}, p=d.profile||{}, f=d.fund||{}, s=d.sector||{}, t=d.tech||{}, fun=d.fundamental||{}, rp=d.reports||{}, c=d.conclusion||{};

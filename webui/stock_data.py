@@ -419,18 +419,30 @@ def get_quote(code):
             f = body.split("~")
             if len(f) < 45:
                 continue
+            # 腾讯 qt.gtimg.cn 字段索引（实测校正 2026-12-21）：
+            # f[3]现价 f[4]昨收 f[5]开盘 f[6]成交量(手) f[9]成交额(万)
+            # f[30]时间 f[31]涨跌额 f[32]涨跌幅 f[33]最高 f[34]最低 f[35]现价/量/额
+            # f[37]成交额(万) f[38]换手率 f[39]PE(TTM) f[43]振幅 f[44]流通市值(亿)
+            # f[45]总市值(亿) f[46]PB f[49]量比
+            date_str = ""
+            if len(f) > 35 and "/" in f[35]:
+                date_str = f[30][:8] if len(f) > 30 and len(f[30]) >= 8 else ""  # YYYYMMDD 由 time 派生
             return {"source": "realtime", "row": {
                 "code": f[2].strip(), "name": f[1].strip(),
                 "price": _num(f[3]), "prev_close": _num(f[4]), "open": _num(f[5]),
-                "high": _num(f[6]), "low": _num(f[7]),
-                "volume": _num(f[8]), "amount": _num(f[9]),
-                "pct_change": _num(f[32]), "amplitude": _num(f[33]),
-                "turnover": _num(f[37]), "pe": _num(f[38]), "pb": _num(f[39]),
-                "total_mv": (_num(f[45]) / 1e8) if _num(f[45]) else None,
-                "float_mv": (_num(f[44]) / 1e8) if _num(f[44]) else None,
-                "volume_ratio": _num(f[46]),
+                "high": _num(f[33]) if len(f) > 33 else None,
+                "low": _num(f[34]) if len(f) > 34 else None,
+                "volume": _num(f[6]), "amount": (_num(f[37]) or 0) * 1e4 if len(f) > 37 else None,  # 万元->元
+                "pct_change": _num(f[32]), "change": _num(f[31]),
+                "amplitude": _num(f[43]) if len(f) > 43 else None,
+                "turnover": _num(f[38]) if len(f) > 38 else None,
+                "pe": _num(f[39]) if len(f) > 39 else None,
+                "pb": _num(f[46]) if len(f) > 46 else None,
+                "total_mv": _num(f[45]) if len(f) > 45 else None,   # 已是亿元
+                "float_mv": _num(f[44]) if len(f) > 44 else None,   # 已是亿元
+                "volume_ratio": _num(f[49]) if len(f) > 49 else None,
                 "time": f[30].strip() if len(f) > 30 else "",
-                "date": f[31].strip() if len(f) > 31 else "",
+                "date": date_str,
             }}
         except Exception:
             continue

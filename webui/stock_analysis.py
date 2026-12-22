@@ -71,8 +71,9 @@ def _now():
     return sd._now()
 
 
-def _get(url, timeout=12, referer=REF, tries=3):
-    """GET 返回文本；东财偶发 'Remote end closed connection'，带短重试。"""
+def _get(url, timeout=5, referer=REF, tries=2):
+    """GET 返回文本；东财偶发 'Remote end closed connection'，带短重试。
+    短超时+少重试：单个接口最坏 ~10s，多维度并发后整页可控，避免卡死。"""
     for i in range(tries):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": UA, "Referer": referer})
@@ -84,7 +85,7 @@ def _get(url, timeout=12, referer=REF, tries=3):
     return None
 
 
-def _get_json(url, timeout=12):
+def _get_json(url, timeout=5):
     txt = _get(url, timeout=timeout)
     if not txt:
         return None
@@ -134,12 +135,42 @@ def get_profile(code):
 # --------------------------------------------------------------------------
 # 2) 个股资金流历史（东财 fflow daykline）：近 N 日主力/超大单净流入
 # --------------------------------------------------------------------------
+def get_sina_fundflow_history(code, days=60):
+    """新浪资金流历史（东财限流时的真实兜底）：近 N 日主力净流入。
+    字段：opendate日期 netamount主力净额(元) ratioamount净占比 r0_net超大单净额。"""
+    full = sd._full_code(code)
+    url = ("https://money.finance.sina.com.cn/quotes_service/api/json_v2.php/"
+           "MoneyFlow.ssl_qsfx_zjlrqs?daima=%s" % full)
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": UA, "Referer": "https://finance.sina.com.cn/"})
+        arr = json.loads(urllib.request.urlopen(req, timeout=6).read().decode("gbk", "ignore"))
+        if not isinstance(arr, list) or not arr:
+            return {"source": "none", "rows": []}
+        # 新浪返回顺序不定，按日期升序排后取最近 N 天
+        arr = sorted(arr, key=lambda x: x.get("opendate", ""))
+        rows = []
+        for r in arr[-days:]:
+            rows.append({
+                "date": r.get("opendate", ""),
+                "main_net": _num(r.get("netamount")),
+                "super_net": _num(r.get("r0_net")),
+                "main_pct": (_num(r.get("ratioamount")) * 100) if _num(r.get("ratioamount")) is not None else None,
+            })
+        return {"source": "sina", "rows": rows} if rows else {"source": "none", "rows": []}
+    except Exception:
+        return {"source": "none", "rows": []}
+
+
 def get_stock_fundflow(code, days=60):
     secid = _secid(code)
-    url = ("https://push2his.eastmoney.com/api/qt/stock/fflow/daykline/get"
-           "?lmt=%d&klt=101&secid=%s&fields1=f1,f2,f3,f7"
-           "&fields2=f51,f52,f53,f54,f55,f56,f57,f58,f59,f60,f61,f62,f63,f64,f65" % (days, secid))
-    j = _get_json(url)
+    path = ("?lmt=%d&klt=101&secid=%s&fields1=f1,f2,f3,f7"
+            "&fields2=f51,f52,f53,f54,f55,f56,f57,f58,f59,f60,f61,f62,f63,f64,f65" % (days, secid))
+    # 双 host 兜底（东财 push2his 偶发限流）
+    j = None
+    for host in ("https://push2his.eastmoney.com", "https://push2.eastmoney.com"):
+        j = _get_json(host + "/api/qt/stock/fflow/daykline/get" + path)
+        if j and ((j.get("data") or {}).get("klines")):
+            break
     klines = ((j or {}).get("data") or {}).get("klines") or []
     rows = []
     for line in klines:
@@ -156,7 +187,30 @@ def get_stock_fundflow(code, days=60):
             "main_pct": _num(p[6]),        # 主力净占比
         })
     if not rows:
+        # 东财限流 -> 新浪资金流历史兜底（真实数据，非缓存）
+        sf = get_sina_fundflow_history(code, days)
+        if sf.get("rows"):
+            return sf
+        # 再退一步：读磁盘缓存（成功抓取时写入）
+        cache_f = os.path.join(CACHE_DIR, "fundflow_%s.json" % re.sub(r"\W", "", code))
+        try:
+            if os.path.exists(cache_f):
+                cached = json.load(open(cache_f, encoding="utf-8"))
+                crows = cached.get("rows") or []
+                if crows:
+                    return {"source": "cache", "rows": crows,
+                            "note": "显示 %s 缓存数据" % cached.get("date", "")}
+        except Exception:
+            pass
         return {"source": "none", "rows": []}
+    # 成功抓取写入缓存
+    try:
+        import datetime as _dt
+        cache_f = os.path.join(CACHE_DIR, "fundflow_%s.json" % re.sub(r"\W", "", code))
+        json.dump({"date": _dt.date.today().strftime("%Y-%m-%d"), "rows": rows},
+                  open(cache_f, "w", encoding="utf-8"), ensure_ascii=False)
+    except Exception:
+        pass
     return {"source": "eastmoney", "rows": rows}
 
 
@@ -178,7 +232,7 @@ def get_sina_profile(code):
     raw = None
     try:
         req = urllib.request.Request(url, headers={"User-Agent": UA})
-        with urllib.request.urlopen(req, timeout=12) as resp:
+        with urllib.request.urlopen(req, timeout=5) as resp:
             raw = resp.read().decode("gbk", "ignore")
     except Exception:
         return {"source": "none", "industry": "", "concepts": []}
@@ -465,6 +519,35 @@ def get_reports(code, limit=6):
 # --------------------------------------------------------------------------
 # 主入口：聚合所有维度
 # --------------------------------------------------------------------------
+def _fast_kline(code, count=130):
+    """轻量日K（双 host 兜底、短超时、不重试），避免限流时拖垮整页。"""
+    full = sd._full_code(code)
+    param = full + ",day,,," + str(count) + ",qfq"
+    hosts = [
+        "https://proxy.finance.qq.com/ifzqgtimg/appstock/app/fqkline/get",
+        "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get",
+    ]
+    for host in hosts:
+        try:
+            req = urllib.request.Request(host + "?param=" + param,
+                                         headers={"User-Agent": UA, "Referer": "https://gu.qq.com/"})
+            d = json.loads(urllib.request.urlopen(req, timeout=5).read().decode("utf-8", "ignore"))
+            s = (d.get("data") or {}).get(full, {})
+            series = s.get("qfqday") or s.get("day") or s.get("data") or []
+            if not series:
+                continue
+            bars = []
+            for r in series[-count:]:
+                if isinstance(r, (list, tuple)) and len(r) >= 6:
+                    bars.append({"date": str(r[0]), "open": _num(r[1]), "close": _num(r[2]),
+                                 "high": _num(r[3]), "low": _num(r[4]), "volume": _num(r[5])})
+            if bars:
+                return {"source": "realtime", "bars": bars}
+        except Exception:
+            continue
+    return {"source": "none", "bars": []}
+
+
 def analyze(code, refresh=False):
     full = sd._full_code((code or "").strip())
     now = time.time()
@@ -473,33 +556,68 @@ def analyze(code, refresh=False):
         if now - ts < CACHE_SEC:
             return data
 
-    # 实时行情 + 详情
-    quote = sd.get_quote(full)
+    # 六个维度并发抓取（各短超时），避免串行叠加导致页面卡死
+    from concurrent.futures import ThreadPoolExecutor
+    def _task_quote():
+        try:
+            return sd.get_quote(full)
+        except Exception:
+            return {"source": "none", "row": None}
+    def _task_profile():
+        try:
+            return get_profile(full)
+        except Exception:
+            return {"source": "none", "industry": ""}
+    def _task_kline():
+        return _fast_kline(full, 130)
+    def _task_sina():
+        try:
+            return get_sina_profile(full)
+        except Exception:
+            return {"source": "none", "industry": "", "concepts": []}
+    def _task_reports():
+        try:
+            return get_reports(full[2:], 6)
+        except Exception:
+            return {"source": "none", "rows": []}
+
+    with ThreadPoolExecutor(max_workers=5) as ex:
+        f_quote = ex.submit(_task_quote)
+        f_profile = ex.submit(_task_profile)
+        f_kline = ex.submit(_task_kline)
+        f_sina = ex.submit(_task_sina)
+        f_reports = ex.submit(_task_reports)
+        quote = f_quote.result()
+        profile = f_profile.result()
+        kline = f_kline.result()
+        sp = f_sina.result()
+        reports = f_reports.result()
+
+    # 资金流单独错峰请求：东财对并发请求敏感，与上面 5 路同时打会被限流返回 none
+    try:
+        flow = get_stock_fundflow(full, 60)
+    except Exception:
+        flow = {"source": "none", "rows": []}
+
     row = quote.get("row") or {}
-    profile = get_profile(full)
     # 东财 push2 限流时用新浪兜底行业/题材
     concepts = []
-    if not profile.get("industry"):
-        sp = get_sina_profile(full)
-        if sp.get("source") == "sina":
-            concepts = sp.get("concepts", [])
-            profile = {
-                "source": "sina",
-                "code": row.get("code") or full[2:],
-                "name": row.get("name") or profile.get("name") or "",
-                "industry": sp.get("industry", ""),
-                "region": "",
-                "pe_ttm": None, "pb": None, "roe": None,
-                "total_mv": None, "float_mv": None,
-                "turnover": None, "volume_ratio": None,
-                "concepts": concepts,
-            }
+    if not profile.get("industry") and sp.get("source") == "sina":
+        concepts = sp.get("concepts", [])
+        profile = {
+            "source": "sina+腾讯行情",
+            "code": row.get("code") or full[2:],
+            "name": row.get("name") or profile.get("name") or "",
+            "industry": sp.get("industry", ""),
+            "region": "",
+            # 估值字段用已修正的腾讯行情兜底（东财 push2 限流时不再全空）
+            "pe_ttm": row.get("pe"), "pb": row.get("pb"), "roe": None,
+            "total_mv": row.get("total_mv"), "float_mv": row.get("float_mv"),
+            "turnover": row.get("turnover"), "volume_ratio": row.get("volume_ratio"),
+            "concepts": concepts,
+        }
     industry = profile.get("industry") or ""
-
-    # 日K（技术形态）+ 资金流历史
-    kline = sd.get_kline(full, "day", 130)
     tech = calc_technicals(kline.get("bars", []))
-    flow = get_stock_fundflow(full, 60)
     frows = flow.get("rows", [])
 
     # 短期资金：近 3/5/10/20 日主力净流入
@@ -538,7 +656,7 @@ def analyze(code, refresh=False):
     fund["score"] = max(0, min(100, fs))
 
     sector = get_sector_context(industry, concepts)
-    reports = get_reports(row.get("code") or full[2:], 6)
+    # reports 已在并发抓取中完成
 
     # 基本面摘要（估值）：全部用东财 push2 口径。
     # 不用 stock_data.get_quote 的 pe/pb/市值/换手率（腾讯字段索引口径不一致）。

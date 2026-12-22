@@ -54,10 +54,15 @@ SLOTS = {
     "tail":    {"name": "尾盘档", "time": "14:40", "verify": "next_open", "desc": "尾盘资金流入选股，次日开盘验证"},
 }
 
-# 成功阈值
-INTRADAY_TARGET = 5.0     # 盘中最高涨幅 > 5%
-CLOSE_TARGET = 2.0        # 收盘涨幅 > 2%
-NEXT_OPEN_TARGET = 2.0    # 次日开盘涨幅 >= 2%
+# 成功阈值（可在网页弹窗中修改，持久化到 cache/auto_picks.json 的 rules 节点）
+DEFAULT_RULES = {
+    "version": 1,
+    "intraday_target": 5.0,    # 盘中最高涨幅 > 5%
+    "close_target": 2.0,       # 收盘涨幅 > 2%
+    "next_open_target": 2.0,   # 次日开盘涨幅 >= 2%
+    "updated_at": None,
+}
+RULE_KEYS = ("intraday_target", "close_target", "next_open_target")
 LIMIT_UP_MAIN = 9.8
 LIMIT_UP_20 = 19.8
 
@@ -79,7 +84,8 @@ def _date_offset(d, days):
 
 def _load():
     if not os.path.exists(STORE):
-        return {"days": {}, "weights": {s: dict(DEFAULT_W) for s in SLOTS}, "evolution": []}
+        return {"days": {}, "weights": {s: dict(DEFAULT_W) for s in SLOTS},
+                "evolution": [], "rules": dict(DEFAULT_RULES)}
     try:
         d = json.load(open(STORE, encoding="utf-8"))
     except Exception:
@@ -89,6 +95,7 @@ def _load():
     for s in SLOTS:
         d["weights"].setdefault(s, dict(DEFAULT_W))
     d.setdefault("evolution", [])
+    d.setdefault("rules", dict(DEFAULT_RULES))
     return d
 
 
@@ -110,6 +117,129 @@ class _FileLock:
     def __exit__(self, *a):
         fcntl.flock(self.f.fileno(), fcntl.LOCK_UN)
         self.f.close()
+
+
+# ----------------------------- 判断规则（可配置） -----------------------------
+def get_rules(data=None):
+    """读取当前判断阈值；老数据/异常值自动回落到默认值。"""
+    d = data if data is not None else _load()
+    r = dict(DEFAULT_RULES)
+    for k, v in (d.get("rules") or {}).items():
+        if k in r:
+            r[k] = v
+    for k in RULE_KEYS:
+        try:
+            v = float(r[k])
+            r[k] = round(v, 2) if -50 <= v <= 50 else DEFAULT_RULES[k]
+        except (TypeError, ValueError):
+            r[k] = DEFAULT_RULES[k]
+    try:
+        r["version"] = int(r.get("version") or 1)
+    except (TypeError, ValueError):
+        r["version"] = 1
+    return r
+
+
+def rule_text(mode, rules=None):
+    """给页面展示的规则文案。"""
+    r = rules or get_rules()
+    if mode == "close":
+        return "盘中最高涨幅 > %g%% 或 收盘涨幅 > %g%%" % (r["intraday_target"], r["close_target"])
+    return "次日开盘涨幅 >= %g%%" % r["next_open_target"]
+
+
+def _rule_snapshot(mode, rules):
+    """写入每条记录的规则快照：弹窗可看到判定当时用的是哪版阈值。"""
+    if mode == "close":
+        return {"version": rules["version"], "intraday_target": rules["intraday_target"],
+                "close_target": rules["close_target"]}
+    return {"version": rules["version"], "next_open_target": rules["next_open_target"]}
+
+
+def _judge(p, mode, rules):
+    """按给定规则判定单只股票。返回 (success, 依据文本)。"""
+    if mode == "close":
+        hp, cp = p.get("high_pct"), p.get("close_pct")
+        a = hp is not None and hp > rules["intraday_target"]
+        b = cp is not None and cp > rules["close_target"]
+        why = ("盘中最高 %s%% %s %g%%" % (sg_num(hp), ">" if a else "≤", rules["intraday_target"])) + "；" + \
+              ("收盘 %s%% %s %g%%" % (sg_num(cp), ">" if b else "≤", rules["close_target"]))
+        return bool(a or b), why
+    nop = p.get("next_open_pct")
+    ok = nop is not None and nop >= rules["next_open_target"]
+    return bool(ok), ("次日开盘 %s%% %s %g%%" % (sg_num(nop), "≥" if ok else "<", rules["next_open_target"]))
+
+
+def sg_num(v):
+    return "—" if v is None else ("%+.2f" % v)
+
+
+def _reverify_locked(data, rules=None):
+    """用当前规则重算所有已验证记录（复用已存的实际涨幅，不重新抓行情）。调用时已持锁。"""
+    r = rules or get_rules(data)
+    cnt = {"records": 0, "picks": 0}
+    for d in sorted(data["days"].keys()):
+        for slot in ("auction", "morning", "tail"):
+            rec = data["days"][d].get(slot) or {}
+            if not rec.get("verified"):
+                continue
+            mode = SLOTS[slot]["verify"]
+            succ = 0
+            for p in rec.get("picks", []):
+                p["success"], p["judge_basis"] = _judge(p, mode, r)
+                p["rule_snapshot"] = _rule_snapshot(mode, r)
+                succ += 1 if p["success"] else 0
+            rec["success_count"] = succ
+            rec["success_rate"] = round(succ / len(rec["picks"]) * 100, 1) if rec.get("picks") else 0
+            rec["rule_version"] = r["version"]
+            cnt["records"] += 1
+            cnt["picks"] += len(rec.get("picks", []))
+    data["reverified_at"] = _now()
+    _save(data)
+    return cnt
+
+
+def reverify_all():
+    """对外：按当前规则重算历史成功标记。不重新抓行情，秒级完成。"""
+    with _FileLock(LOCK):
+        data = _load()
+        rules = get_rules(data)
+        cnt = _reverify_locked(data, rules)
+    return {"ok": True, "version": rules["version"], "rules": rules, **cnt}
+
+
+def set_rules(new_rules, reverify=True):
+    """修改判断阈值并持久化。reverify=True 时立即重算历史成功标记。"""
+    updates = {}
+    for k in RULE_KEYS:
+        if k not in new_rules:
+            continue
+        try:
+            v = float(new_rules[k])
+        except (TypeError, ValueError):
+            raise ValueError("%s 必须是数字" % k)
+        if not (-50 <= v <= 50):
+            raise ValueError("%s 超出允许范围 -50 ~ 50" % k)
+        updates[k] = round(v, 2)
+    if not updates:
+        raise ValueError("没有可更新的阈值")
+    with _FileLock(LOCK):
+        data = _load()
+        old = get_rules(data)
+        rules = dict(old)
+        rules.update(updates)
+        rules["version"] = old["version"] + 1
+        rules["updated_at"] = _now()
+        data["rules"] = rules
+        # 记录变更历史，便于追溯
+        hist = list(data.get("rule_history") or [])
+        hist.append({"version": rules["version"], "time": _now(), "old":
+                     {k: old[k] for k in RULE_KEYS}, "new": {k: rules[k] for k in RULE_KEYS}})
+        data["rule_history"] = hist[-30:]
+        cnt = _reverify_locked(data, rules) if reverify else None
+    return {"ok": True, "old": old, "rules": rules, "reverified": cnt,
+            "note": "历史成功率已按新规则重算；因子权重在下一次验证时按新规则继续进化。" if reverify
+                    else "阈值已保存，历史标记未重算。"}
 
 
 def _is_limit_up(code, pct):
@@ -328,6 +458,7 @@ def generate(slot, date=None, force=False):
         for i, p in enumerate(top, 1):
             p["rank"] = i
 
+        rules = get_rules(data)
         rec = {
             "ok": True, "date": date, "slot": slot, "slot_name": SLOTS[slot]["name"],
             "generated_at": _now(), "elapsed_sec": round(time.time() - t0, 1),
@@ -335,7 +466,9 @@ def generate(slot, date=None, force=False):
             "weights": dict(weights),
             "excluded": "已硬性排除当日涨停（主板≥9.8%/创业科创北交≥19.8%）、跌停与 ST/退市股",
             "verify_rule": SLOTS[slot]["verify"],
-            "disclaimer": "量化预测，非收益承诺。竞价/早盘档盘中>5%或收盘>2%算成功；尾盘档次日开盘≥2%算成功。不构成投资建议。",
+            "disclaimer": "量化预测，非收益承诺。竞价/早盘档%s算成功；尾盘档%s算成功。不构成投资建议。"
+                          % (rule_text("close", rules), rule_text("next_open", rules)),
+            "rule_version": rules["version"],
             "verified": False,
         }
         day[slot] = rec
@@ -377,10 +510,11 @@ def _reasons(fac, pct):
 
 # ----------------------------- 验证 -----------------------------
 def verify_close(date=None):
-    """收盘后验证竞价档 + 早盘档：盘中最高>5% 或 收盘>2% 算成功。"""
+    """收盘后验证竞价档 + 早盘档：阈值来自可配置规则。"""
     date = date or _today()
     with _FileLock(LOCK):
         data = _load()
+        rules = get_rules(data)
         day = data["days"].get(date, {})
         quotes = None
         out = {}
@@ -406,16 +540,15 @@ def verify_close(date=None):
                 if prev and price:
                     p["close_pct"] = round((price / prev - 1) * 100, 2)
                     p["actual_pct"] = p["close_pct"]
-                hp = p.get("high_pct")
-                cp = p.get("close_pct")
-                p["success"] = bool((hp is not None and hp > INTRADAY_TARGET) or
-                                    (cp is not None and cp > CLOSE_TARGET))
+                p["success"], p["judge_basis"] = _judge(p, "close", rules)
+                p["rule_snapshot"] = _rule_snapshot("close", rules)
                 if p["success"]:
                     succ += 1
             rec["verified"] = True
             rec["verified_at"] = _now()
             rec["success_count"] = succ
             rec["success_rate"] = round(succ / len(rec["picks"]) * 100, 1) if rec["picks"] else 0
+            rec["rule_version"] = rules["version"]
             out[slot] = {"ok": True, "success_count": succ, "success_rate": rec["success_rate"]}
 
         # 验证后进化两档权重
@@ -440,7 +573,7 @@ def _latest_unverified_tail(data, today=None):
 
 
 def verify_tail(date=None):
-    """开盘后验证尾盘档：次日开盘涨幅 >= 2% 算成功。
+    """开盘后验证尾盘档：阈值来自可配置规则。
     date 为选股日；不传则自动找最近未验证的尾盘档（跨周末安全）。开盘价取实时行情 f[5]。"""
     if date is None:
         date = _latest_unverified_tail(_load())
@@ -448,6 +581,7 @@ def verify_tail(date=None):
         return {"ok": False, "error": "无未验证的尾盘档记录"}
     with _FileLock(LOCK):
         data = _load()
+        rules = get_rules(data)
         day = data["days"].get(date, {})
         rec = day.get("tail")
         if not rec or not rec.get("ok") or rec.get("verified"):
@@ -461,14 +595,15 @@ def verify_tail(date=None):
             if op and base:
                 p["next_open_pct"] = round((op / base - 1) * 100, 2)
                 p["actual_pct"] = p["next_open_pct"]
-            nop = p.get("next_open_pct")
-            p["success"] = bool(nop is not None and nop >= NEXT_OPEN_TARGET)
+            p["success"], p["judge_basis"] = _judge(p, "next_open", rules)
+            p["rule_snapshot"] = _rule_snapshot("next_open", rules)
             if p["success"]:
                 succ += 1
         rec["verified"] = True
         rec["verified_at"] = _now()
         rec["success_count"] = succ
         rec["success_rate"] = round(succ / len(rec["picks"]) * 100, 1) if rec["picks"] else 0
+        rec["rule_version"] = rules["version"]
         evolved = _evolve_locked(data, "tail")
         _save(data)
         return {"ok": True, "date": date, "success_count": succ,
@@ -523,8 +658,10 @@ def state():
     """报告页数据：最近 N 天三档记录 + 权重 + 进化历史 + 成功率趋势。"""
     data = _load()
     days = data["days"]
+    rules = get_rules(data)
     recent = []
-    for d in sorted(days.keys(), reverse=True)[:15]:
+    # 返回最近 120 天，供页面按时间段筛选（单日 / 近3日 / 近7日 / 近30日 / 全部）
+    for d in sorted(days.keys(), reverse=True)[:120]:
         day = days[d]
         row = {"date": d}
         for slot in SLOTS:
@@ -537,6 +674,8 @@ def state():
                     "candidates": r.get("candidates"), "analyzed": r.get("analyzed"),
                     "picks": r.get("picks", [])[:N_PICKS],
                     "weights": r.get("weights"),
+                    "rule_version": r.get("rule_version"),
+                    "verified_at": r.get("verified_at"),
                 }
         recent.append(row)
 
@@ -559,9 +698,15 @@ def state():
             "n_picks": N_PICKS,
             "slots": SLOTS,
             "rules": {
-                "close": "盘中最高涨幅>%.0f%% 或 收盘涨幅>%.0f%%" % (INTRADAY_TARGET, CLOSE_TARGET),
-                "next_open": "次日开盘涨幅>=%.0f%%" % NEXT_OPEN_TARGET,
+                "close": rule_text("close", rules),
+                "next_open": rule_text("next_open", rules),
             },
+            "rules_thresholds": {k: rules[k] for k in RULE_KEYS},
+            "rule_version": rules["version"],
+            "rule_updated_at": rules.get("updated_at"),
+            "rule_history": (data.get("rule_history") or [])[-10:],
+            "reverified_at": data.get("reverified_at"),
+            "days_available": len(days),
         },
     }
 
@@ -665,7 +810,19 @@ if __name__ == "__main__":
         print(json.dumps(r, ensure_ascii=False))
     elif cmd == "catchup":
         print(json.dumps(catch_up(), ensure_ascii=False, default=str))
+    elif cmd == "rules":
+        if len(sys.argv) > 2 and sys.argv[2] == "set":
+            kv = {}
+            for a in sys.argv[3:]:
+                if "=" in a:
+                    k, v = a.split("=", 1)
+                    kv[k] = v
+            print(json.dumps(set_rules(kv), ensure_ascii=False))
+        else:
+            print(json.dumps(get_rules(), ensure_ascii=False))
+    elif cmd == "reverify":
+        print(json.dumps(reverify_all(), ensure_ascii=False))
     elif cmd == "state":
         print(json.dumps(state(), ensure_ascii=False))
     else:
-        print("用法: auto_pick.py {generate <auction|morning|tail> | verify <close|tail> | catchup | state}")
+        print("用法: auto_pick.py {generate <auction|morning|tail> | verify <close|tail> | catchup | rules [set k=v ...] | reverify | state}")

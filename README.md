@@ -2,11 +2,23 @@
 
   <h2><b>Kronos-WebUI 本地增强版</b></h2>
 
-  <img src="https://img.shields.io/badge/version-1.16.0-blue" alt="v1.16.0">
+  <img src="https://img.shields.io/badge/version-1.17.0-blue" alt="v1.17.0">
   <img src="https://img.shields.io/badge/platform-macOS%20CPU-lightgrey" alt="platform">
   <img src="https://img.shields.io/badge/stocks-A%E8%82%A1%20%2B%20%E6%B8%AF%E8%82%A1-red" alt="A+HK">
 
 </div>
+
+## 🚀 v1.17.0 版本说明（2026-12-22）
+
+**自动选股判断规则可视化与在线可调、按时间段查看股票列表**
+
+1. `/auto-pick` 表格「成功 / 未达」标记可点击弹窗：展示该股实际涨幅、判定依据、判定时规则快照与版本，不再只给一个结论。
+2. 判断阈值从硬编码改为持久化配置（存 `cache/auto_picks.json` 的 `rules`）：弹窗内直接修改盘中最高 / 收盘 / 次日开盘阈值并保存，历史成功标记与成功率秒级重算，保留变更历史。
+3. 新增 `GET/POST /api/auto-pick/rules` 与 `POST /api/auto-pick/reverify`，CLI 支持 `rules`、`rules set k=v`、`reverify`。
+4. 股票列表支持时间段选择：当日 / 近3日 / 近7日 / 近30日 / 全部 / 自定义起止日期；新增「区间汇总」视图，按股票聚合重复入选次数、平均预测、平均实际与成功率，可展开逐日明细。
+5. 修复个股分析页选中后自动分析卡死（改为「开始分析」按钮）、估值与资金流空值（腾讯字段口径校正 + 新浪历史兜底 + 磁盘缓存）。
+
+---
 
 ## 🚀 v1.16.0 版本说明（2026-12-21）
 

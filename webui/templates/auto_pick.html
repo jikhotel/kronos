@@ -16,7 +16,16 @@
   .lead{color:var(--sub);font-size:13px;margin:0 0 16px;}
   .notice{background:rgba(63,185,80,.08);border:1px solid rgba(63,185,80,.3);border-radius:10px;
     padding:10px 14px;font-size:12.5px;color:var(--sub);margin-bottom:16px;line-height:1.75;}
-  .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;align-items:center;}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center;}
+  .datestr{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px;
+    background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;}
+  .datestr .lbl{color:var(--sub);font-size:12px;font-weight:600;white-space:nowrap;}
+  .dchip{padding:5px 12px;border-radius:7px;border:1px solid var(--line);background:transparent;
+    color:var(--sub);font-size:12.5px;cursor:pointer;font-variant-numeric:tabular-nums;}
+  .dchip:hover{border-color:var(--accent);color:var(--accent);}
+  .dchip.active{background:var(--accent);color:#0d1117;border-color:var(--accent);font-weight:700;}
+  .dchip .dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-left:5px;vertical-align:middle;}
+  .dchip .dot.done{background:#3fb950;} .dchip .dot.part{background:#e3a008;}
   .btn{background:var(--accent);color:#0d1117;border:none;border-radius:8px;padding:9px 15px;font-size:13px;font-weight:600;cursor:pointer;}
   .btn:hover{filter:brightness(1.08);}
   .btn.ghost{background:transparent;color:var(--accent2);border:1px solid var(--accent2);}
@@ -65,7 +74,37 @@
   #toast{position:fixed;bottom:26px;right:26px;background:#21262d;border:1px solid var(--accent);color:var(--ink);
     padding:12px 18px;border-radius:10px;font-size:13px;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:99;}
   #toast.show{opacity:1;transform:none;}
-  @media(max-width:900px){h1{font-size:19px;}.grid2{grid-template-columns:1fr;}.summary{grid-template-columns:repeat(2,1fr);}}
+  .rchip{padding:5px 11px;border-radius:7px;border:1px solid var(--line);background:transparent;
+    color:var(--sub);font-size:12px;cursor:pointer;}
+  .rchip:hover{border-color:var(--accent);color:var(--accent);}
+  .rchip.active{background:var(--accent2);color:#0d1117;border-color:var(--accent2);font-weight:700;}
+  .datestr input[type=date]{background:var(--bg);color:var(--ink);border:1px solid var(--line);
+    border-radius:7px;padding:5px 8px;font-size:12px;color-scheme:dark;}
+  .badge.click{cursor:pointer;transition:.15s;}
+  .badge.click:hover{filter:brightness(1.35);box-shadow:0 0 0 2px rgba(63,185,80,.22);}
+  .mask{position:fixed;inset:0;background:rgba(0,0,0,.68);z-index:80;display:none;
+    align-items:center;justify-content:center;padding:18px;}
+  .mask.show{display:flex;}
+  .modal{background:var(--panel);border:1px solid var(--line);border-radius:14px;width:min(620px,100%);
+    max-height:90vh;overflow:auto;padding:20px 22px;box-shadow:0 18px 60px rgba(0,0,0,.5);}
+  .modal h3{margin:0 0 4px;font-size:17px;}
+  .modal .msub{color:var(--sub);font-size:12px;margin-bottom:14px;}
+  .msec{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:12px;background:var(--bg);}
+  .msec .mtitle{font-size:12px;font-weight:700;color:var(--accent2);margin-bottom:8px;}
+  .kvgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:9px;}
+  .kvgrid .i{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;}
+  .kvgrid .k{color:var(--sub);font-size:11px;}
+  .kvgrid .v{font-size:15px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums;}
+  .basis{color:var(--ink);font-size:12.5px;line-height:1.8;word-break:break-all;}
+  .ruleinputs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+  .ruleinputs label{display:block;font-size:11.5px;color:var(--sub);margin-bottom:4px;}
+  .ruleinputs input{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);
+    border-radius:8px;padding:8px 10px;font-size:14px;font-weight:600;}
+  .ruleinputs input:focus{outline:none;border-color:var(--accent);}
+  .mfoot{display:flex;gap:9px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px;}
+  .hint{color:var(--sub);font-size:11.5px;line-height:1.7;margin-top:8px;}
+  .histline{font-size:11.5px;color:var(--sub);padding:4px 0;border-bottom:1px dashed var(--line);}
+  @media(max-width:900px){h1{font-size:19px;}.grid2{grid-template-columns:1fr;}.summary{grid-template-columns:repeat(2,1fr);}.ruleinputs{grid-template-columns:1fr;}}
 </style>
 </head>
 <body>
@@ -75,7 +114,7 @@
   <p class="lead">竞价档 9:27 · 早盘档 10:00 · 尾盘档 14:40，每档 30 支。收盘/次日开盘验证，按成功率反馈自动调整六因子权重。</p>
 
   <div class="notice">
-    ✅ <b>成功判定</b>：竞价档/早盘档 = 盘中最高涨幅 &gt; 5% <b>或</b> 收盘涨幅 &gt; 2%；尾盘档 = 次日开盘涨幅 ≥ 2%。<br>
+    ✅ <b>成功判定</b>：<span id="ruleText">加载中…</span>（点击表格中的「成功 / 未达」标记可查看依据并修改阈值）<br>
     🧬 <b>自进化</b>：每次验证后，用"成功组 − 失败组"的因子分差异调整该时段权重（学习率 0.18，含均值回归正则），样本≥12 才进化，目标成功率逐日抬升。<br>
     📄 <b>报告</b>：收盘后看竞价档+早盘档验证结果，开盘后看尾盘档验证结果。三档均可在下方切换查看。
   </div>
@@ -83,7 +122,24 @@
   <div class="toolbar">
     <button class="btn ghost" onclick="catchup()">立即补做待办</button>
     <button class="btn ghost" onclick="load()">刷新</button>
+    <button class="btn ghost" onclick="openRuleModal()">⚙️ 判断规则</button>
+    <button class="btn ghost" onclick="reverify()">🔄 按当前规则重算</button>
     <span id="status" style="color:var(--sub);font-size:12px"></span>
+  </div>
+
+  <div class="datestr" id="rangestr">
+    <span class="lbl">⏱ 时间段</span><span id="rangechips"></span>
+    <span style="color:var(--line)">|</span>
+    <input type="date" id="dfrom"><span style="color:var(--sub)">至</span><input type="date" id="dto">
+    <button class="btn sm" onclick="applyCustomRange()">应用</button>
+    <span id="rangeInfo" style="color:var(--sub);font-size:11.5px"></span>
+  </div>
+
+  <div class="datestr" id="datestr">
+    <span class="lbl">📅 选择日期</span><span id="datechips" style="color:var(--sub);font-size:12px">加载中…</span>
+    <span style="color:var(--line)">|</span>
+    <button class="rchip" id="viewDay" onclick="switchView('day')">单日明细</button>
+    <button class="rchip" id="viewAgg" onclick="switchView('agg')">区间汇总</button>
   </div>
 
   <div id="result"><div class="card"><div class="loading">加载中…</div></div></div>
@@ -94,22 +150,200 @@
   </div>
 </div>
 <div id="toast"></div>
+
+<div class="mask" id="ruleMask" onclick="if(event.target===this)closeRuleModal()">
+  <div class="modal">
+    <h3 id="mTitle">成功判定逻辑</h3>
+    <div class="msub" id="mSub"></div>
+    <div class="msec" id="mCtx">
+      <div class="mtitle">实际数据与判定依据</div>
+      <div class="kvgrid" id="mKv"></div>
+      <div class="basis" id="mBasis" style="margin-top:10px"></div>
+      <div class="hint" id="mSnap"></div>
+    </div>
+    <div class="msec">
+      <div class="mtitle">修改判断阈值（保存后按新规则重算全部历史成功标记）</div>
+      <div class="ruleinputs">
+        <div><label>盘中最高涨幅 &gt;</label><input type="number" id="rIntraday" step="0.1" min="-50" max="50"></div>
+        <div><label>收盘涨幅 &gt;</label><input type="number" id="rClose" step="0.1" min="-50" max="50"></div>
+        <div><label>次日开盘涨幅 ≥</label><input type="number" id="rNext" step="0.1" min="-50" max="50"></div>
+      </div>
+      <div class="hint" id="mHist"></div>
+    </div>
+    <div class="mfoot">
+      <button class="btn ghost" onclick="closeRuleModal()">取消</button>
+      <button class="btn" id="mSave" onclick="saveRules()">保存并重算历史</button>
+    </div>
+  </div>
+</div>
 {% include '_stock_modal.html' %}
 <script>
 const $=id=>document.getElementById(id);
-let STATE=null, CUR='auction';
+let STATE=null, CUR='auction', CUR_DATE=null;
+let RANGE='all', VIEW='day', CUSTOM_FROM=null, CUSTOM_TO=null, MODAL_CTX=null;
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function sg(v,d=2){return (v==null||isNaN(v))?'—':(v>0?'+':'')+Number(v).toFixed(d);}
 function cls(v){return v==null?'flat':(v>0?'up':(v<0?'down':'flat'));}
 function pct(v){return (v==null||isNaN(v))?'—':Number(v).toFixed(0)+'%';}
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600);}
+function dateShift(d,n){const t=new Date(d+'T00:00:00');t.setDate(t.getDate()+n);return t.toISOString().slice(0,10);}
 
 function load(){
   fetch('/api/auto-pick/state').then(r=>r.json()).then(d=>{
     if(!d||!d.config){toast('加载失败');return;}
-    STATE=d; render();
+    STATE=d;
+    renderRules();
+    renderRanges();
+    const days=filterDays();
+    if(!CUR_DATE || !days.some(x=>x.date===CUR_DATE)){ CUR_DATE=days[0]?days[0].date:null; }
+    if($('viewDay')) $('viewDay').classList.toggle('active',VIEW==='day');
+    if($('viewAgg')) $('viewAgg').classList.toggle('active',VIEW==='agg');
+    renderDates();
+    render();
   }).catch(e=>toast('加载失败: '+e));
 }
+function renderRules(){
+  const c=STATE.config||{}, r=c.rules||{};
+  const el=$('ruleText'); if(el) el.innerHTML='竞价档/早盘档：'+esc(r.close||'—')+'；尾盘档：'+esc(r.next_open||'—')
+    +' <span style="color:var(--sub)">（规则 v'+(c.rule_version||1)+''
+    +(c.rule_updated_at?'，更新于 '+esc(c.rule_updated_at.slice(5,16)):'')+'）</span>';
+}
+function filterDays(){
+  const all=(STATE&&STATE.days)||[];
+  if(!all.length) return [];
+  if(RANGE==='all') return all;
+  const end=all[0].date;
+  let start=end;
+  if(RANGE==='custom'){ start=CUSTOM_FROM||'0000-01-01'; }
+  else if(RANGE!=='today'){ start=dateShift(end,-(parseInt(RANGE,10)-1)); }
+  return all.filter(x=>x.date>=start && x.date<=(RANGE==='custom'?(CUSTOM_TO||'9999-12-31'):end));
+}
+function renderRanges(){
+  const box=$('rangechips'); if(!box) return;
+  const opts=[['today','当日'],['3','近3日'],['7','近7日'],['30','近30日'],['all','全部']];
+  box.innerHTML=opts.map(([k,n])=>'<button class="rchip '+(RANGE===k?'active':'')+'" onclick="switchRange(\''+k+'\')">'+n+'</button>').join('')
+    +'<button class="rchip '+(RANGE==='custom'?'active':'')+'" onclick="switchRange(\'custom\')">自定义</button>';
+  const days=filterDays(), info=$('rangeInfo');
+  if(info) info.textContent=days.length?('共 '+days.length+' 天 · '+(days[days.length-1].date)+' ~ '+days[0].date):'该区间暂无数据';
+}
+function switchRange(r){
+  RANGE=r;
+  if(r==='custom' && !CUSTOM_FROM){ const all=(STATE&&STATE.days)||[]; CUSTOM_FROM=all.length?all[all.length-1].date:null; CUSTOM_TO=all.length?all[0].date:null; }
+  if(CUSTOM_FROM){$('dfrom').value=CUSTOM_FROM;$('dto').value=CUSTOM_TO;}
+  const days=filterDays();
+  CUR_DATE=days.length?days[0].date:null;
+  renderRanges(); renderDates(); render();
+}
+function applyCustomRange(){
+  const a=$('dfrom').value, b=$('dto').value;
+  if(!a||!b){toast('请选择起止日期');return;}
+  if(a>b){toast('开始日期不能晚于结束日期');return;}
+  CUSTOM_FROM=a; CUSTOM_TO=b; RANGE='custom';
+  const days=filterDays(); CUR_DATE=days.length?days[0].date:null;
+  renderRanges(); renderDates(); render();
+}
+function switchView(v){
+  VIEW=v;
+  $('viewDay').classList.toggle('active',v==='day');
+  $('viewAgg').classList.toggle('active',v==='agg');
+  render();
+}
+function renderDates(){
+  const box=$('datechips'); if(!box) return;
+  const days=filterDays();
+  if(!days.length){box.textContent='该区间暂无数据';return;}
+  box.innerHTML=days.map(row=>{
+    const slots=['auction','morning','tail'].filter(s=>row[s]&&row[s].ok);
+    const verified=slots.filter(s=>row[s].verified).length;
+    const dots=slots.length?('<span class="dot '+(verified===slots.length?'done':'part')+'"></span>'):'';
+    return '<button class="dchip '+(row.date===CUR_DATE?'active':'')+'" onclick="switchDate(\''+row.date+'\')">'
+      +esc(row.date)+dots+'</button>';
+  }).join('');
+}
+function switchDate(d){ CUR_DATE=d; renderDates(); render(); }
+function findPick(ctx){
+  const row=(STATE.days||[]).find(x=>x.date===ctx.date);
+  const rec=row&&row[ctx.slot];
+  if(!rec) return null;
+  const p=(rec.picks||[]).find(x=>x.code===ctx.code);
+  return p?{p:p,rec:rec}:null;
+}
+function basisOf(p,mode,t){
+  if(p.judge_basis) return p.judge_basis;
+  if(mode==='close'){
+    const hp=p.high_pct, cp=p.close_pct;
+    const a=hp!=null&&hp>t.intraday_target, b=cp!=null&&cp>t.close_target;
+    return '盘中最高 '+(hp==null?'—':sg(hp)+'%')+' '+(a?'>':'≤')+' '+t.intraday_target+'%；'
+      +'收盘 '+(cp==null?'—':sg(cp)+'%')+' '+(b?'>':'≤')+' '+t.close_target+'% → '+(a||b?'成功':'未达');
+  }
+  const n=p.next_open_pct, ok=n!=null&&n>=t.next_open_target;
+  return '次日开盘 '+(n==null?'—':sg(n)+'%')+' '+(ok?'≥':'<')+' '+t.next_open_target+'% → '+(ok?'成功':'未达');
+}
+function openRuleModal(arg){
+  MODAL_CTX=null;
+  try{ if(arg) MODAL_CTX=JSON.parse(decodeURIComponent(arg)); }catch(e){}
+  const c=STATE.config||{}, t=c.rules_thresholds||{}, ctx=MODAL_CTX;
+  $('rIntraday').value=t.intraday_target!=null?t.intraday_target:5;
+  $('rClose').value=t.close_target!=null?t.close_target:2;
+  $('rNext').value=t.next_open_target!=null?t.next_open_target:2;
+  $('mCtx').style.display=ctx?'':'none';
+  const slotName={auction:'竞价档',morning:'早盘档',tail:'尾盘档'};
+  $('mSub').textContent=ctx
+    ? (esc(ctx.date)+' · '+esc(slotName[ctx.slot]||ctx.slot)+' · 当前规则 v'+(c.rule_version||1))
+    : ('当前规则 v'+(c.rule_version||1)+(c.rule_updated_at?(' · 更新于 '+esc(c.rule_updated_at)):''));
+  if(ctx){
+    const found=findPick(ctx);
+    if(found){
+      const p=found.p, rec=found.rec, mode=rec.verify_rule||c.slots[ctx.slot].verify;
+      const items=mode==='close'
+        ? [['竞价/开盘',p.open_pct],['盘中最高',p.high_pct],['收盘涨幅',p.close_pct]]
+        : [['竞价/开盘',p.open_pct],['选股时价',p.price],['次日开盘',p.next_open_pct]];
+      $('mKv').innerHTML=items.map(([k,v])=>'<div class="i"><div class="k">'+esc(k)+'</div><div class="v '+cls(v)+'">'
+        +(typeof v==='number'?sg(v)+'%':esc(v))+'</div></div>').join('');
+      $('mTitle').textContent='判断依据 · '+(p.name||'')+'（'+(p.code||'')+'）';
+      $('mBasis').innerHTML='<b style="color:'+(p.success?'var(--up)':'var(--down)')+'">'
+        +(rec.verified?(p.success?'✅ 成功':'❌ 未达'):'⏳ 待验证')+'</b>　'+esc(basisOf(p,mode,t));
+      $('mBasis').innerHTML+='<div style="color:var(--sub);font-size:11.5px;margin-top:6px">判定规则：'
+        +esc(mode==='close'?c.rules.close:c.rules.next_open)+'</div>';
+      const snap=p.rule_snapshot;
+      $('mSnap').textContent=snap?('判定时规则快照 v'+snap.version+'：'
+        +(mode==='close'?('最高 >'+snap.intraday_target+'% / 收盘 >'+snap.close_target+'%'):('次日开盘 ≥'+snap.next_open_target+'%')))
+        :'该记录未保存规则快照，按当前规则展示。';
+    }else{
+      $('mTitle').textContent='判断依据 · '+(ctx.name||ctx.code);
+      $('mKv').innerHTML=''; $('mBasis').textContent='未找到该日期的股票记录'; $('mSnap').textContent='';
+    }
+  }else{
+    $('mTitle').textContent='成功判定逻辑';
+  }
+  const hist=c.rule_history||[];
+  $('mHist').innerHTML=hist.length?('<div style="margin-top:8px">最近变更：</div>'+hist.slice(-3).reverse().map(x=>
+    '<div class="histline">v'+x.version+' · '+esc(x.time||'')+' · '+esc(JSON.stringify(x.old))+' → '+esc(JSON.stringify(x.new))+'</div>').join('')):'暂无变更记录';
+  $('ruleMask').classList.add('show');
+}
+function closeRuleModal(){ $('ruleMask').classList.remove('show'); MODAL_CTX=null; }
+function saveRules(){
+  const body={intraday_target:$('rIntraday').value,close_target:$('rClose').value,
+              next_open_target:$('rNext').value,reverify:true};
+  const btn=$('mSave'); btn.disabled=true; btn.textContent='保存中…';
+  fetch('/api/auto-pick/rules',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+    .then(r=>r.json()).then(d=>{
+      btn.disabled=false; btn.textContent='保存并重算历史';
+      if(!d.ok){toast('保存失败：'+(d.error||'未知错误'));return;}
+      closeRuleModal();
+      toast('规则已更新至 v'+d.rules.version+(d.reverified?(' · 重算 '+d.reverified.picks+' 条记录'):''));
+      load();
+    }).catch(e=>{btn.disabled=false;btn.textContent='保存并重算历史';toast('保存失败：'+e);});
+}
+function reverify(){
+  if(!confirm('按当前规则重算全部历史成功标记？')) return;
+  fetch('/api/auto-pick/reverify',{method:'POST'}).then(r=>r.json()).then(d=>{
+    toast(d.ok?('已重算 '+d.picks+' 条记录'):('失败：'+(d.error||'未知错误')));
+    if(d.ok) load();
+  }).catch(e=>toast('重算失败：'+e));
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeRuleModal();});
+
 function catchup(){
   $('status').textContent='正在补做待办（选股/验证约需 30 秒）…';
   fetch('/api/auto-pick/catchup',{method:'POST'}).then(r=>r.json()).then(d=>{
@@ -127,14 +361,22 @@ function render(){
   let h='<div class="card"><div class="tabs">'+tabHtml+'</div>'
     +'<div class="sub">'+esc(slots[CUR].desc)+' · 成功规则：'+esc(cfg.rules[slots[CUR].verify])+' · 每档 '+cfg.n_picks+' 支</div>';
 
-  // 找该档最新有记录的日期
+  // 按选中日期 + 当前档位取记录；区间汇总模式允许选中日无该档记录
   const days=STATE.days||[];
-  let rec=null, recDate='';
-  for(const row of days){ if(row[CUR]&&row[CUR].ok){rec=row[CUR];recDate=row.date;break;} }
-  if(!rec){
-    h+='<div class="empty">该档暂无记录。到点时自动生成，或点「立即补做待办」。</div></div>';
+  let row=days.find(x=>x.date===CUR_DATE)||null;
+  let rec=row&&row[CUR];
+  if((!rec||!rec.ok) && VIEW==='day'){
+    const hasOther=['auction','morning','tail'].filter(s=>row&&row[s]&&row[s].ok);
+    h+='<div class="empty">'+(CUR_DATE?esc(CUR_DATE)+' ':'')+esc(slots[CUR].name)+'暂无记录。'
+      +(hasOther.length?('当日已有：'+hasOther.map(s=>slots[s].name).join('、')):'到点时自动生成，或点「立即补做待办」')+'。</div></div>';
     $('result').innerHTML=h; return;
   }
+  if(!rec||!rec.ok){
+    const alt=filterDays().find(x=>x[CUR]&&x[CUR].ok);
+    if(!alt){ h+='<div class="empty">该时间段暂无 '+esc(slots[CUR].name)+' 记录</div></div>'; $('result').innerHTML=h; return; }
+    row=alt; rec=alt[CUR];
+  }
+  const recDate=CUR_DATE;
   const picks=rec.picks||[];
   const rate=rec.success_rate;
   const verdict=rec.verified
@@ -148,34 +390,42 @@ function render(){
     +'<div class="i"><div class="k">成功判定</div><div class="v" style="font-size:15px">'+verdict+'</div></div>'
     +'</div></div>';
 
-  // 选股表
-  h+='<div class="card"><h2>🏆 '+esc(slots[CUR].name)+' · Top'+cfg.n_picks+' <span style="font-size:11px;color:var(--sub);font-weight:400">· 代码/名称可点击看走势</span></h2><div class="tablewrap"><table><thead><tr>'
-    +'<th class="left">#</th><th class="left">代码</th><th class="left">名称</th>'
-    +'<th>预测涨幅</th><th>竞价/开盘</th>'
-    +'<th>'+(slots[CUR].verify==='close'?'盘中最高':'次日开盘')+'</th>'
-    +'<th>'+(slots[CUR].verify==='close'?'收盘涨幅':'—')+'</th>'
-    +'<th>结果</th><th>成交额</th><th>主力净流入</th><th>行业</th><th class="left">入选理由</th>'
-    +'</tr></thead><tbody>';
-  picks.forEach(p=>{
-    const hi=slots[CUR].verify==='close'?p.high_pct:p.next_open_pct;
-    const cl=slots[CUR].verify==='close'?p.close_pct:null;
-    const badge=rec.verified?(p.success?'<span class="badge ok">成功</span>':'<span class="badge wait">未达</span>'):'—';
-    h+='<tr>'
-      +'<td class="left"><span class="rk '+((p.rank||0)<=3?'top':'')+'">'+(p.rank||'')+'</span></td>'
-      +'<td class="left">'+ksLink(p.code,p.name,p.code)+'</td>'
-      +'<td class="left name">'+ksLink(p.code,p.name,p.name)+'</td>'
-      +'<td class="pred">'+sg(p.pred_pct)+'%</td>'
-      +'<td class="'+cls(p.open_pct)+'">'+sg(p.open_pct)+'%</td>'
-      +'<td class="'+cls(hi)+'">'+(rec.verified?sg(hi)+'%':'—')+'</td>'
-      +'<td class="'+cls(cl)+'">'+(cl!=null?sg(cl)+'%':'—')+'</td>'
-      +'<td>'+badge+'</td>'
-      +'<td>'+yi(p.amount)+'</td>'
-      +'<td class="'+cls(p.main_net)+'">'+yi(p.main_net)+'</td>'
-      +'<td>'+esc(p.industry||'—')+'</td>'
-      +'<td class="left"><div class="reason">'+(p.reasons||[]).map(r=>'<span class="tag">'+esc(r)+'</span>').join('')+'</div></td>'
-      +'</tr>';
-  });
-  h+='</tbody></table></div></div>';
+  // 选股表：单日明细 / 区间汇总
+  const titleDate=VIEW==='agg'?('区间汇总 · '+filterDays().length+' 天'):esc(recDate);
+  h+='<div class="card"><h2>🏆 '+titleDate+' '+esc(slots[CUR].name)+' · Top'+cfg.n_picks
+    +' <span style="font-size:11px;color:var(--sub);font-weight:400">· 代码/名称可点击看走势 · 结果标记可点击查看判定依据</span></h2>';
+  if(VIEW==='day'){
+    h+='<div class="tablewrap"><table><thead><tr>'
+      +'<th class="left">#</th><th class="left">代码</th><th class="left">名称</th>'
+      +'<th>预测涨幅</th><th>竞价/开盘</th>'
+      +'<th>'+(slots[CUR].verify==='close'?'盘中最高':'次日开盘')+'</th>'
+      +'<th>'+(slots[CUR].verify==='close'?'收盘涨幅':'—')+'</th>'
+      +'<th>结果</th><th>成交额</th><th>主力净流入</th><th>行业</th><th class="left">入选理由</th>'
+      +'</tr></thead><tbody>';
+    picks.forEach(p=>{
+      const hi=slots[CUR].verify==='close'?p.high_pct:p.next_open_pct;
+      const cl=slots[CUR].verify==='close'?p.close_pct:null;
+      h+='<tr>'
+        +'<td class="left"><span class="rk '+((p.rank||0)<=3?'top':'')+'">'+(p.rank||'')+'</span></td>'
+        +'<td class="left">'+ksLink(p.code,p.name,p.code)+'</td>'
+        +'<td class="left name">'+ksLink(p.code,p.name,p.name)+'</td>'
+        +'<td class="pred">'+sg(p.pred_pct)+'%</td>'
+        +'<td class="'+cls(p.open_pct)+'">'+sg(p.open_pct)+'%</td>'
+        +'<td class="'+cls(hi)+'">'+(rec.verified?sg(hi)+'%':'—')+'</td>'
+        +'<td class="'+cls(cl)+'">'+(cl!=null?sg(cl)+'%':'—')+'</td>'
+        +'<td>'+verdictBadge(p,recDate,CUR,rec)+'</td>'
+        +'<td>'+yi(p.amount)+'</td>'
+        +'<td class="'+cls(p.main_net)+'">'+yi(p.main_net)+'</td>'
+        +'<td>'+esc(p.industry||'—')+'</td>'
+        +'<td class="left"><div class="reason">'+(p.reasons||[]).map(r=>'<span class="tag">'+esc(r)+'</span>').join('')+'</div></td>'
+        +'</tr>';
+    });
+    h+='</tbody></table></div>';
+  } else {
+    const rows=filterDays().filter(x=>x[CUR]&&x[CUR].ok);
+    h+=aggTable(rows,CUR,slots[CUR].verify);
+  }
+  h+='</div>';
 
   // 成功率趋势 + 权重
   h+='<div class="grid2">';
@@ -208,6 +458,58 @@ function render(){
 }
 
 function switchSlot(s){ CUR=s; render(); }
+function verdictBadge(p,date,slot,rec){
+  if(!rec||!rec.verified) return '—';
+  const arg=encodeURIComponent(JSON.stringify({code:p.code,name:p.name,date:date,slot:slot}));
+  return '<span class="badge '+(p.success?'ok click':'wait click')+'" title="点击查看判断依据并修改规则" '
+    +'onclick="openRuleModal(\''+arg+'\')">'+(p.success?'成功':'未达')+'</span>';
+}
+function aggTable(rows,slot,mode){
+  const map={};
+  rows.forEach(r=>{
+    (r[slot].picks||[]).forEach(p=>{
+      const it=map[p.code]||(map[p.code]={code:p.code,name:p.name,items:[],pred:0,act:0,nact:0,succ:0,verified:0});
+      it.items.push({date:r.date,p:p,rec:r[slot]});
+      it.pred+=(p.pred_pct||0);
+      const a=mode==='close'?(p.close_pct!=null?p.close_pct:p.high_pct):p.next_open_pct;
+      if(a!=null){it.act+=a;it.nact++;}
+      if(r[slot].verified){it.verified++;if(p.success)it.succ++;}
+    });
+  });
+  const list=Object.values(map).sort((a,b)=>
+    (b.verified?b.succ/b.verified:0)-(a.verified?a.succ/a.verified:0) || b.items.length-a.items.length);
+  let h='<div class="sub">按股票汇总所选时间段内的重复入选情况；点击「展开」查看每一天的判定依据。</div>';
+  if(!list.length) return h+'<div class="empty">该时间段暂无记录</div>';
+  h+='<div class="tablewrap"><table style="min-width:900px"><thead><tr>'
+    +'<th class="left">代码</th><th class="left">名称</th><th>入选次数</th><th>最近日期</th>'
+    +'<th>平均预测</th><th>平均实际</th><th>成功/验证</th><th>成功率</th><th class="left">每日明细</th></tr></thead><tbody>';
+  list.forEach(it=>{
+    const n=it.items.length;
+    const rate=it.verified?Math.round(it.succ/it.verified*100):null;
+    const ap=it.pred/n, aa=it.nact?it.act/it.nact:null;
+    let det='<table style="min-width:0;width:100%;font-size:11.5px"><thead><tr><th class="left">日期</th><th>#</th><th>预测</th>'
+      +'<th>'+(mode==='close'?'最高/收盘':'次日开盘')+'</th><th>结果</th></tr></thead><tbody>';
+    it.items.slice().reverse().forEach(x=>{
+      const hi=mode==='close'?x.p.high_pct:x.p.next_open_pct;
+      det+='<tr><td class="left">'+esc(x.date)+'</td><td>'+(x.p.rank||'')+'</td>'
+        +'<td class="'+cls(x.p.pred_pct)+'">'+sg(x.p.pred_pct)+'%</td>'
+        +'<td class="'+cls(hi)+'">'+sg(hi)+'%</td>'
+        +'<td>'+verdictBadge(x.p,x.date,slot,x.rec)+'</td></tr>';
+    });
+    det+='</tbody></table>';
+    h+='<tr>'
+      +'<td class="left">'+ksLink(it.code,it.name,it.code)+'</td>'
+      +'<td class="left">'+ksLink(it.code,it.name,it.name)+'</td>'
+      +'<td>'+n+'</td><td>'+esc(it.items[0].date)+'</td>'
+      +'<td class="'+cls(ap)+'">'+sg(ap)+'%</td>'
+      +'<td class="'+cls(aa)+'">'+sg(aa)+'%</td>'
+      +'<td>'+(it.verified?(it.succ+'/'+it.verified):'—')+'</td>'
+      +'<td class="'+(rate==null?'flat':(rate>=50?'up':'down'))+'">'+(rate==null?'—':rate+'%')+'</td>'
+      +'<td class="left"><details><summary style="cursor:pointer;color:var(--accent2)">展开 '+n+' 条</summary>'+det+'</details></td>'
+      +'</tr>';
+  });
+  return h+'</tbody></table></div>';
+}
 function kv(k,v){return '<div class="i"><div class="k">'+esc(k)+'</div><div class="v">'+esc(v)+'</div></div>';}
 function yi(v){return v==null?'—':(Math.abs(v)>=1e8?(v/1e8).toFixed(2)+'亿':(Math.abs(v)>=1e4?(v/1e4).toFixed(0)+'万':v.toFixed(0)));}
 
@@ -247,6 +549,9 @@ function drawTrend(){
     plugins:{legend:{display:false}}}});
 }
 load();
+// 每 60 秒自动刷新：定时任务新落盘的日期/档位会自动出现在页面上。
+// SPA 切页后本视图 display:none，用 offsetParent 判断是否可见，避免后台空转。
+setInterval(()=>{ const r=$('result'); if(r&&r.offsetParent&&!document.hidden) load(); }, 60000);
 </script>
 </body>
 </html>

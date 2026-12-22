@@ -1522,6 +1522,36 @@ try:
         except Exception as e:
             return jsonify({'ok': False, 'error': str(e)}), 500
 
+    # 成功判定规则：读取 / 在线修改（修改后按新规则重算历史成功标记）
+    @app.route('/api/auto-pick/rules', methods=['GET', 'POST'])
+    def api_auto_pick_rules():
+        try:
+            import auto_pick as ap
+            if request.method == 'GET':
+                r = ap.get_rules()
+                return jsonify({'ok': True, 'rules': r, 'text': {
+                    'close': ap.rule_text('close', r),
+                    'next_open': ap.rule_text('next_open', r)}})
+            body = request.get_json(silent=True) or {}
+            reverify = body.pop('reverify', True)
+            if isinstance(reverify, str):
+                reverify = reverify.lower() in ('1', 'true', 'yes', 'on')
+            if isinstance(body.get('rules'), dict):
+                body = body['rules']
+            return jsonify(ap.set_rules(body, reverify=bool(reverify)))
+        except ValueError as e:
+            return jsonify({'ok': False, 'error': str(e)}), 400
+        except Exception as e:
+            return jsonify({'ok': False, 'error': str(e)}), 500
+
+    @app.route('/api/auto-pick/reverify', methods=['POST'])
+    def api_auto_pick_reverify():
+        try:
+            import auto_pick as ap
+            return jsonify(ap.reverify_all())
+        except Exception as e:
+            return jsonify({'ok': False, 'error': str(e)}), 500
+
     @app.route('/api/daily-pick/verify', methods=['POST'])
     def api_daily_pick_verify():
         data = kronos_daily_pick._load()

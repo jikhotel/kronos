@@ -135,23 +135,32 @@ def _news_score(name, code, max_items=6):
 
 
 def _fast_kline(code, count=70):
-    """早盘专用的轻量 K 线抓取：单 host、短超时、不重试，避免限流时拖垮整体。"""
+    """早盘专用轻量 K 线：双 host 兜底、短超时、不重试，避免限流拖垮整体。"""
     full = sd._full_code(code)
     param = full + ",day,,," + str(count) + ",qfq"
-    url = "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=" + param
-    try:
-        req = urllib.request.Request(url, headers={"User-Agent": sd.UA, "Referer": "http://gu.qq.com/"})
-        d = json.loads(urllib.request.urlopen(req, timeout=5).read().decode("utf-8", "ignore"))
-        s = (d.get("data") or {}).get(full, {})
-        series = s.get("qfqday") or s.get("day") or s.get("data") or []
-        bars = []
-        for r in series[-count:]:
-            if isinstance(r, (list, tuple)) and len(r) >= 6:
-                bars.append({"date": str(r[0]), "open": sd._num(r[1]), "close": sd._num(r[2]),
-                             "high": sd._num(r[3]), "low": sd._num(r[4]), "volume": sd._num(r[5])})
-        return bars
-    except Exception:
-        return []
+    hosts = [
+        "https://proxy.finance.qq.com/ifzqgtimg/appstock/app/fqkline/get",
+        "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get",
+    ]
+    for host in hosts:
+        try:
+            req = urllib.request.Request(host + "?param=" + param,
+                                         headers={"User-Agent": sd.UA, "Referer": "https://gu.qq.com/"})
+            d = json.loads(urllib.request.urlopen(req, timeout=5).read().decode("utf-8", "ignore"))
+            s = (d.get("data") or {}).get(full, {})
+            series = s.get("qfqday") or s.get("day") or s.get("data") or []
+            if not series:
+                continue
+            bars = []
+            for r in series[-count:]:
+                if isinstance(r, (list, tuple)) and len(r) >= 6:
+                    bars.append({"date": str(r[0]), "open": sd._num(r[1]), "close": sd._num(r[2]),
+                                 "high": sd._num(r[3]), "low": sd._num(r[4]), "volume": sd._num(r[5])})
+            if bars:
+                return bars
+        except Exception:
+            continue
+    return []
 
 
 def _tech_score(code):
