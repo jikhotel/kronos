@@ -402,7 +402,8 @@ function render(){
       +'<th>'+(slots[CUR].verify==='close'?'收盘涨幅':'—')+'</th>'
       +'<th>结果</th><th>成交额</th><th>主力净流入</th><th>行业</th><th class="left">入选理由</th>'
       +'</tr></thead><tbody>';
-    picks.forEach(p=>{
+    // 每次推荐列表强制按预计（预测）涨幅由高到低展示
+    picks.slice().sort((a,b)=>(b.pred_pct!=null?b.pred_pct:-999)-(a.pred_pct!=null?a.pred_pct:-999)).forEach(p=>{
       const hi=slots[CUR].verify==='close'?p.high_pct:p.next_open_pct;
       const cl=slots[CUR].verify==='close'?p.close_pct:null;
       h+='<tr>'
@@ -476,8 +477,11 @@ function aggTable(rows,slot,mode){
       if(r[slot].verified){it.verified++;if(p.success)it.succ++;}
     });
   });
+  // 统一按平均预计涨幅由高到低；相同时按入选次数、成功率兜底
   const list=Object.values(map).sort((a,b)=>
-    (b.verified?b.succ/b.verified:0)-(a.verified?a.succ/a.verified:0) || b.items.length-a.items.length);
+    (b.pred/Math.max(1,b.items.length))-(a.pred/Math.max(1,a.items.length))
+    || b.items.length-a.items.length
+    || (b.verified?b.succ/b.verified:0)-(a.verified?a.succ/a.verified:0));
   let h='<div class="sub">按股票汇总所选时间段内的重复入选情况；点击「展开」查看每一天的判定依据。</div>';
   if(!list.length) return h+'<div class="empty">该时间段暂无记录</div>';
   h+='<div class="tablewrap"><table style="min-width:900px"><thead><tr>'

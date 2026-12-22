@@ -123,7 +123,8 @@ function verify(){
 }
 function render(d){
   if(!d||!d.picks){$('result').innerHTML='<div class="card"><div class="empty">无数据</div></div>';return;}
-  const picks=d.picks||[];
+  // 每次推荐列表强制按预计（预测）涨幅由高到低展示
+  const picks=(d.picks||[]).slice().sort((a,b)=>(b.pred_pct!=null?b.pred_pct:-999)-(a.pred_pct!=null?a.pred_pct:-999));
   let h='<div class="card"><h2>📅 '+esc(d.date)+' 早盘推荐 <span style="font-size:11px;color:var(--sub)">'+esc(d.generated_at||'')+'</span></h2>';
   h+='<div class="summary">'
     +kv('推荐数量',picks.length+' 只')
