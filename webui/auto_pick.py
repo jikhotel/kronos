@@ -394,8 +394,16 @@ def generate(slot, date=None, force=False):
 
         t0 = time.time()
         cands, spot_src = _candidates()
+        # 接口偶发抖动（东财限流 + 腾讯批量失败）不要直接写死失败记录：
+        # 指数退避重试 2 次，并标记 retryable 供 catch_up / 页面补做再次触发。
+        retries = 0
+        while not cands and retries < 2:
+            retries += 1
+            time.sleep(3 * retries)
+            cands, spot_src = _candidates()
         if not cands:
-            rec = {"ok": False, "date": date, "slot": slot, "error": "候选池为空（行情接口不可用）",
+            rec = {"ok": False, "date": date, "slot": slot, "retryable": True,
+                   "error": "候选池为空（行情接口不可用，已重试 %d 次）" % retries,
                    "generated_at": _now()}
             day[slot] = rec
             _save(data)
@@ -688,11 +696,20 @@ def state():
             if r.get("verified"):
                 trend[slot].append({"date": d, "rate": r.get("success_rate", 0)})
 
+    # 可重试的失败任务（接口抖动导致候选池为空），供页面提示手动/自动补做
+    retryable = []
+    for d in sorted(days.keys(), reverse=True)[:5]:
+        for slot in SLOTS:
+            r = days[d].get(slot) or {}
+            if r.get("ok") is False and r.get("retryable"):
+                retryable.append({"date": d, "slot": slot, "error": r.get("error")})
+
     return {
         "days": recent,
         "weights": data["weights"],
         "evolution": data["evolution"][-40:],
         "trend": trend,
+        "retryable": retryable,
         "asof": data.get("asof"),
         "config": {
             "n_picks": N_PICKS,
@@ -776,11 +793,14 @@ def start_scheduler():
                     ]
                     for key, lo, hi, fn in jobs:
                         if lo <= hm <= hi and last.get(key) != d:
+                            ok = False
                             try:
-                                fn()
+                                r = fn()
+                                ok = bool(r.get("ok")) if isinstance(r, dict) else True
                             except Exception:
-                                pass
-                            last[key] = d
+                                ok = False
+                            # 失败不锁定当天，下个 20 秒周期继续重试（窗口内）
+                            last[key] = d if ok else None
             except Exception:
                 pass
             time.sleep(20)

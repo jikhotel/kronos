@@ -193,6 +193,8 @@ function load(){
   fetch('/api/auto-pick/state').then(r=>r.json()).then(d=>{
     if(!d||!d.config){toast('加载失败');return;}
     STATE=d;
+    const rt=d.retryable||[];
+    if($('status')&&rt.length){$('status').innerHTML='<span style="color:#e3a008">⚠️ '+rt.length+' 个任务失败待重试，点「立即补做待办」</span>';}
     renderRules();
     renderRanges();
     const days=filterDays();
