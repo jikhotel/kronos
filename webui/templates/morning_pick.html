@@ -15,7 +15,16 @@
   .lead{color:var(--sub);font-size:13px;margin:0 0 16px;}
   .notice{background:rgba(227,160,8,.1);border:1px solid rgba(227,160,8,.35);border-radius:10px;
     padding:10px 14px;font-size:12.5px;color:var(--sub);margin-bottom:16px;line-height:1.7;}
-  .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;align-items:center;}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center;}
+  .datestr{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px;
+    background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;}
+  .datestr .lbl{color:var(--sub);font-size:12px;font-weight:600;white-space:nowrap;}
+  .dchip{padding:5px 12px;border-radius:7px;border:1px solid var(--line);background:transparent;
+    color:var(--sub);font-size:12.5px;cursor:pointer;font-variant-numeric:tabular-nums;}
+  .dchip:hover{border-color:var(--accent);color:var(--accent);}
+  .dchip.active{background:var(--accent);color:#0d1117;border-color:var(--accent);font-weight:700;}
+  .dchip .dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-left:5px;vertical-align:middle;}
+  .dchip .dot.done{background:#3fb950;} .dchip .dot.part{background:#e3a008;}
   .btn{background:var(--accent);color:#0d1117;border:none;border-radius:8px;padding:9px 16px;font-size:13px;font-weight:600;cursor:pointer;}
   .btn:hover{filter:brightness(1.08);}
   .btn.ghost{background:transparent;color:var(--accent2);border:1px solid var(--accent2);}
@@ -79,6 +88,8 @@
     <span id="status" style="color:var(--sub);font-size:12px"></span>
   </div>
 
+  <div class="datestr" id="datestr"><span class="lbl">📅 选择日期</span><span id="datechips" style="color:var(--sub);font-size:12px">加载中…</span></div>
+
   <div id="result"><div class="card"><div class="loading">加载中…</div></div></div>
 
   <div class="foot">
@@ -91,6 +102,7 @@
 {% include '_table_sort.html' %}
 <script>
 const $=id=>document.getElementById(id);
+let DAYS=[], CUR_DATE=null;
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function sg(v,d=2){return (v==null||isNaN(v))?'—':(v>0?'+':'')+Number(v).toFixed(d);}
 function cls(v){return v==null?'flat':(v>0?'up':(v<0?'down':'flat'));}
@@ -99,18 +111,27 @@ function yi(v){return v==null?'—':(Math.abs(v)>=1e8?(v/1e8).toFixed(2)+'亿':(
 
 function load(){
   fetch('/api/morning-pick/state').then(r=>r.json()).then(d=>{
-    const days=d.days||[];
-    if(!days.length){$('result').innerHTML='<div class="card"><div class="empty">暂无记录，点击「生成今日 9:26 推荐」开始</div></div>';return;}
-    render(days[0]);
+    DAYS=d.days||[];
+    if(!DAYS.length){$('datechips').textContent='暂无数据';$('result').innerHTML='<div class="card"><div class="empty">暂无记录，点击「生成今日 9:26 推荐」开始</div></div>';return;}
+    const dates=DAYS.map(x=>x.date);
+    if(!CUR_DATE||!dates.includes(CUR_DATE)) CUR_DATE=dates[0];
+    renderDates();
+    render(DAYS.find(x=>x.date===CUR_DATE)||DAYS[0]);
   }).catch(e=>toast('加载失败: '+e));
 }
+function renderDates(){
+  const box=$('datechips');if(!box)return;
+  box.innerHTML=DAYS.map(x=>'<button class="dchip '+(x.date===CUR_DATE?'active':'')+'" onclick="switchDate(\''+x.date+'\')">'
+    +esc(x.date)+'<span class="dot '+(x.verified?'done':'part')+'"></span></button>').join('');
+}
+function switchDate(d){CUR_DATE=d;renderDates();render(DAYS.find(x=>x.date===CUR_DATE)||DAYS[0]);}
 function gen(){
   $('status').textContent='正在生成（全A筛选+消息面+K线，约 30 秒）…';
   fetch('/api/morning-pick/generate',{method:'POST'}).then(r=>r.json()).then(d=>{
     $('status').textContent='';
     if(!d.ok){toast('生成失败: '+(d.error||'未知'));return;}
     toast('已生成 '+d.picks.length+' 只，分析 '+d.analyzed+' 只');
-    render(d);
+    CUR_DATE=d.date; load();
   }).catch(e=>{$('status').textContent='';toast('生成失败: '+e);});
 }
 function verify(){

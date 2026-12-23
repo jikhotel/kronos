@@ -19,6 +19,15 @@
   .btn.ghost{background:transparent;color:var(--accent2);border:1px solid var(--accent2);}
   .btn:disabled{opacity:.5;cursor:not-allowed;}
   .toolbar{display:flex;gap:8px;flex-wrap:wrap;}
+  .datestr{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:18px;
+    background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;}
+  .datestr .lbl{color:var(--sub);font-size:12px;font-weight:600;white-space:nowrap;}
+  .dchip{padding:5px 12px;border-radius:7px;border:1px solid var(--line);background:transparent;
+    color:var(--sub);font-size:12.5px;cursor:pointer;font-variant-numeric:tabular-nums;}
+  .dchip:hover{border-color:var(--accent);color:var(--accent);}
+  .dchip.active{background:var(--accent);color:#0d1117;border-color:var(--accent);font-weight:700;}
+  .hist-row{cursor:pointer;}
+  .hist-row:hover{background:var(--bg);border-radius:6px;}
   /* 统计卡 */
   .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:18px;}
   .stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;position:relative;overflow:hidden;}
@@ -100,6 +109,8 @@
     </div>
   </div>
 
+  <div class="datestr" id="datestr"><span class="lbl">📅 选择日期</span><span id="datechips" style="color:var(--sub);font-size:12px">加载中…</span></div>
+
   <div id="panels"></div>
 
   <details class="history">
@@ -117,6 +128,7 @@
 {% include '_stock_modal.html' %}
 {% include '_table_sort.html' %}
 <script>
+let RECORDS=[], CUR_DATE=null;
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600);}
 function cls(v){return v==null?'flat':(v>0?'up':(v<0?'down':'flat'));}
 function sg(v,d=2){return v==null?'—':(v>0?'+':'')+v.toFixed(d);}
@@ -172,18 +184,16 @@ function load(){
         document.getElementById('bar-'+slot).style.width=s.rate+'%';
       }
     }
-    // 今日两场面板
-    const today=d.records.find(r=>r.today)||d.records[0];
-    let html='';
-    if(today){
-      html+=renderPanel(today.date,'morning',today.morning);
-      html+=renderPanel(today.date,'afternoon',today.afternoon);
-    }else{html='<div class="panel"><div class="empty">暂无推荐记录，点击右上角「生成」开始</div></div>';}
-    document.getElementById('panels').innerHTML=html;
+    // 日期选择 + 选中日期的两场面板
+    RECORDS=d.records||[];
+    const dates=RECORDS.map(r=>r.date);
+    if(!CUR_DATE||!dates.includes(CUR_DATE)) CUR_DATE=dates[0]||null;
+    renderDates();
+    renderPanels();
     // 历史
     let hh='';
-    d.records.forEach(r=>{
-      let line='<div class="hist-row"><span class="d">'+r.date+'</span>';
+    RECORDS.forEach(r=>{
+      let line='<div class="hist-row" onclick="switchDate(\''+r.date+'\')"><span class="d">'+r.date+'</span>';
       ['morning','afternoon'].forEach(s=>{
         const rec=r[s];const nm=s==='morning'?'上午':'尾盘';
         if(rec&&rec.verify) line+='<span>'+nm+'：<b class="'+(rec.verify.rate>=50?'win':'lose')+'">'+rec.verify.rate+'%</b> ('+rec.verify.wins+'/'+rec.verify.total+')</span>';
@@ -194,10 +204,28 @@ function load(){
     document.getElementById('history').innerHTML=hh||'<div class="empty">暂无历史</div>';
   }).catch(e=>toast('加载失败: '+e));
 }
+function renderDates(){
+  const box=document.getElementById('datechips');if(!box)return;
+  if(!RECORDS.length){box.textContent='暂无数据';return;}
+  box.innerHTML=RECORDS.map(r=>'<button class="dchip '+(r.date===CUR_DATE?'active':'')+'" onclick="switchDate(\''+r.date+'\')">'+r.date+'</button>').join('');
+}
+function switchDate(d){
+  CUR_DATE=d;renderDates();renderPanels();
+  document.getElementById('panels').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function renderPanels(){
+  const row=RECORDS.find(r=>r.date===CUR_DATE)||RECORDS[0];
+  let html='';
+  if(row){
+    html+=renderPanel(row.date,'morning',row.morning);
+    html+=renderPanel(row.date,'afternoon',row.afternoon);
+  }else{html='<div class="panel"><div class="empty">暂无推荐记录，点击右上角「生成」开始</div></div>';}
+  document.getElementById('panels').innerHTML=html;
+}
 function genPick(slot){
   toast('正在生成'+ (slot==='morning'?'上午':'尾盘')+'场，请稍候（约 20 秒）...');
   fetch('/api/daily-pick/generate?slot='+slot,{method:'POST'}).then(r=>r.json()).then(d=>{
-    toast(d.msg||'完成');load();
+    toast(d.msg||'完成');CUR_DATE=null;load();
   }).catch(e=>toast('生成失败: '+e));
 }
 function verifyAll(){
