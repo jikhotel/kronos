@@ -23,6 +23,7 @@ import os
 import json
 import time
 import fcntl
+import random
 import datetime
 import threading
 import urllib.request
@@ -194,6 +195,9 @@ def _reverify_locked(data, rules=None):
             rec["rule_version"] = r["version"]
             cnt["records"] += 1
             cnt["picks"] += len(rec.get("picks", []))
+    # 重算成功标记后，同步按新胜率回放寻优三档权重
+    for slot in SLOTS:
+        _auto_tune_locked(data, slot, "review")
     data["reverified_at"] = _now()
     _save(data)
     return cnt
@@ -559,12 +563,12 @@ def verify_close(date=None):
             rec["rule_version"] = rules["version"]
             out[slot] = {"ok": True, "success_count": succ, "success_rate": rec["success_rate"]}
 
-        # 验证后进化两档权重
-        evolved = {}
+        # 验证后按历史胜率回放寻优并更新两档权重
+        tuned = {}
         for slot in ("auction", "morning"):
-            evolved[slot] = _evolve_locked(data, slot)
+            tuned[slot] = _auto_tune_locked(data, slot, "verify_close")
         _save(data)
-        out["evolved"] = evolved
+        out["tuned"] = tuned
         return {"ok": True, "date": date, "slots": out}
 
 
@@ -612,10 +616,10 @@ def verify_tail(date=None):
         rec["success_count"] = succ
         rec["success_rate"] = round(succ / len(rec["picks"]) * 100, 1) if rec["picks"] else 0
         rec["rule_version"] = rules["version"]
-        evolved = _evolve_locked(data, "tail")
+        tuned = _auto_tune_locked(data, "tail", "verify_tail")
         _save(data)
         return {"ok": True, "date": date, "success_count": succ,
-                "success_rate": rec["success_rate"], "evolved": evolved}
+                "success_rate": rec["success_rate"], "tuned": tuned}
 
 
 # ----------------------------- 自进化 -----------------------------
@@ -659,6 +663,139 @@ def _evolve_locked(data, slot):
     data["evolution"] = data["evolution"][-120:]
     result.update({"adjusted": True, "old": old, "new": dict(w), "diffs": diffs})
     return result
+
+
+# ----------------------------- 胜率寻优（回放搜索） -----------------------------
+OPT_TOPK = 10          # 回放时按权重取排名前 K 只评估胜率（主目标）
+OPT_TOPK2 = 20         # 次级评估窗口，降低小样本方差
+OPT_TRIALS = 1200      # 随机搜索次数
+OPT_REG = 1.0          # 偏离默认权重 1.0 的二次惩罚，抑制小样本过拟合
+_OPT_SEED = {"auction": 11, "morning": 22, "tail": 33}
+
+
+def _collect_samples(data, slot):
+    """收集某档所有已验证样本 (date, factors, success)。"""
+    out = []
+    for d in sorted(data["days"].keys()):
+        rec = data["days"][d].get(slot) or {}
+        if not rec.get("verified"):
+            continue
+        for p in rec.get("picks", []):
+            if isinstance(p.get("factors"), dict) and isinstance(p.get("success"), bool):
+                out.append((d, p["factors"], p["success"]))
+    return out
+
+
+def _replay_rate(samples, w, topk=OPT_TOPK):
+    """按权重 w 给每天样本打分取 TopK，返回各天胜率的平均值（0~100）。"""
+    by_day = {}
+    for d, fac, succ in samples:
+        score = sum(fac.get(f, 0) * w.get(f, 1.0) for f in FACTORS)
+        by_day.setdefault(d, []).append((score, succ))
+    rates = []
+    for items in by_day.values():
+        items.sort(key=lambda x: x[0], reverse=True)
+        top = items[:topk]
+        if top:
+            rates.append(sum(1 for _, s in top if s) / len(top) * 100.0)
+    return sum(rates) / len(rates) if rates else 0.0
+
+
+def _opt_objective(samples, w):
+    r10 = _replay_rate(samples, w, OPT_TOPK)
+    r20 = _replay_rate(samples, w, OPT_TOPK2)
+    reg = OPT_REG * sum((w.get(f, 1.0) - 1.0) ** 2 for f in FACTORS)
+    return 0.65 * r10 + 0.35 * r20 - reg
+
+
+def optimize_weights(slot, data=None, trials=OPT_TRIALS):
+    """在已验证历史样本上回放搜索，找到使 TopK 胜率最高的六因子权重。"""
+    if slot not in SLOTS:
+        return {"ok": False, "error": "未知时段: %s" % slot}
+    d = data if data is not None else _load()
+    samples = _collect_samples(d, slot)
+    if len(samples) < 12:
+        return {"ok": False, "error": "样本不足（需≥12，现有%d）" % len(samples), "samples": len(samples)}
+
+    w0 = dict(d["weights"].get(slot) or DEFAULT_W)
+    base = {f: 1.0 for f in FACTORS}
+    best = max([w0, base], key=lambda w: _opt_objective(samples, w))
+    best_obj = _opt_objective(samples, best)
+
+    rng = random.Random(20261224 + _OPT_SEED.get(slot, 0))
+    for _ in range(trials):
+        cand = {f: round(rng.uniform(W_MIN, W_MAX), 3) for f in FACTORS}
+        obj = _opt_objective(samples, cand)
+        if obj > best_obj:
+            best, best_obj = cand, obj
+
+    # 坐标细化：逐步缩小步长做局部爬山
+    for step in (0.15, 0.06, 0.02):
+        improved = True
+        while improved:
+            improved = False
+            for f in FACTORS:
+                for delta in (-step, step):
+                    cand = dict(best)
+                    cand[f] = round(max(W_MIN, min(W_MAX, best[f] + delta)), 3)
+                    obj = _opt_objective(samples, cand)
+                    if obj > best_obj + 1e-9:
+                        best, best_obj = cand, obj
+                        improved = True
+
+    old_rate = _replay_rate(samples, w0, OPT_TOPK)
+    new_rate = _replay_rate(samples, best, OPT_TOPK)
+    return {
+        "ok": True, "slot": slot, "slot_name": SLOTS[slot]["name"],
+        "samples": len(samples), "days": len(set(x[0] for x in samples)),
+        "old_weights": w0, "new_weights": best,
+        "old_rate": round(old_rate, 1), "new_rate": round(new_rate, 1),
+        "gain": round(new_rate - old_rate, 1), "objective": round(best_obj, 3),
+        "topk": OPT_TOPK, "trials": trials,
+    }
+
+
+def _auto_tune_locked(data, slot, trigger):
+    """验证后自动寻优并写入权重与调参记录（调用时已持锁）。"""
+    res = optimize_weights(slot, data)
+    if not res.get("ok"):
+        return {"ok": False, "slot": slot, "reason": res.get("error")}
+    old, new = res["old_weights"], res["new_weights"]
+    changed = any(abs(old[f] - new[f]) >= 0.001 for f in FACTORS)
+    if changed:
+        data["weights"][slot] = dict(new)
+    rec = {
+        "date": _today(), "time": _now(), "slot": slot, "slot_name": SLOTS[slot]["name"],
+        "trigger": trigger, "samples": res["samples"], "days": res["days"],
+        "old_weights": old, "new_weights": new,
+        "old_rate": res["old_rate"], "new_rate": res["new_rate"], "gain": res["gain"],
+        "changed": changed,
+    }
+    hist = data.setdefault("tuning", [])
+    hist.append(rec)
+    data["tuning"] = hist[-200:]
+    # 兼容旧页面的进化历史表
+    diffs = {f: round(new[f] - old[f], 3) for f in FACTORS}
+    evo = data.setdefault("evolution", [])
+    evo.append({"date": _today(), "time": _now(), "slot": slot,
+                "samples": res["samples"], "success_rate": res["new_rate"],
+                "old": old, "new": new, "diffs": diffs, "by": "optimize"})
+    data["evolution"] = evo[-120:]
+    return rec
+
+
+def optimize_all(trigger="manual"):
+    """对外：对三档分别回放寻优并更新权重（手动触发）。"""
+    with _FileLock(LOCK):
+        data = _load()
+        out = {}
+        for slot in SLOTS:
+            out[slot] = _auto_tune_locked(data, slot, trigger)
+        _save(data)
+    return {"ok": True, "trigger": trigger, "results": out,
+            "config": {"topk": OPT_TOPK, "topk2": OPT_TOPK2,
+                       "trials": OPT_TRIALS, "reg": OPT_REG,
+                       "w_min": W_MIN, "w_max": W_MAX}}
 
 
 # ----------------------------- 报告数据 -----------------------------
@@ -708,6 +845,7 @@ def state():
         "days": recent,
         "weights": data["weights"],
         "evolution": data["evolution"][-40:],
+        "tuning": (data.get("tuning") or [])[-60:],
         "trend": trend,
         "retryable": retryable,
         "asof": data.get("asof"),
@@ -725,6 +863,53 @@ def state():
             "reverified_at": data.get("reverified_at"),
             "days_available": len(days),
         },
+    }
+
+
+def tuning_state():
+    """调参复盘页数据：每日调参记录、各档每日胜率、走势、当前权重回放胜率。"""
+    data = _load()
+    days = data["days"]
+    tuning = data.get("tuning") or []
+    rates = {}
+    summary = {}
+    for slot in SLOTS:
+        series = []
+        for d in sorted(days.keys()):
+            r = days[d].get(slot) or {}
+            if r.get("verified"):
+                series.append({"date": d, "rate": r.get("success_rate", 0),
+                               "success": r.get("success_count", 0),
+                               "total": len(r.get("picks", []))})
+        rates[slot] = series
+        samples = _collect_samples(data, slot)
+        w = data["weights"].get(slot) or DEFAULT_W
+        replay = round(_replay_rate(samples, w, OPT_TOPK), 1) if samples else None
+        base = round(_replay_rate(samples, {f: 1.0 for f in FACTORS}, OPT_TOPK), 1) if samples else None
+        stune = [t for t in tuning if t.get("slot") == slot]
+        summary[slot] = {
+            "name": SLOTS[slot]["name"], "time": SLOTS[slot]["time"],
+            "verify": SLOTS[slot]["verify"],
+            "samples": len(samples), "days": len(set(x[0] for x in samples)),
+            "current_weights": w, "replay_rate": replay, "base_rate": base,
+            "tune_count": len(stune),
+            "avg_rate": round(sum(x["rate"] for x in series) / len(series), 1) if series else None,
+            "latest_rate": series[-1]["rate"] if series else None,
+            "best_rate": max((x["rate"] for x in series), default=None),
+        }
+    return {
+        "slots": SLOTS,
+        "factors": FACTORS,
+        "weights": data["weights"],
+        "default_weights": {f: 1.0 for f in FACTORS},
+        "tuning": tuning[-80:][::-1],   # 最新在前
+        "rates": rates,
+        "summary": summary,
+        "opt_config": {"topk": OPT_TOPK, "topk2": OPT_TOPK2,
+                       "trials": OPT_TRIALS, "reg": OPT_REG,
+                       "w_min": W_MIN, "w_max": W_MAX},
+        "rules": {"close": rule_text("close"), "next_open": rule_text("next_open")},
+        "asof": data.get("asof"),
     }
 
 
@@ -828,6 +1013,10 @@ if __name__ == "__main__":
         else:
             r = {"ok": False, "error": "未知验证类型"}
         print(json.dumps(r, ensure_ascii=False))
+    elif cmd == "optimize":
+        print(json.dumps(optimize_all(trigger="manual"), ensure_ascii=False))
+    elif cmd == "tuning-state":
+        print(json.dumps(tuning_state(), ensure_ascii=False))
     elif cmd == "catchup":
         print(json.dumps(catch_up(), ensure_ascii=False, default=str))
     elif cmd == "rules":

@@ -1501,6 +1501,31 @@ try:
         except Exception as e:
             return jsonify({'ok': False, 'error': str(e)})
 
+    # 调参复盘：每日参数调整记录、各档胜率表与走势、回放寻优
+    @app.route('/auto-pick-tuning')
+    def auto_pick_tuning_page():
+        return render_template('auto_pick_tuning.html')
+
+    @app.route('/api/auto-pick/tuning')
+    def api_auto_pick_tuning():
+        try:
+            import auto_pick as ap
+            return jsonify(ap.tuning_state())
+        except Exception as e:
+            return jsonify({'ok': False, 'error': str(e)}), 500
+
+    @app.route('/api/auto-pick/optimize', methods=['POST'])
+    def api_auto_pick_optimize():
+        try:
+            import auto_pick as ap
+            body = request.get_json(silent=True) or {}
+            trigger = body.get('trigger') or 'manual'
+            if trigger not in ('manual', 'review', 'verify_close', 'verify_tail'):
+                trigger = 'manual'
+            return jsonify(ap.optimize_all(trigger=trigger))
+        except Exception as e:
+            return jsonify({'ok': False, 'error': str(e)}), 500
+
     @app.route('/api/auto-pick/catchup', methods=['POST'])
     def api_auto_pick_catchup():
         try:

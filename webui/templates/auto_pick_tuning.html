@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kronos-Lab · 自动选股调参复盘</title>
+{% include '_theme.html' %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--bg);color:var(--ink);font-size:14px;line-height:1.6;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 70px;}
+  h1{font-size:23px;margin:14px 0 4px;}
+  h1 .grad{background:linear-gradient(90deg,var(--accent),#3fb950);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .lead{color:var(--sub);font-size:13px;margin:0 0 16px;}
+  .notice{background:rgba(63,185,80,.08);border:1px solid rgba(63,185,80,.3);border-radius:10px;
+    padding:10px 14px;font-size:12.5px;color:var(--sub);margin-bottom:16px;line-height:1.8;}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center;}
+  .btn{background:var(--accent);color:#0d1117;border:none;border-radius:8px;padding:9px 15px;font-size:13px;font-weight:600;cursor:pointer;}
+  .btn:hover{filter:brightness(1.08);}
+  .btn.ghost{background:transparent;color:var(--accent2);border:1px solid var(--accent2);}
+  .btn:disabled{opacity:.5;cursor:not-allowed;}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:16px;}
+  .card h2{font-size:16px;margin:0 0 4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .card .sub{color:var(--sub);font-size:12px;margin-bottom:12px;}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px;}
+  .scard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;border-top:3px solid var(--accent2);}
+  .scard.auction{border-top-color:#e3a008;} .scard.morning{border-top-color:var(--accent2);} .scard.tail{border-top-color:#a371f7;}
+  .scard .ttl{font-size:15px;font-weight:700;margin-bottom:2px;}
+  .scard .meta{color:var(--sub);font-size:11.5px;margin-bottom:10px;}
+  .scard .big{font-size:26px;font-weight:700;line-height:1.25;}
+  .scard .big small{font-size:12px;color:var(--sub);font-weight:400;}
+  .scard .kv{display:flex;justify-content:space-between;color:var(--sub);font-size:12px;padding:3px 0;border-bottom:1px dashed var(--line);}
+  .scard .kv b{color:var(--ink);font-variant-numeric:tabular-nums;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;}
+  table{border-collapse:collapse;width:100%;min-width:760px;}
+  thead th{background:#11161d;color:var(--sub);font-weight:600;font-size:12px;text-align:right;
+    padding:10px 11px;border-bottom:1px solid var(--line);white-space:nowrap;}
+  thead th.left{text-align:left;}
+  tbody td{padding:8px 11px;border-bottom:1px solid #1a2029;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;}
+  tbody td.left{text-align:left;}
+  tbody tr:hover{background:#1c2128;}
+  .up{color:var(--up);} .down{color:var(--down);} .flat{color:var(--sub);}
+  .pred{font-weight:700;color:#e3a008;}
+  .wcell{font-family:ui-monospace,monospace;font-size:12px;}
+  .delta{font-size:10.5px;opacity:.8;}
+  .badge{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:600;}
+  .badge.ok{background:rgba(63,185,80,.15);color:#3fb950;}
+  .badge.warn{background:rgba(227,160,8,.15);color:#e3a008;}
+  .badge.manual{background:rgba(163,113,247,.15);color:#a371f7;}
+  .chartbox{position:relative;height:300px;}
+  .empty{padding:30px;text-align:center;color:var(--sub);}
+  .loading{padding:36px;text-align:center;color:var(--sub);}
+  .foot{color:var(--sub);font-size:12px;line-height:1.8;margin-top:14px;}
+  #toast{position:fixed;bottom:26px;right:26px;background:#21262d;border:1px solid var(--accent);color:var(--ink);
+    padding:12px 18px;border-radius:10px;font-size:13px;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:99;}
+  #toast.show{opacity:1;transform:none;}
+  @media(max-width:900px){h1{font-size:19px;}.grid3{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+{% include '_navbar.html' %}
+<div class="wrap">
+  <h1>🧬 自动选股调参复盘 · <span class="grad">胜率驱动权重寻优</span></h1>
+  <p class="lead">复盘各时间档历史选股结果，按胜率回放搜索六因子权重，取历史胜率最高的权重作为新选股逻辑；每次验证后自动重新寻优。</p>
+
+  <div class="notice" id="notice">
+    ⚙️ <b>寻优口径</b>：<span id="optDesc">加载中…</span><br>
+    📈 <b>更新机制</b>：每次收盘验证（竞价/早盘档）或次日开盘验证（尾盘档）完成后，自动回放全部已验证样本并更新该档权重，追求胜率持续升高；每日调参明细见下方表格。
+  </div>
+
+  <div class="toolbar">
+    <button class="btn" onclick="optimize()">🔄 立即按当前历史寻优</button>
+    <button class="btn ghost" onclick="load()">刷新</button>
+    <span id="status" style="color:var(--sub);font-size:12px"></span>
+  </div>
+
+  <div id="cards" class="grid3"></div>
+  <div id="weightsCard" class="card"><div class="loading">加载中…</div></div>
+  <div class="card"><h2>📈 各档位每日胜率走势</h2><div class="sub">按实际验证结果统计（成功数 / 选股数）</div><div class="chartbox"><canvas id="rateChart"></canvas></div></div>
+  <div id="rateTable" class="card"><div class="loading">加载中…</div></div>
+  <div id="tuningTable" class="card"><div class="loading">加载中…</div></div>
+
+  <div class="foot">
+    六因子：竞价跳空(gap)、主力资金(flow)、量能(volume)、K线形态(tech)、板块效应(sector)、消息面(news)。
+    回放胜率 = 按给定权重对每日已验证样本打分取 TopK 后的平均胜率，用于挑选最优权重；历史样本有限，存在过拟合风险，权重设上下限与正则约束。
+    本页为量化策略实验，<b>不构成投资建议</b>。
+  </div>
+</div>
+<div id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+let STATE=null, chart=null;
+const FN={gap:'竞价跳空',flow:'主力资金',volume:'量能',tech:'K线形态',sector:'板块效应',news:'消息面'};
+const SLOT_COLOR={auction:'#e3a008',morning:'#3fb950',tail:'#a371f7'};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function sg(v,d=2){return (v==null||isNaN(v))?'—':(v>0?'+':'')+Number(v).toFixed(d);}
+function cls(v){return v==null?'flat':(v>0?'up':(v<0?'down':'flat'));}
+function pct(v){return (v==null||isNaN(v))?'—':Number(v).toFixed(1)+'%';}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800);}
+
+function load(){
+  fetch('/api/auto-pick/tuning').then(r=>r.json()).then(d=>{
+    if(!d||!d.summary){toast('加载失败');return;}
+    STATE=d;
+    renderNotice(); renderCards(); renderWeights(); renderRateTable(); renderTuningTable(); drawChart();
+  }).catch(e=>toast('加载失败: '+e));
+}
+function renderNotice(){
+  const c=STATE.opt_config||{};
+  $('optDesc').innerHTML='以各档全部已验证样本回放，按六因子加权打分取 Top <b>'+c.topk+'</b>（辅 Top '+c.topk2+'）计算胜率，'
+    +'随机搜索 '+c.trials+' 组 + 坐标细化，权重范围 '+c.w_min+'~'+c.w_max+'，含偏离 1.0 的正则惩罚（λ='+c.reg+'）防过拟合。';
+}
+function renderCards(){
+  const s=STATE.summary||{}, slots=STATE.slots||{};
+  $('cards').innerHTML=Object.keys(slots).map(k=>{
+    const x=s[k]||{}, w=x.current_weights||{};
+    const wstr=Object.keys(FN).map(f=>FN[f][0]+':'+(w[f]!=null?w[f].toFixed(2):'—')).join(' ');
+    return '<div class="scard '+k+'"><div class="ttl">'+esc(x.name||slots[k].name)+' · '+esc(slots[k].time)+'</div>'
+      +'<div class="meta">'+esc(slots[k].desc)+'</div>'
+      +'<div class="big">'+pct(x.replay_rate)+' <small>当前权重回放胜率</small></div>'
+      +'<div class="kv"><span>默认权重回放胜率</span><b>'+pct(x.base_rate)+'</b></div>'
+      +'<div class="kv"><span>历史平均实际胜率</span><b>'+pct(x.avg_rate)+'</b></div>'
+      +'<div class="kv"><span>最新一次实际胜率</span><b>'+pct(x.latest_rate)+'</b></div>'
+      +'<div class="kv"><span>已验证样本 / 天数</span><b>'+(x.samples||0)+' / '+(x.days||0)+'</b></div>'
+      +'<div class="kv"><span>累计调参次数</span><b>'+(x.tune_count||0)+'</b></div>'
+      +'<div class="meta" style="margin:8px 0 0;font-family:ui-monospace,monospace">'+esc(wstr)+'</div></div>';
+  }).join('');
+}
+function renderWeights(){
+  const slots=STATE.slots||{}, w=STATE.weights||{}, facs=STATE.factors||Object.keys(FN);
+  let h='<h2>⚖️ 当前三档权重（对比默认 1.00）</h2><div class="sub">数值越高 = 该因子对选股排序影响越大；括号内为相对 1.00 的偏移。</div>';
+  h+='<div class="tablewrap"><table style="min-width:640px"><thead><tr><th class="left">因子</th>';
+  Object.keys(slots).forEach(k=>{h+='<th>'+esc(slots[k].name)+' · '+esc(slots[k].time)+'</th>';});
+  h+='</tr></thead><tbody>';
+  facs.forEach(f=>{
+    h+='<tr><td class="left"><b>'+esc(FN[f]||f)+'</b> <span style="color:var(--sub);font-family:ui-monospace,monospace">'+esc(f)+'</span></td>';
+    Object.keys(slots).forEach(k=>{
+      const v=((w[k]||{})[f]);const d=v!=null?v-1:0;
+      h+='<td class="wcell '+(d>0.05?'up':(d<-0.05?'down':'flat'))+'">'+(v!=null?v.toFixed(3):'—')
+        +' <span class="delta">('+(d>0?'+':'')+d.toFixed(2)+')</span></td>';
+    });
+    h+='</tr>';
+  });
+  $('weightsCard').innerHTML=h+'</tbody></table></div>';
+}
+function renderRateTable(){
+  const slots=STATE.slots||{}, rates=STATE.rates||{};
+  const dates=[...new Set(Object.values(rates).flat().map(x=>x.date))].sort().reverse();
+  let h='<h2>📊 各档位每日胜率明细</h2><div class="sub">成功判定口径：'+esc((STATE.rules||{}).close||'')
+    +'（竞价/早盘）；'+esc((STATE.rules||{}).next_open||'')+'（尾盘）</div>';
+  if(!dates.length){$('rateTable').innerHTML=h+'<div class="empty">暂无已验证记录</div>';return;}
+  h+='<div class="tablewrap"><table style="min-width:560px"><thead><tr><th class="left">日期</th>';
+  Object.keys(slots).forEach(k=>{h+='<th>'+esc(slots[k].name)+' · '+esc(slots[k].time)+'</th>';});
+  h+='</tr></thead><tbody>';
+  dates.forEach(dt=>{
+    h+='<tr><td class="left">'+esc(dt)+'</td>';
+    Object.keys(slots).forEach(k=>{
+      const r=(rates[k]||[]).find(x=>x.date===dt);
+      h+=r?('<td class="'+(r.rate>=50?'up':'down')+'"><b>'+pct(r.rate)+'</b> <span style="color:var(--sub);font-size:11px">('+r.success+'/'+r.total+')</span></td>'):'<td>—</td>';
+    });
+    h+='</tr>';
+  });
+  $('rateTable').innerHTML=h+'</tbody></table></div>';
+}
+function renderTuningTable(){
+  const slots=STATE.slots||{}, tun=(STATE.tuning||[]);
+  let h='<h2>📝 每日参数调整记录</h2><div class="sub">每次验证后自动寻优的权重变化与回放胜率提升（最新在前）</div>';
+  if(!tun.length){$('tuningTable').innerHTML=h+'<div class="empty">暂无调参记录，验证后自动生成，或点上方「立即按当前历史寻优」</div>';return;}
+  h+='<div class="tablewrap"><table style="min-width:1080px"><thead><tr>'
+    +'<th class="left">调整时间</th><th class="left">档位</th><th class="left">触发</th><th>样本</th>'
+    +'<th class="left">gap</th><th class="left">flow</th><th class="left">volume</th><th class="left">tech</th><th class="left">sector</th><th class="left">news</th>'
+    +'<th>调前胜率</th><th>调后胜率</th><th>提升</th></tr></thead><tbody>';
+  const trig={verify_close:'收盘验证',verify_tail:'次日开盘验证',manual:'手动寻优',review:'复盘寻优'};
+  tun.forEach(t=>{
+    const old=t.old_weights||{}, nw=t.new_weights||{};
+    h+='<tr><td class="left">'+esc(t.time||t.date)+'</td><td class="left">'+esc(t.slot_name||(slots[t.slot]||{}).name||t.slot)+'</td>'
+      +'<td class="left"><span class="badge '+(t.trigger==='manual'||t.trigger==='review'?'manual':'ok')+'">'+esc(trig[t.trigger]||t.trigger||'')+'</span></td>'
+      +'<td>'+(t.samples||'—')+'</td>';
+    ['gap','flow','volume','tech','sector','news'].forEach(f=>{
+      const a=old[f], b=nw[f], d=(a!=null&&b!=null)?(b-a):0;
+      h+='<td class="left wcell '+(d>0.005?'up':(d<-0.005?'down':'flat'))+'">'+(b!=null?b.toFixed(2):'—')
+        +(Math.abs(d)>=0.01?'<span class="delta">('+(d>0?'+':'')+d.toFixed(2)+')</span>':'')+'</td>';
+    });
+    h+='<td>'+pct(t.old_rate)+'</td><td class="pred">'+pct(t.new_rate)+'</td>'
+      +'<td class="'+(t.gain>0?'up':(t.gain<0?'down':'flat'))+'">'+(t.gain>0?'+':'')+(t.gain!=null?Number(t.gain).toFixed(1)+'%':'—')+'</td></tr>';
+  });
+  $('tuningTable').innerHTML=h+'</tbody></table></div>';
+}
+function drawChart(){
+  const cv=$('rateChart'); if(!cv) return;
+  const slots=STATE.slots||{}, rates=STATE.rates||{};
+  const dates=[...new Set(Object.values(rates).flat().map(x=>x.date))].sort();
+  if(chart){chart.destroy();chart=null;}
+  if(!dates.length) return;
+  const css=getComputedStyle(document.body);
+  const ink=css.getPropertyValue('--sub').trim()||'#8b949e';
+  const grid=css.getPropertyValue('--line').trim()||'#21262d';
+  const ds=Object.keys(slots).map(k=>({
+    label:(slots[k].name||k)+' · '+(slots[k].time||''),
+    data:dates.map(dt=>{const r=(rates[k]||[]).find(x=>x.date===dt);return r?r.rate:null;}),
+    borderColor:SLOT_COLOR[k]||'#3fb950',backgroundColor:(SLOT_COLOR[k]||'#3fb950')+'22',
+    tension:.25,pointRadius:4,borderWidth:2,spanGaps:true
+  }));
+  chart=new Chart(cv,{type:'line',data:{labels:dates.map(x=>x.slice(5)),datasets:ds},
+    options:{responsive:true,maintainAspectRatio:false,animation:false,
+      scales:{y:{beginAtZero:true,max:100,ticks:{color:ink,callback:v=>v+'%'},grid:{color:grid}},
+              x:{ticks:{color:ink},grid:{color:grid}}},
+      plugins:{legend:{labels:{color:ink,usePointStyle:true}}}}});
+}
+function optimize(){
+  const btn=document.querySelector('.toolbar .btn');
+  btn.disabled=true;$('status').textContent='正在回放寻优三档权重…';
+  fetch('/api/auto-pick/optimize',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({trigger:'manual'})}).then(r=>r.json()).then(d=>{
+    btn.disabled=false;$('status').textContent='';
+    if(!d.ok){toast('寻优失败：'+(d.error||'未知错误'));return;}
+    const rs=d.results||{};
+    const msg=Object.keys(rs).map(k=>(rs[k].slot_name||k)+' '+pct(rs[k].old_rate)+'→'+pct(rs[k].new_rate)).join('；');
+    toast('寻优完成：'+msg);
+    load();
+  }).catch(e=>{btn.disabled=false;$('status').textContent='';toast('寻优失败：'+e);});
+}
+load();
+setInterval(()=>{ if(!document.hidden&&$('tuningTable').offsetParent) load(); },60000);
+</script>
+</body>
+</html>
