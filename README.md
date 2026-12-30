@@ -2,11 +2,23 @@
 
   <h2><b>Kronos-WebUI 本地增强版</b></h2>
 
-  <img src="https://img.shields.io/badge/version-1.17.0-blue" alt="v1.17.0">
+  <img src="https://img.shields.io/badge/version-1.17.1-blue" alt="v1.17.1">
   <img src="https://img.shields.io/badge/platform-macOS%20CPU-lightgrey" alt="platform">
   <img src="https://img.shields.io/badge/stocks-A%E8%82%A1%20%2B%20%E6%B8%AF%E8%82%A1-red" alt="A+HK">
 
 </div>
+
+## 🚀 v1.17.1 版本说明（2026-12-30）
+
+**胜率回放权重寻优 + 调参复盘页面、列表排序与日期选择补全**
+
+1. 自动选股三档（竞价 / 早盘 / 尾盘）改为胜率回放权重寻优：每次收盘或次日开盘验证后自动按 Top10/Top20 回放胜率调整六因子权重，目标函数含正则与权重上下限，防止过拟合。
+2. 新增 `/auto-pick-tuning` 调参复盘页面：三档概览卡、当前权重对比表、每日胜率走势图、每日胜率明细表、每日参数调整记录表，并提供手动寻优按钮（`/api/auto-pick/optimize`）。
+3. 推荐列表统一按预计 / 预测涨幅由高到低排序（自动选股单日与区间汇总、早盘选股）；所有股票列表页表头加排序按钮（`_table_sort.html`）。
+4. `/morning-pick` 与 `/daily-pick` 新增日期选择，历史明细行可点击切换日期。
+5. 自动选股候选池为空时退避重试并标记 `retryable`，scheduler 失败不锁定当天，避免任务永久空列表。
+
+---
 
 ## 🚀 v1.17.0 版本说明（2026-12-22）
 
